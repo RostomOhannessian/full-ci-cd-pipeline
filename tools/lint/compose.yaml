@@ -14,7 +14,7 @@ name: repo-lint
 services:
   # Markdown style. Rules live in .markdownlint-cli2.jsonc.
   markdownlint:
-    image: davidanson/markdownlint-cli2:v0.23.3@sha256:d5f3f3f04b2e285dcbcdcd13b4454d119e273e3c393a9dabd163dba4abad526d
+    image: davidanson/markdownlint-cli2:v0.24.2@sha256:c768e94d8bb161c449bde28f60656929ca1f02c3010a405f65c9cac71563a889
     working_dir: /workdir
     volumes:
       - ../..:/workdir:ro
