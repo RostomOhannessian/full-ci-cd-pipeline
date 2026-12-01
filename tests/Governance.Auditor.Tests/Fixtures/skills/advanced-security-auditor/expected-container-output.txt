@@ -1,0 +1,19 @@
+error [image-pinning] Dockerfile:3: The base image 'mcr.microsoft.com/dotnet/aspnet:latest' uses the tag 'latest', which names different code over time. Pin it as image:tag@sha256:<digest>.
+error [image-pinning] compose.yaml:4: The image 'example/tests:1.0' of the service 'tests' is not pinned by digest, so a moved tag would change what runs. Pin it as image:tag@sha256:<digest>.
+error [image-pinning] k8s/apps/catalog/base/deployment.yaml: The image 'ghcr.io/example/catalog-api:1.0' of the container 'api' in Deployment 'catalog-api' is not pinned by digest, so a moved tag would change what runs. Pin it as image:tag@sha256:<digest>.
+error [container-user] Dockerfile:3: The final stage of the image sets no USER, so the container runs as root. Add a non-root 'USER' instruction, or add an entry with a reason to governance/policies/security-policy.yaml.
+error [container-user] k8s/apps/catalog/base/deployment.yaml: The container 'api' in Deployment 'catalog-api' does not set 'runAsNonRoot: true', so it may run as root. Set it in the container or in the pod 'securityContext'.
+error [container-privileges] compose.yaml:4: The service 'tests' runs in privileged mode, which gives it nearly every capability of the host. Remove 'privileged: true'.
+error [host-mounts] compose.yaml:4: The service 'tests' mounts the Docker socket '/var/run/docker.sock', which gives it control of the Docker daemon of the host. Remove the mount, or add an entry with a reason to governance/policies/security-policy.yaml.
+error [plaintext-secret] Dockerfile:4: The ENV 'DB_PASSWORD' holds a secret as plain text, which stays in the image history. Pass it at run time from a secret store.
+error [plaintext-secret] compose.yaml:4: The service 'tests' sets 'SERVICE_TOKEN' to a secret as plain text. Read it from the environment of the host, as '${SERVICE_TOKEN}', or from a file.
+error [plaintext-secret] infra/terraform/stacks/kind/main.tf:8: The variable 'admin_password' holds a secret but is not marked 'sensitive = true', so plans and logs would show it.
+error [manifest-hardening] k8s/apps/catalog/base/deployment.yaml: The container 'api' in Deployment 'catalog-api' sets no resource requests for cpu and memory. Set requests and limits, so the scheduler and the quota can plan.
+error [manifest-hardening] k8s/apps/catalog/base/deployment.yaml: The container 'api' in Deployment 'catalog-api' does not set 'allowPrivilegeEscalation: false'.
+error [manifest-hardening] k8s/apps/catalog/base/deployment.yaml: The container 'api' in Deployment 'catalog-api' does not drop every capability. Set 'capabilities: { drop: [ALL] }', and add back only what it needs.
+error [manifest-hardening] k8s/apps/catalog/base/deployment.yaml: The container 'api' in Deployment 'catalog-api' does not set a seccomp profile. Set 'seccompProfile: { type: RuntimeDefault }' in the container or in the pod 'securityContext'.
+error [terraform-pinning] infra/terraform/stacks/kind/main.tf:4: The provider 'kubernetes' has the open constraint '>= 3.0', which allows a new major version. Use '~>' or an exact version.
+error [terraform-pinning] infra/terraform/stacks/kind/main.tf:12: The module 'network' comes from Git without a commit or a version tag. Add '?ref=<commit SHA or vX.Y.Z>' to its source.
+error [terraform-pinning] infra/terraform/stacks/kind/main.tf: The stack 'infra/terraform/stacks/kind' sets no 'required_version' in a terraform block, so any Terraform version could run it.
+error [terraform-pinning] infra/terraform/stacks/kind/main.tf: The stack 'infra/terraform/stacks/kind' has no committed '.terraform.lock.hcl', so a new provider build could change what runs. Run 'terraform init' and commit the lock file.
+security: failed (18 errors, 0 warnings).

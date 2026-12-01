@@ -279,3 +279,18 @@ entries:
     path: docs/testing/evidence/2026-11-30-dashboards-and-alerts-run.md
     summary: The Compose stack ran with the provisioned dashboards and alert rules, and the real API ran against it. Grafana 13.2.2 loaded both dashboards and all seven rules, 33 of the 38 queries of the dashboards returned data and the other five count failures that did not happen, and two drills stopped and started Valkey with every request answered. The first drill showed that the rules on the circuit breakers never fired because the gauge flips, and the second showed them firing and clearing after the change to a window of three minutes. It records the live check of the stack passing and failing, the findings, and what ran in the Linux image and what ran on Windows.
     recorded: '2026-11-30'
+  - requirements: [REQ-CI-002, REQ-SEC-007, REQ-SEC-001]
+    kind: manual
+    path: docs/testing/evidence/2026-12-01-container-rules-run.md
+    summary: The eight container, manifest, and Terraform rules of governance security passed over the real repository with only the two reasoned exceptions of the policy, and a test that removes them fails exactly two rules. The record lists what ran in the Linux SDK image and on Windows, the 2,425 tests of the full suite with coverage, the findings that shaped the policy, and what the run did not show.
+    recorded: '2026-12-01'
+  - requirements: [REQ-CI-002]
+    kind: docs
+    path: docs/adr/0045-container-and-infrastructure-rules-of-the-security-auditor.md
+    summary: ADR-0045 records why the security auditor reads Dockerfiles, Compose files, manifests, and Terraform now although the files that most rules protect are planned, the eight rules, the two exceptions of the policy with their reasons, why a path inside the repository is not a host path, and what the rules do not do.
+    recorded: '2026-12-01'
+  - requirements: [REQ-CI-002]
+    kind: docs
+    path: docs/reference/governance-rules.md
+    summary: The reference page of the auditor rules lists every rule of governance security with its policy section, what each container rule accepts, the exceptions, and how to change a rule or a policy.
+    recorded: '2026-12-01'

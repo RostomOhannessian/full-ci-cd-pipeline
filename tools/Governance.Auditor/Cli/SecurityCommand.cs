@@ -12,7 +12,7 @@ internal static class SecurityCommand
         var rules = new Option<string[]>("--rule") { Description = "Run only this rule. Repeat the option to run several. By default every rule runs." };
         var summary = StatusCommands.SummaryOption();
 
-        var command = new Command("security", "Run the security auditor: secret patterns, workflow permissions, action pinning, secrets usage, license policy, and commit identity.")
+        var command = new Command("security", "Run the security auditor: secret patterns, workflow permissions, action pinning, secrets usage, license policy, commit identity, and the container, manifest, and Terraform rules.")
         {
             baseReference, head, rules, summary,
         };

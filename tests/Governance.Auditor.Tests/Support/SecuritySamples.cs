@@ -9,6 +9,8 @@ internal static class SecuritySamples
 {
     public const string WorkflowPath = ".github/workflows/test.yml";
 
+    public const string PolicyPath = "governance/policies/security-policy.yaml";
+
     /// <summary>A workflow that every workflow rule accepts.</summary>
     // The source file may have CRLF line endings on Windows, so the text is normalized and every test sees the same lines.
     public static readonly string CleanWorkflow = """

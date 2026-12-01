@@ -388,6 +388,25 @@ public sealed class SkillTests
 
     [Fact]
     [Trait("Requirement", "REQ-AI-002")]
+    [Trait("Requirement", "REQ-CI-002")]
+    public async Task The_security_skill_fixture_gives_the_reviewed_output_for_container_manifest_and_terraform_files()
+    {
+        string[] rules = ["container-parse", "image-pinning", "container-user", "container-privileges", "host-mounts", "plaintext-secret", "manifest-hardening", "terraform-pinning"];
+        const string Fixtures = "skills/advanced-security-auditor/";
+        using var repository = SecuritySamples.RepositoryWithPolicy()
+            .Add("Dockerfile", Golden.Read(Fixtures + "violations.dockerfile.txt"))
+            .Add("compose.yaml", Golden.Read(Fixtures + "violations.compose.txt"))
+            .Add("k8s/apps/catalog/base/deployment.yaml", Golden.Read(Fixtures + "violations.manifest.txt"))
+            .Add("infra/terraform/stacks/kind/main.tf", Golden.Read(Fixtures + "violations.terraform.txt"));
+
+        var result = await CliRunner.RunAsync(repository, ["security", .. rules.SelectMany(rule => new[] { "--rule", rule })]);
+
+        Assert.Equal(1, result.ExitCode);
+        Golden.AssertMatches(result.Output, Fixtures + "expected-container-output.txt");
+    }
+
+    [Fact]
+    [Trait("Requirement", "REQ-AI-002")]
     public async Task The_blast_radius_skill_fixture_gives_the_reviewed_output()
     {
         using var repository = new TestRepository().CopyFromRepository(BlastRadiusMap.Path);
