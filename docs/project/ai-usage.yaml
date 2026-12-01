@@ -10,7 +10,7 @@
 # - An older record is never edited. A new session adds its own records.
 # - The ledger holds opaque session IDs and numbers only: no prompt text, no file paths, and no account names.
 schema-version: 1
-updated: 2026-11-04
+updated: 2026-12-01
 waivers:
   - phase: 0
     reason: "Phase 0 was built in one session before work packages were tracked one by one, so its usage is recorded at phase level. WP0.1 to WP0.7 have no records of their own."
@@ -85,6 +85,11 @@ changes:
     files: 139
     additions: 11768
     deletions: 202
+  - work-package: "WP1.11"
+    pull-requests: [50, 53, 54]
+    files: 98
+    additions: 6814
+    deletions: 148
 records:
   - session: "e3240907-63f4-4ea8-90b3-b216afd27084"
     phase: 0
@@ -939,3 +944,88 @@ records:
         output-tokens: 1266
         peak-context-tokens: 322209
         model-seconds: 13
+  - session: "3267b037-1683-4f9f-b625-73021610992f"
+    phase: 1
+    work-package: "WP1.11"
+    activity: delivery
+    confidence: exact
+    window:
+      from: "2026-11-05T03:09:43.424Z"
+      to: "2026-11-05T05:46:08.932Z"
+    user-turns: 2
+    compactions: 1
+    note: "One session holds WP1.11 alone; this is its first pull request. Derived from the cloud store at the prices last seen on 2026-12-01 (unchanged since 2026-10-08). A floor: the cloud events stop at 05:46Z, at the question about the push, and the cloud holds 499 usage events against 416 call successes. The 83 sub-agent calls are one run. Calls from 05:46Z to 2026-12-01T02:51Z are in neither store."
+    usage:
+      - model: claude-sonnet-5.5
+        source: derived
+        reasoning-effort: unknown
+        agent: main
+        request-multiplier: 1.0
+        calls: 327
+        aiu: 1991.902
+        prices:
+          fresh-input: 200
+          cache-read: 10
+          cache-write: 250
+          output: 1000
+        fresh-input-tokens: 662
+        cache-read-tokens: 111857551
+        cache-write-tokens: 1745422
+        output-tokens: 436839
+        peak-context-tokens: 701282
+        model-seconds: 2975
+      - model: claude-sonnet-5.5
+        source: derived
+        reasoning-effort: unknown
+        agent: sub-agent
+        request-multiplier: 1.0
+        calls: 83
+        aiu: 298.635
+        prices:
+          fresh-input: 200
+          cache-read: 10
+          cache-write: 250
+          output: 1000
+        fresh-input-tokens: 168
+        cache-read-tokens: 15523555
+        cache-write-tokens: 260364
+        output-tokens: 78275
+        peak-context-tokens: 260366
+        model-seconds: 540
+  - session: "3267b037-1683-4f9f-b625-73021610992f"
+    phase: 1
+    work-package: "WP1.11"
+    activity: delivery
+    confidence: exact
+    window:
+      from: "2026-12-01T02:51:28.289Z"
+      to: "2026-12-01T06:15:22.012Z"
+    user-turns: 1
+    compactions: 1
+    note: "The same session, resumed for the second and third pull requests (dashboards and alerts, fixes of the hosted runs, merge of pull request 53, close-out), up to the last call before this record. From the local store, which holds the session from 02:51Z on; the unspecified-effort call is the compaction. Calls after the record (commit, push, checks, merge, handoff) are owed as a later slice."
+    usage:
+      - model: claude-sonnet-5.5
+        reasoning-effort: unspecified
+        agent: main
+        calls: 1
+        aiu: 15.432
+        fresh-input-tokens: 4
+        cache-read-tokens: 685004
+        cache-write-tokens: 1671
+        output-tokens: 8163
+        reasoning-tokens: 0
+        peak-context-tokens: 686679
+        model-seconds: 54
+      - model: claude-sonnet-5.5
+        reasoning-effort: xhigh
+        agent: main
+        request-multiplier: 1.0
+        calls: 295
+        aiu: 1931.97
+        fresh-input-tokens: 596
+        cache-read-tokens: 111279255
+        cache-write-tokens: 1811307
+        output-tokens: 366232
+        reasoning-tokens: 145623
+        peak-context-tokens: 686655
+        model-seconds: 2591
