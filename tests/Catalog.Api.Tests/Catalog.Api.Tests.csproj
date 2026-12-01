@@ -23,6 +23,7 @@
     <PackageReference Include="Microsoft.Extensions.TimeProvider.Testing" />
     <PackageReference Include="OpenTelemetry.Exporter.InMemory" />
     <PackageReference Include="Testcontainers.MsSql" />
+    <PackageReference Include="YamlDotNet" />
   </ItemGroup>
 
   <!-- The container fixture, the database of a test class, the image pins that are read from compose.yaml, and the culture are shared with the persistence tests on purpose, so every project that needs SQL Server starts the

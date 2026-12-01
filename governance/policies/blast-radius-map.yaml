@@ -226,6 +226,14 @@ rules:
     reviews: [security-review]
     flags: [container-change]
     docs: [tool-inventory, runbook, changelog]
+  - id: observability
+    description: The Grafana dashboards and alert rules that Compose mounts into the otel-lgtm container. A test of the API checks them against the meters of the code, so a change here also runs the build and test job.
+    paths: ['observability/**']
+    area: observability
+    jobs: [build-test, script-tests, devcontainer]
+    reviews: [security-review]
+    flags: [container-change]
+    docs: [adr, tests, changelog]
 
   # Documentation.
   - id: documentation

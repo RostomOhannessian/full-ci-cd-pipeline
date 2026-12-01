@@ -4,7 +4,7 @@ description: "How the catalog API starts, protects itself, and serves the operat
 audience: [learners, contributors, maintainers]
 type: reference
 tools: [aspnet-core, asp-versioning, microsoft-aspnetcore-authentication-jwtbearer, microsoft-extensions-diagnostics-healthchecks-abstractions, microsoft-aspnetcore-mvc-testing, keycloak, scalar, oasdiff, microsoft-openapi]
-last-verified: 2026-11-04
+last-verified: 2026-11-30
 owner: "@RostomOhannessian"
 ---
 
@@ -199,7 +199,7 @@ The endpoints are on the management port and are not routed by the gateway. The 
 | `/health/ready` | `credentials`, `database`, `outbox`, `cache` | See below |
 
 - **database.** The connection opens with the credential of the source, and the history of the database has every migration that this build expects. A schema that is ahead of the code is healthy ([the migration policy](../plans/implementation-plan.md)). An unreachable server, a revoked login, and a schema that is behind are unhealthy.
-- **outbox.** A message in the dead-letter state, or a message that was due before a whole lease and two polls ago, is `Degraded`, and a database that cannot be read is unhealthy. The alerts that watch the counters are WP1.11.
+- **outbox.** A message in the dead-letter state, or a message that was due before a whole lease and two polls ago, is `Degraded`, and a database that cannot be read is unhealthy. The alerts that watch the gauges of the outbox are delivered in WP1.11 ([the observability reference](observability.md#the-alert-rules)).
 - **cache.** The state of the circuit breakers of the shared cache and the backplane. A node whose Valkey is down is `Degraded` and never unhealthy, so readiness stays green ([the consistency model](../explanation/cache-consistency-model.md)).
 
 No text of an exception, no connection string, no user name, and no credential is in a report or in a log line, and the writer replaces the description of a check that threw.
@@ -217,7 +217,7 @@ the information, the servers, the tags, the security, and every shared schema, p
 
 ## Telemetry
 
-`UseCaseTelemetry` implements `IUseCaseTelemetry` over an activity source and a meter, and `AddCatalogTelemetry` registers the OpenTelemetry pipeline for traces, metrics, and logs ([ADR-0043](../adr/0043-observability-with-opentelemetry-and-redaction.md), WP1.11). The `Catalog:Telemetry` section holds `Exporter` (`Otlp`, the default, or `None`), `ServiceName`, and `TraceSamplingRatio`, and a validator checks it at start. The address, the protocol, and the headers of the OTLP exporter come from the standard `OTEL_EXPORTER_OTLP_*` variables, and `appsettings.Development.json` holds none of them. The trace identifier of an error body is the identifier of the trace that the request is part of, so an operator follows a failure from the answer to its trace. A processor in front of every exporter redacts the tags, the attributes, and the log records by classification, and the text of an exception never leaves the process. The Compose stack sends the telemetry to the otel-lgtm container in the second pull request of WP1.11.
+`UseCaseTelemetry` implements `IUseCaseTelemetry` over an activity source and a meter, and `AddCatalogTelemetry` registers the OpenTelemetry pipeline for traces, metrics, and logs ([ADR-0043](../adr/0043-observability-with-opentelemetry-and-redaction.md), WP1.11). The `Catalog:Telemetry` section holds `Exporter` (`Otlp`, the default, or `None`), `ServiceName`, and `TraceSamplingRatio`, and a validator checks it at start. The address, the protocol, and the headers of the OTLP exporter come from the standard `OTEL_EXPORTER_OTLP_*` variables, and `appsettings.Development.json` holds none of them. The trace identifier of an error body is the identifier of the trace that the request is part of, so an operator follows a failure from the answer to its trace. A processor in front of every exporter redacts the tags, the attributes, and the log records by classification, and the text of an exception never leaves the process. The Compose stack receives the telemetry in the otel-lgtm container, which shows two dashboards and seven alert rules from `observability/grafana` ([the observability reference](observability.md), [ADR-0044](../adr/0044-dashboards-and-alerts-as-code-for-the-compose-stack.md)).
 
 ## Run it against the Compose stack
 
@@ -247,5 +247,5 @@ Each test names the requirement that it proves, and `governance trace` reads the
 - `AuthorizationMatrixTests` read the scope of each operation from the authored contract and send all 64 combinations of scope and role to each of the ten operations, against a ladder of roles that the test writes apart from the permission table, and they check the 401 cases (REQ-IDN-002).
 - `KeycloakRealmContractTests` start the pinned Keycloak 26.8.0 image from `compose.yaml` with the realm file, and prove the issuer, the keys, the audience, the scopes, and the roles of real tokens, and that the real API accepts them and refuses a tampered token and a token of another issuer (REQ-IDN-001, REQ-IDN-005).
 - `SnapshotTests` compare the error bodies, the 429 answer, the use-case refusals, and the generated paths with the files in `tests/Catalog.Api.Tests/Snapshots`. The helper `Snapshot` replaces the trace identifier and writes a `.received.json` next to the file on a difference. `SNAPSHOT_ACCEPT=1` accepts a change outside CI, and a person reads the diff of the `.verified.json` files in the review. Verify is not used (ADR-0042, [the tool inventory](tools/inventory.yaml)).
-- The token handler reads the system clock and has no `TimeProvider`, so the tests build tokens from the clock of the machine, and every boundary keeps a margin of one second on each side.
+- The token handler reads the system clock and has no `TimeProvider`, so the tests build tokens from the clock of the machine, and every boundary keeps a margin on the side that a slow request could break (10 seconds for the accepted expired token and for the refused token that is not valid yet, and one second on the other sides).
 - `tests/Catalog.Architecture.Tests` holds the rule that keeps the adapters in the composition namespace, and `tests/Catalog.Contract.Tests/ApiAgreementTests.cs` compares the error table of the API with the error catalog.

@@ -3,7 +3,7 @@ title: "Runbooks"
 description: "What an operational runbook must contain in this repository and which runbooks the phase plans expect to add."
 audience: [maintainers, operators, contributors]
 type: reference
-last-verified: 2026-11-02
+last-verified: 2026-11-30
 owner: "@RostomOhannessian"
 ---
 
@@ -21,6 +21,7 @@ From the template, every runbook must name the trigger, state the blast radius, 
 | --- | --- | --- | --- | --- |
 | 1 | Machine migration | WP1.4, extended in WP3.10 | Clone, open the Dev Container, read the status page, and recreate the local environment on a new machine without copying secrets or state. | [first version](machine-migration.md) |
 | 1 | Apply a database migration | WP1.8, automated by the job of WP3.8 and WP4.4 | Review the idempotent script, apply the migrations with the bundle under the migrator identity, and know the way back. | [first version](database-migration.md) |
+| 1 | Change a dashboard or an alert rule | WP1.11 | Change the files of the Grafana of the Compose stack, prove that they read only what the code exports, make Grafana load them, and roll back. | [first version](change-a-dashboard-or-alert.md) |
 | 2 | Compromised action or dependency response | WP2.7 | Contain and supersede a bad workflow dependency or build tool. | planned |
 | 2 | Vulnerable released image response | WP2.7 | Triage a released image issue, document the decision, and ship the correction. | planned |
 | 3 | Vault unseal and operator break-glass | WP3.3 | Recover access to the secrets tier and record trust-anchor handling. | planned |

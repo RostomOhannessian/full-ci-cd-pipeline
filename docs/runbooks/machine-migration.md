@@ -80,7 +80,7 @@ gets new secrets, and the procedure below makes them.
    ./dev compose check
    ```
 
-   Expected output: five `[ok]` lines and `compose check: 5 ok, 0 warning(s), 0 failure(s)`. The first start pulls about 3 GB of images.
+   Expected output: six `[ok]` lines and `compose check: 6 ok, 0 warning(s), 0 failure(s)`. The first start pulls about 3 GB of images.
 
 ## Verify
 

@@ -16,20 +16,6 @@ namespace Catalog.Api.Tests;
 [Collection(ExportedMetricsAlone.Name)]
 public sealed partial class TelemetryMetricsTests(CatalogApiFixture api) : IClassFixture<CatalogApiFixture>
 {
-    // The words that a label of an exported series may be named. A label that is not in this list is a decision that a person must take, because a new label can multiply the series (the metric catalog in
-    // docs/reference/observability.md describes each one).
-    private static readonly HashSet<string> AllowedLabels = new(StringComparer.Ordinal)
-    {
-        "kind", "outcome", "use_case", "result", "degraded", "event_type", "handler", "level", "state",
-        "http.request.method", "http.response.status_code", "http.route", "network.protocol.version", "url.scheme", "error.type",
-        "aspnetcore.authentication.result", "aspnetcore.authentication.scheme", "aspnetcore.authorization.result", "aspnetcore.user.is_authenticated",
-        "aspnetcore.rate_limiting.result", "aspnetcore.memory_pool.owner", "aspnetcore.routing.is_fallback", "aspnetcore.routing.match_status",
-        "network.transport", "network.type", "network.peer.address", "server.address", "server.port", "http.connection.state", "dns.question.name",
-        "db.namespace", "db.query.summary", "db.system.name", "db.response.status_code",
-        "cpu.mode", "gc.heap.generation",
-        "fusioncache.cache.name", "fusioncache.stale", "fusioncache.operation.background", "fusioncache.backplane.message_action",
-    };
-
     [GeneratedRegex(@"[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}|[0-9a-f]{24,}", RegexOptions.CultureInvariant, matchTimeoutMilliseconds: 1000)]
     private static partial Regex Identifier();
 
@@ -79,6 +65,7 @@ public sealed partial class TelemetryMetricsTests(CatalogApiFixture api) : IClas
             },
             "a counted cache hit and a reading of the outbox",
             TestContext.Current.CancellationToken);
+        metrics.Keys.Should().Contain(MetricCatalog.Framework.Select(definition => definition.Name), "the dashboards read these series of the libraries, and the provisioning tests trust this list");
         metrics.Keys.Should().Contain(
         [
             "http.server.request.duration",
@@ -127,7 +114,7 @@ public sealed partial class TelemetryMetricsTests(CatalogApiFixture api) : IClas
         {
             foreach (var item in series)
             {
-                item.Tags.Keys.Should().OnlyContain(key => AllowedLabels.Contains(key), $"the series {name} may name only documented labels");
+                item.Tags.Keys.Should().OnlyContain(key => MetricLabels.Allowed.Contains(key), $"the series {name} may name only documented labels");
                 item.Tags.Where(tag => tag.Key != "network.peer.address" && tag.Key != "server.address").Select(tag => tag.Value ?? string.Empty).Should().NotContain(value => Identifier().IsMatch(value), $"the series {name} must not carry an identifier");
             }
         }

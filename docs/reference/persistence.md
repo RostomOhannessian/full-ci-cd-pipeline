@@ -4,7 +4,7 @@ description: "The tables, columns, and indexes of the catalog schema, how the ag
 audience: [learners, contributors, maintainers]
 type: reference
 tools: [efcore, sqlclient, sql-server, testcontainers-dotnet]
-last-verified: 2026-11-02
+last-verified: 2026-11-30
 owner: "@RostomOhannessian"
 ---
 
@@ -91,7 +91,7 @@ A `SaveChangesInterceptor` (`OutboxInterceptor`) turns each recorded domain even
 
 - **Lease.** One statement takes the due rows with `UPDLOCK, READPAST, ROWLOCK`, so two processors take different rows and neither waits. A lease that ends makes the row due again.
 - **Receipts.** After a handler returns, a row `(MessageId, Handler)` records it, and a retry skips the handlers that have a receipt.
-- **Dead letter.** After `MaxAttempts` (8) failures the message becomes `DeadLetter`, the counter `catalog.outbox.dead_lettered` on the meter `Catalog.Outbox` goes up, and an error is logged. The alert that watches the counter is planned in WP1.11.
+- **Dead letter.** After `MaxAttempts` (8) failures the message becomes `DeadLetter`, the counter `catalog.outbox.dead_lettered` on the meter `Catalog.Outbox` goes up, and an error is logged. The alert that watches the gauge `catalog.outbox.dead_letters` is delivered in WP1.11 ([the observability reference](observability.md#the-alert-rules)).
 - **Immediate delivery and wake-up.** After a commit the dispatcher of the scope gives each message of the commit to every handler in process, writes no receipt, and counts the outcome in `catalog.outbox.immediate`. A handler that fails is logged, never fails the use case, and leaves the message to the processor. Then the dispatcher wakes the loop, which delivers the same message again with receipts, so a handler runs at least twice under normal operation and must be idempotent. The loop polls every 5 seconds in any case.
 - **Cleanup.** Finished messages older than 7 days and expired idempotency records are deleted in batches. A dead-letter message stays.
 

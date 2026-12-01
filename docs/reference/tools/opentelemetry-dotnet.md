@@ -7,7 +7,7 @@ tools: [opentelemetry-dotnet, microsoft-extensions-compliance-redaction, otel-lg
 introduced: "phase-1"
 prerequisites: ["Docker with at least 4 GB of memory for the stack", "The .NET SDK that global.json pins", "curl", "The grafana/otel-lgtm page, which explains the receiving side"]
 estimated-time: "35 minutes"
-last-verified: 2026-11-04
+last-verified: 2026-11-30
 verified-against: { opentelemetry-dotnet: "1.20.1" }
 owner: "@RostomOhannessian"
 ---
@@ -120,7 +120,7 @@ The settings are in `Catalog:Telemetry`, and the environment variable of a setti
 The tests run the real host with the exporter set to `None`. `TelemetryCapture` in `tests/Catalog.Api.Tests` adds the in-memory exporters of the package `OpenTelemetry.Exporter.InMemory` after the redaction, so what it holds is what an OTLP exporter of the real host would receive.
 `TelemetryTraceTests` follow a request from a `traceparent` header through the use case, the cache, EF Core, SqlClient, Valkey, and the outbox handler. `TelemetryMetricsTests` search every exported series for a label that is not documented. `TelemetryLogTests` and `TelemetryRedactionTests` send sentinel values through the host and the processors, and `TelemetryOptionsTests` prove the validation, the OTLP export, and the off switch.
 
-The dashboards and the alert rules that read these metrics are delivered by the second pull request of WP1.11, planned.
+The dashboards and the alert rules that read these metrics are files of `observability/grafana`, which Compose mounts into the otel-lgtm container ([the observability reference](../observability.md), [ADR-0044](../../adr/0044-dashboards-and-alerts-as-code-for-the-compose-stack.md)).
 
 ## Decision rationale
 

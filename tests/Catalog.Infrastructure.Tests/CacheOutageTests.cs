@@ -170,6 +170,25 @@ public sealed class CacheOutageTests
 
     [Fact]
     [Trait("Requirement", "REQ-CACHE-003")]
+    public async Task A_server_that_started_again_accepts_a_connection_as_soon_as_the_restart_returns_and_keeps_its_host_name_while_it_is_down()
+    {
+        await using var server = await ValkeyServer.StartAsync(fixedPort: true);
+
+        // The tests below connect to the server right after a restart, and the restart used to return before the server listened again, which a slow runner showed. A test that builds its settings while the server is down
+        // needs the host name of a stopped server, which Testcontainers does not know inside a container, as in the Dev Container.
+        for (var round = 0; round < 3; round++)
+        {
+            await server.StopAsync();
+            server.Host.Should().NotBeNullOrEmpty("the host name of a stopped server is still known, so settings built while it is down are valid");
+            await server.RestartAsync();
+
+            await using var admin = await server.ConnectAdminAsync();
+            admin.IsConnected.Should().BeTrue($"the server is reachable after restart {round + 1}");
+        }
+    }
+
+    [Fact]
+    [Trait("Requirement", "REQ-CACHE-003")]
     public async Task A_node_that_starts_while_valkey_is_down_serves_every_read_from_the_loader_and_joins_the_cache_when_the_server_appears()
     {
         await using var server = await ValkeyServer.StartAsync(fixedPort: true);

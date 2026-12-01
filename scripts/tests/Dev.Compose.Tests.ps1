@@ -289,6 +289,94 @@ Describe 'Test-DevTelemetry' {
     }
 }
 
+Describe 'Test-DevProvisioning' {
+    BeforeAll {
+        $script:Env = @{ GRAFANA_PORT = '3000'; GRAFANA_ADMIN_PASSWORD = 'local-test-value' }
+        $script:Root = Join-Path $TestDrive 'repo'
+        New-Item -ItemType Directory -Force -Path (Join-Path $script:Root 'observability/grafana/dashboards'), (Join-Path $script:Root 'observability/grafana/provisioning') | Out-Null
+        Set-Content -Path (Join-Path $script:Root 'observability/grafana/dashboards/dash-one.json') -Value '{}'
+        Set-Content -Path (Join-Path $script:Root 'observability/grafana/dashboards/dash-two.json') -Value '{}'
+        Set-Content -Path (Join-Path $script:Root 'observability/grafana/provisioning/catalog-alerts.yaml') -Value "groups:`n  - name: g`n    rules:`n      - uid: rule-one`n        title: One`n      - uid: rule-two`n        title: Two"
+    }
+
+    It 'passes when both dashboards and both rules loaded and every rule evaluates' {
+        Mock -ModuleName Dev.Compose Start-Sleep { }
+        Mock -ModuleName Dev.Compose Invoke-RestMethod {
+            if ($Uri -like '*/api/search*') { return @([pscustomobject]@{ uid = 'dash-one' }, [pscustomobject]@{ uid = 'dash-two' }) }
+            return [pscustomobject]@{ data = [pscustomobject]@{ groups = @([pscustomobject]@{ rules = @([pscustomobject]@{ uid = 'rule-one'; health = 'ok'; lastError = '' }, [pscustomobject]@{ uid = 'rule-two'; health = 'nodata'; lastError = '' }) }) } }
+        }
+
+        $check = Test-DevProvisioning -Environment $script:Env -RepositoryRoot $script:Root
+
+        $check.Status | Should -Be 'ok'
+        $check.Message | Should -BeLike '*2 dashboards and 2 alert rules*'
+    }
+
+    It 'fails and names a dashboard that Grafana did not load' {
+        Mock -ModuleName Dev.Compose Invoke-RestMethod { @([pscustomobject]@{ uid = 'dash-one' }) }
+
+        $check = Test-DevProvisioning -Environment $script:Env -RepositoryRoot $script:Root
+
+        $check.Status | Should -Be 'fail'
+        $check.Message | Should -BeLike '*dash-two*'
+    }
+
+    It 'fails with the error that Grafana gives for a rule that does not evaluate' {
+        Mock -ModuleName Dev.Compose Start-Sleep { }
+        Mock -ModuleName Dev.Compose Invoke-RestMethod {
+            if ($Uri -like '*/api/search*') { return @([pscustomobject]@{ uid = 'dash-one' }, [pscustomobject]@{ uid = 'dash-two' }) }
+            return [pscustomobject]@{ data = [pscustomobject]@{ groups = @([pscustomobject]@{ rules = @([pscustomobject]@{ uid = 'rule-one'; health = 'error'; lastError = 'parse error at char 7' }, [pscustomobject]@{ uid = 'rule-two'; health = 'ok'; lastError = '' }) }) } }
+        }
+
+        $check = Test-DevProvisioning -Environment $script:Env -RepositoryRoot $script:Root
+
+        $check.Status | Should -Be 'fail'
+        $check.Message | Should -BeLike '*rule-one*parse error at char 7*'
+    }
+
+    It 'fails when a rule is not in Grafana after the wait' {
+        Mock -ModuleName Dev.Compose Start-Sleep { }
+        Mock -ModuleName Dev.Compose Invoke-RestMethod {
+            if ($Uri -like '*/api/search*') { return @([pscustomobject]@{ uid = 'dash-one' }, [pscustomobject]@{ uid = 'dash-two' }) }
+            return [pscustomobject]@{ data = [pscustomobject]@{ groups = @([pscustomobject]@{ rules = @([pscustomobject]@{ uid = 'rule-one'; health = 'ok'; lastError = '' }) }) } }
+        }
+
+        $check = Test-DevProvisioning -Environment $script:Env -RepositoryRoot $script:Root -WaitSeconds 1
+
+        $check.Status | Should -Be 'fail'
+        $check.Message | Should -BeLike '*rule-two*'
+    }
+
+    It 'fails when a rule has not been evaluated within the wait' {
+        Mock -ModuleName Dev.Compose Start-Sleep { }
+        Mock -ModuleName Dev.Compose Invoke-RestMethod {
+            if ($Uri -like '*/api/search*') { return @([pscustomobject]@{ uid = 'dash-one' }, [pscustomobject]@{ uid = 'dash-two' }) }
+            return [pscustomobject]@{ data = [pscustomobject]@{ groups = @([pscustomobject]@{ rules = @([pscustomobject]@{ uid = 'rule-one'; health = 'unknown'; lastError = '' }, [pscustomobject]@{ uid = 'rule-two'; health = 'ok'; lastError = '' }) }) } }
+        }
+
+        $check = Test-DevProvisioning -Environment $script:Env -RepositoryRoot $script:Root -WaitSeconds 1
+
+        $check.Status | Should -Be 'fail'
+        $check.Message | Should -BeLike '*rule-one*not evaluated*'
+    }
+
+    It 'fails without asking Grafana when the password is not set' {
+        Mock -ModuleName Dev.Compose Invoke-RestMethod { throw 'must not run' }
+
+        (Test-DevProvisioning -Environment @{ GRAFANA_PORT = '3000' } -RepositoryRoot $script:Root).Status | Should -Be 'fail'
+    }
+
+    It 'fails when Grafana does not answer' {
+        Mock -ModuleName Dev.Compose Invoke-RestMethod { throw 'refused' }
+
+        (Test-DevProvisioning -Environment $script:Env -RepositoryRoot $script:Root).Status | Should -Be 'fail'
+    }
+
+    It 'fails when the folder holds nothing to load' {
+        (Test-DevProvisioning -Environment $script:Env -RepositoryRoot (Join-Path $TestDrive 'empty')).Status | Should -Be 'fail'
+    }
+}
+
 Describe 'Invoke-DevComposeCheck' {
     It 'stops at an unhealthy stack and reports only that, because the other checks would only repeat it' {
         Mock -ModuleName Dev.Compose Test-DevStackHealth { [pscustomobject]@{ Name = 'Containers'; Status = 'fail'; Message = 'keycloak is starting'; Fix = '' } }

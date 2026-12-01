@@ -384,6 +384,71 @@ function Test-DevTelemetry {
     return Build-DevCheck -Name 'Telemetry' -Status ok -Message 'Grafana is healthy and the OTLP HTTP endpoint accepts a trace export.'
 }
 
+function Test-DevProvisioning {
+    <#
+    .SYNOPSIS
+        Asks Grafana whether the dashboards and the alert rules of observability/grafana loaded, and whether every rule evaluates without an error (WP1.11, ADR-0044).
+    .DESCRIPTION
+        The files are the source of truth, so the expected dashboards are the JSON files of the folder (named after their uid) and the expected rules are the uids of the alert file. A rule that has not been
+        evaluated yet is waited for, because Grafana evaluates a group at its interval, and a rule whose evaluation failed is reported with the error that Grafana gives, which is how a mistake in a query shows.
+    #>
+    [CmdletBinding()]
+    param(
+        [Parameter(Mandatory)] [System.Collections.IDictionary] $Environment,
+        [string] $RepositoryRoot = (Get-DevRepositoryRoot),
+        [int] $WaitSeconds = 90
+    )
+
+    $folder = Join-Path $RepositoryRoot 'observability/grafana'
+    $dashboards = @(Get-ChildItem -Path (Join-Path $folder 'dashboards') -Filter '*.json' -File -ErrorAction SilentlyContinue | ForEach-Object { $_.BaseName })
+    $alertsFile = Join-Path $folder 'provisioning/catalog-alerts.yaml'
+    $rules = if (Test-Path -LiteralPath $alertsFile) { @(Select-String -Path $alertsFile -Pattern '^\s+-\s+uid:\s*(\S+)' | ForEach-Object { $_.Matches[0].Groups[1].Value }) } else { @() }
+    if ($dashboards.Count -eq 0 -or $rules.Count -eq 0) {
+        return Build-DevCheck -Name 'Dashboards and alerts' -Status fail -Message 'observability/grafana holds no dashboard or no alert rule.' -Fix 'Restore the folder from Git.'
+    }
+
+    $password = $Environment['GRAFANA_ADMIN_PASSWORD']
+    if (-not $password) {
+        return Build-DevCheck -Name 'Dashboards and alerts' -Status fail -Message 'GRAFANA_ADMIN_PASSWORD is not set in .env, so Grafana cannot be asked.' -Fix 'Run: ./dev bootstrap'
+    }
+
+    $base = "http://localhost:$($Environment['GRAFANA_PORT'])"
+    $headers = @{ Authorization = 'Basic ' + [Convert]::ToBase64String([Text.Encoding]::ASCII.GetBytes("admin:$password")) }
+
+    try {
+        $loadedDashboards = @(Invoke-RestMethod -Uri "$base/api/search?type=dash-db" -Headers $headers -TimeoutSec 15 | ForEach-Object { $_.uid })
+        $missing = @($dashboards | Where-Object { $_ -notin $loadedDashboards })
+        if ($missing.Count -gt 0) {
+            return Build-DevCheck -Name 'Dashboards and alerts' -Status fail -Message "Grafana did not load the dashboard $($missing -join ', ')." -Fix 'Run: ./dev compose logs otel-lgtm'
+        }
+
+        $deadline = (Get-Date).AddSeconds($WaitSeconds)
+        do {
+            $found = @((Invoke-RestMethod -Uri "$base/api/prometheus/grafana/api/v1/rules" -Headers $headers -TimeoutSec 15).data.groups | ForEach-Object { $_.rules })
+            $missingRules = @($rules | Where-Object { $_ -notin @($found | ForEach-Object { $_.uid }) })
+            $failed = @($found | Where-Object { $_.uid -in $rules -and $_.health -eq 'error' })
+            $waiting = @($found | Where-Object { $_.uid -in $rules -and $_.health -notin @('ok', 'nodata', 'error') })
+            if ($failed.Count -gt 0 -or ($missingRules.Count -eq 0 -and $waiting.Count -eq 0)) { break }
+            Start-Sleep -Seconds 5
+        } while ((Get-Date) -lt $deadline)
+    }
+    catch {
+        return Build-DevCheck -Name 'Dashboards and alerts' -Status fail -Message "Grafana does not answer the API of the dashboards and the rules ($($_.Exception.Message))." -Fix 'Run: ./dev compose logs otel-lgtm'
+    }
+
+    if ($failed.Count -gt 0) {
+        return Build-DevCheck -Name 'Dashboards and alerts' -Status fail -Message "The alert rule $($failed[0].uid) does not evaluate: $($failed[0].lastError)" -Fix 'Fix the query in observability/grafana/provisioning/catalog-alerts.yaml, then restart Grafana, which reads the rules only at its start: ./dev compose down, then ./dev compose up'
+    }
+    if ($missingRules.Count -gt 0) {
+        return Build-DevCheck -Name 'Dashboards and alerts' -Status fail -Message "Grafana did not load the alert rule $($missingRules -join ', ')." -Fix 'Run: ./dev compose logs otel-lgtm'
+    }
+    if ($waiting.Count -gt 0) {
+        return Build-DevCheck -Name 'Dashboards and alerts' -Status fail -Message "The alert rule $($waiting[0].uid) was not evaluated within $WaitSeconds seconds." -Fix 'Run: ./dev compose logs otel-lgtm'
+    }
+
+    return Build-DevCheck -Name 'Dashboards and alerts' -Status ok -Message "Grafana loaded $($dashboards.Count) dashboards and $($rules.Count) alert rules, and every rule evaluates without an error."
+}
+
 function Invoke-DevComposeCheck {
     <#
     .SYNOPSIS
@@ -402,7 +467,8 @@ function Invoke-DevComposeCheck {
         Test-DevValkey -RepositoryRoot $RepositoryRoot
         Test-DevKeycloak -Environment $environment
         Test-DevTelemetry -Environment $environment
+        Test-DevProvisioning -Environment $environment -RepositoryRoot $RepositoryRoot
     )
 }
 
-Export-ModuleMember -Function Get-DevComposeArgument, Invoke-DevCompose, ConvertFrom-DevJwt, Test-DevTcpPort, Get-DevStackEnvironment, Test-DevStackHealth, Invoke-DevComposeExec, Test-DevSqlServer, Invoke-DevValkey, Get-DevValkeyReply, Test-DevValkey, Get-DevToken, Get-DevUserRole, Test-DevKeycloak, Test-DevTelemetry, Invoke-DevComposeCheck
+Export-ModuleMember -Function Get-DevComposeArgument, Invoke-DevCompose, ConvertFrom-DevJwt, Test-DevTcpPort, Get-DevStackEnvironment, Test-DevStackHealth, Invoke-DevComposeExec, Test-DevSqlServer, Invoke-DevValkey, Get-DevValkeyReply, Test-DevValkey, Get-DevToken, Get-DevUserRole, Test-DevKeycloak, Test-DevTelemetry, Test-DevProvisioning, Invoke-DevComposeCheck

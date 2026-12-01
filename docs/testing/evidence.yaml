@@ -264,3 +264,18 @@ entries:
     path: docs/testing/evidence/2026-11-04-observability-run.md
     summary: The telemetry tests ran on Windows with Docker Desktop and in the pinned Linux SDK image, with in-memory exporters over a real SQL Server 2022 container and a real Valkey 8.1 container started from the digests of compose.yaml. It records the counts, the traces with their parents, the metrics and their labels, the redaction of every signal, the OTLP export to a loopback listener, a host with no collector, a degraded cache, a manual run against the otel-lgtm container, and the findings about spans that a test process records twice and about a margin that failed once.
     recorded: '2026-11-04'
+  - requirements: [REQ-OBS-002, REQ-CACHE-003]
+    kind: docs
+    path: docs/adr/0044-dashboards-and-alerts-as-code-for-the-compose-stack.md
+    summary: ADR-0044 records where the dashboards and the alert rules of the Compose stack live, how the otel-lgtm container loads them through read-only mounts, the seven rules with their thresholds and windows, why the rules on the circuit breakers look back over three minutes, how a test keeps the files in step with the meters of the code, and how dev compose check asks Grafana whether they loaded.
+    recorded: '2026-11-30'
+  - requirements: [REQ-OBS-002, REQ-CACHE-003, REQ-OBS-001, REQ-OBS-003]
+    kind: docs
+    path: docs/reference/observability.md
+    summary: The reference page of observability describes the pipeline, the settings, the traces, the metric catalog with every name in code and in Prometheus, the logs and their redaction, the two dashboards, the seven alert rules with what to look at first, how to run it against the Compose stack, and how it is tested.
+    recorded: '2026-11-30'
+  - requirements: [REQ-OBS-002, REQ-CACHE-003]
+    kind: manual
+    path: docs/testing/evidence/2026-11-30-dashboards-and-alerts-run.md
+    summary: The Compose stack ran with the provisioned dashboards and alert rules, and the real API ran against it. Grafana 13.2.2 loaded both dashboards and all seven rules, 33 of the 38 queries of the dashboards returned data and the other five count failures that did not happen, and two drills stopped and started Valkey with every request answered. The first drill showed that the rules on the circuit breakers never fired because the gauge flips, and the second showed them firing and clearing after the change to a window of three minutes. It records the live check of the stack passing and failing, the findings, and what ran in the Linux image and what ran on Windows.
+    recorded: '2026-11-30'

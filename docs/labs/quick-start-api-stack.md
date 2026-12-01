@@ -6,7 +6,7 @@ tools: [dev-command, powershell, docker-compose, sql-server, valkey, keycloak, o
 introduced: "phase-1"
 prerequisites: ["A Dev Container, or Git, Docker, and the .NET SDK 10.0.401 (see the native setup guide)", "About 4 GB of memory and 2 CPUs for Docker", "About 3 GB of disk space for images"]
 estimated-time: "30 minutes, plus the first image pull"
-last-verified: 2026-10-10
+last-verified: 2026-11-30
 owner: "@RostomOhannessian"
 ---
 
@@ -56,7 +56,7 @@ One command creates `.env` with random local secrets, and starts the four servic
 
 ### 2. Prove that each service works
 
-The check is the same one that the Dev Container workflow runs in CI. It does not only ask whether a container is up. It logs in to SQL Server, tries the Valkey ACL both ways, asks Keycloak for tokens, and exports an empty trace to the telemetry stack.
+The check is the same one that the Dev Container workflow runs in CI. It does not only ask whether a container is up. It logs in to SQL Server, tries the Valkey ACL both ways, asks Keycloak for tokens, exports an empty trace to the telemetry stack, and asks Grafana whether the dashboards and the alert rules of the catalog loaded and whether each rule evaluates without an error.
 
 [!code-powershell[Check the stack](scripts/lab-01.ps1#check)]
 
@@ -64,7 +64,7 @@ The check is the same one that the Dev Container workflow runs in CI. It does no
 ./dev lab 1 run
 ```
 
-**You should see:** five `[ok]` lines (Containers, SQL Server, Valkey ACL, Keycloak realm, and Telemetry), and `quick start: 5 ok, 0 warning(s), 0 failure(s)`. The Valkey line means that the default user is switched off, that the application user can use only its own keys and channel, and that it cannot flush the database. The command prints steps 3 and 4 below after the check.
+**You should see:** six `[ok]` lines (Containers, SQL Server, Valkey ACL, Keycloak realm, Telemetry, and Dashboards and alerts), and `quick start: 6 ok, 0 warning(s), 0 failure(s)`. The Valkey line means that the default user is switched off, that the application user can use only its own keys and channel, and that it cannot flush the database. The last line can wait up to 90 seconds on a fresh stack, because Grafana evaluates each alert rule at its interval. The command prints steps 3 and 4 below after the check.
 
 ### 3. Read a token
 
@@ -86,7 +86,7 @@ The realm has three demo users. This step asks Keycloak for the token it would i
 
 Open `http://localhost:3000` in a browser. Sign in as `admin`, with the value of `GRAFANA_ADMIN_PASSWORD` from the `.env` file in the repository root. The password is random and exists only on this machine.
 
-**You should see:** Grafana's home page. The stack holds no data yet, because the API arrives in WP1.10, and WP1.11 adds the dashboards.
+**You should see:** Grafana's home page. The folder Catalog holds two dashboards and the alert rules of the catalog API, which Compose provisions from `observability/grafana` (WP1.11), and they show data once the API runs and sends its telemetry ([the observability reference](../reference/observability.md#run-it-against-the-compose-stack)).
 
 ## Break it
 

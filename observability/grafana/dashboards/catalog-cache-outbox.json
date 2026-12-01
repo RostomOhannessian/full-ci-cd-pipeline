@@ -1,0 +1,214 @@
+{
+  "uid": "catalog-cache-outbox",
+  "title": "Catalog cache and outbox",
+  "description": "The health of the two-level cache and of the transactional outbox, which are the series that the alert rules watch. Provisioned from observability/grafana (WP1.11, ADR-0044). The names of the series are in docs/reference/observability.md.",
+  "tags": ["catalog", "cache", "outbox"],
+  "schemaVersion": 39,
+  "version": 1,
+  "editable": false,
+  "timezone": "utc",
+  "refresh": "30s",
+  "time": { "from": "now-30m", "to": "now" },
+  "links": [
+    { "type": "dashboards", "title": "Catalog dashboards", "tags": ["catalog"], "asDropdown": true, "includeVars": true, "keepTime": true }
+  ],
+  "templating": {
+    "list": [
+      {
+        "name": "service",
+        "label": "Service",
+        "type": "query",
+        "datasource": { "type": "prometheus", "uid": "prometheus" },
+        "query": { "query": "label_values(catalog_cache_shared_down, service_name)", "refId": "service" },
+        "refresh": 2,
+        "includeAll": false,
+        "multi": false,
+        "allowCustomValue": true,
+        "current": { "text": "catalog-api", "value": "catalog-api" }
+      }
+    ]
+  },
+  "panels": [
+    {
+      "id": 1, "type": "stat", "title": "Shared cache",
+      "description": "The circuit breaker of the shared cache (Valkey). Down means that every read runs the loader (alert: the shared cache is down).",
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "gridPos": { "h": 4, "w": 4, "x": 0, "y": 0 },
+      "options": { "colorMode": "background" },
+      "fieldConfig": {
+        "defaults": {
+          "mappings": [ { "type": "value", "options": { "0": { "text": "Up", "color": "green" }, "1": { "text": "Down", "color": "red" } } } ],
+          "thresholds": { "mode": "absolute", "steps": [ { "color": "green", "value": null } ] }
+        },
+        "overrides": []
+      },
+      "targets": [ { "refId": "A", "expr": "max(catalog_cache_shared_down{service_name=\"$service\"})" } ]
+    },
+    {
+      "id": 2, "type": "stat", "title": "Backplane",
+      "description": "The circuit breaker of the backplane. Down means that a node cannot tell the others to drop an entry (alert: the cache backplane is down).",
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "gridPos": { "h": 4, "w": 4, "x": 4, "y": 0 },
+      "options": { "colorMode": "background" },
+      "fieldConfig": {
+        "defaults": {
+          "mappings": [ { "type": "value", "options": { "0": { "text": "Up", "color": "green" }, "1": { "text": "Down", "color": "red" } } } ],
+          "thresholds": { "mode": "absolute", "steps": [ { "color": "green", "value": null } ] }
+        },
+        "overrides": []
+      },
+      "targets": [ { "refId": "A", "expr": "max(catalog_cache_backplane_down{service_name=\"$service\"})" } ]
+    },
+    {
+      "id": 3, "type": "stat", "title": "Dead-lettered messages",
+      "description": "Messages that failed too often and need a person (alert: the outbox has dead-lettered messages).",
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "gridPos": { "h": 4, "w": 4, "x": 8, "y": 0 },
+      "options": { "colorMode": "background" },
+      "fieldConfig": {
+        "defaults": { "unit": "none", "decimals": 0, "thresholds": { "mode": "absolute", "steps": [ { "color": "green", "value": null }, { "color": "red", "value": 1 } ] } },
+        "overrides": []
+      },
+      "targets": [ { "refId": "A", "expr": "max(catalog_outbox_dead_letters{service_name=\"$service\"})" } ]
+    },
+    {
+      "id": 4, "type": "stat", "title": "Outbox backlog",
+      "description": "Messages that wait for a delivery, including the ones that wait for a retry (alert: the outbox backlog is large, above 100 for five minutes).",
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "gridPos": { "h": 4, "w": 4, "x": 12, "y": 0 },
+      "options": { "colorMode": "background" },
+      "fieldConfig": {
+        "defaults": { "unit": "none", "decimals": 0, "thresholds": { "mode": "absolute", "steps": [ { "color": "green", "value": null }, { "color": "orange", "value": 101 } ] } },
+        "overrides": []
+      },
+      "targets": [ { "refId": "A", "expr": "max(catalog_outbox_backlog{service_name=\"$service\"})" } ]
+    },
+    {
+      "id": 5, "type": "stat", "title": "Oldest due message",
+      "description": "How long the oldest due message has waited (alert: the oldest outbox message is overdue, above 60 seconds for two minutes).",
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "gridPos": { "h": 4, "w": 4, "x": 16, "y": 0 },
+      "options": { "colorMode": "background" },
+      "fieldConfig": {
+        "defaults": { "unit": "s", "decimals": 1, "thresholds": { "mode": "absolute", "steps": [ { "color": "green", "value": null }, { "color": "orange", "value": 5 }, { "color": "red", "value": 60 } ] } },
+        "overrides": []
+      },
+      "targets": [ { "refId": "A", "expr": "max(catalog_outbox_oldest_pending_age_seconds{service_name=\"$service\"})" } ]
+    },
+    {
+      "id": 6, "type": "stat", "title": "Age of the outbox reading",
+      "description": "How long ago the processor read the gauges of the outbox (alert: the outbox numbers are stale, above 120 seconds).",
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "gridPos": { "h": 4, "w": 4, "x": 20, "y": 0 },
+      "options": { "colorMode": "background" },
+      "fieldConfig": {
+        "defaults": { "unit": "s", "decimals": 0, "thresholds": { "mode": "absolute", "steps": [ { "color": "green", "value": null }, { "color": "red", "value": 120 } ] } },
+        "overrides": []
+      },
+      "targets": [ { "refId": "A", "expr": "max(catalog_outbox_observation_age_seconds{service_name=\"$service\"})" } ]
+    },
+    {
+      "id": 7, "type": "timeseries", "title": "Cache hit ratio",
+      "description": "The target is 80 percent or more for product details under a read-heavy load (plan section 8.11).",
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "gridPos": { "h": 8, "w": 8, "x": 0, "y": 4 },
+      "fieldConfig": { "defaults": { "unit": "percentunit", "min": 0, "max": 1 }, "overrides": [] },
+      "targets": [ { "refId": "A", "expr": "sum(rate(catalog_cache_requests_total{service_name=\"$service\",result=\"hit\"}[$__rate_interval])) / sum(rate(catalog_cache_requests_total{service_name=\"$service\"}[$__rate_interval]))", "legendFormat": "hit ratio" } ]
+    },
+    {
+      "id": 8, "type": "timeseries", "title": "Cache reads per second by result and degraded flag",
+      "description": "A degraded read ran while a circuit breaker of the cache was open.",
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "gridPos": { "h": 8, "w": 8, "x": 8, "y": 4 },
+      "fieldConfig": { "defaults": { "unit": "ops" }, "overrides": [] },
+      "targets": [ { "refId": "A", "expr": "sum by (result, degraded)(rate(catalog_cache_requests_total{service_name=\"$service\"}[$__rate_interval]))", "legendFormat": "{{result}}, degraded {{degraded}}" } ]
+    },
+    {
+      "id": 9, "type": "timeseries", "title": "FusionCache hits, stale hits, and misses per second",
+      "description": "The counters of the cache library: a stale hit is an expired entry that was served while the cache refreshed it.",
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "gridPos": { "h": 8, "w": 8, "x": 16, "y": 4 },
+      "fieldConfig": { "defaults": { "unit": "ops" }, "overrides": [] },
+      "targets": [
+        { "refId": "A", "expr": "sum by (fusioncache_stale)(rate(fusioncache_cache_hit_total{service_name=\"$service\"}[$__rate_interval]))", "legendFormat": "hit, stale {{fusioncache_stale}}" },
+        { "refId": "B", "expr": "sum(rate(fusioncache_cache_miss_total{service_name=\"$service\"}[$__rate_interval]))", "legendFormat": "miss" }
+      ]
+    },
+    {
+      "id": 10, "type": "timeseries", "title": "Removals of a tag per second by outcome",
+      "description": "An incomplete removal did not reach the shared cache or the backplane (alert: a cache removal did not reach every node).",
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "gridPos": { "h": 8, "w": 8, "x": 0, "y": 12 },
+      "fieldConfig": { "defaults": { "unit": "ops" }, "overrides": [] },
+      "targets": [ { "refId": "A", "expr": "sum by (outcome)(rate(catalog_cache_invalidations_total{service_name=\"$service\"}[$__rate_interval]))", "legendFormat": "{{outcome}}" } ]
+    },
+    {
+      "id": 11, "type": "timeseries", "title": "Changes of a circuit breaker",
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "gridPos": { "h": 8, "w": 8, "x": 8, "y": 12 },
+      "fieldConfig": { "defaults": { "unit": "none" }, "overrides": [] },
+      "targets": [ { "refId": "A", "expr": "sum by (level, state)(increase(catalog_cache_circuit_changes_total{service_name=\"$service\"}[$__rate_interval]))", "legendFormat": "{{level}} {{state}}" } ]
+    },
+    {
+      "id": 12, "type": "timeseries", "title": "Faults that a read absorbed, and serialization errors",
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "gridPos": { "h": 8, "w": 8, "x": 16, "y": 12 },
+      "fieldConfig": { "defaults": { "unit": "ops" }, "overrides": [] },
+      "targets": [
+        { "refId": "A", "expr": "sum(rate(catalog_cache_faults_total{service_name=\"$service\"}[$__rate_interval]))", "legendFormat": "faults" },
+        { "refId": "B", "expr": "sum(rate(catalog_cache_serialization_errors_total{service_name=\"$service\"}[$__rate_interval]))", "legendFormat": "serialization errors" }
+      ]
+    },
+    {
+      "id": 13, "type": "timeseries", "title": "Outbox backlog and dead letters",
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "gridPos": { "h": 8, "w": 8, "x": 0, "y": 20 },
+      "fieldConfig": { "defaults": { "unit": "none" }, "overrides": [] },
+      "targets": [
+        { "refId": "A", "expr": "max(catalog_outbox_backlog{service_name=\"$service\"})", "legendFormat": "backlog" },
+        { "refId": "B", "expr": "max(catalog_outbox_dead_letters{service_name=\"$service\"})", "legendFormat": "dead letters" }
+      ]
+    },
+    {
+      "id": 14, "type": "timeseries", "title": "Age of the oldest due message",
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "gridPos": { "h": 8, "w": 8, "x": 8, "y": 20 },
+      "fieldConfig": { "defaults": { "unit": "s" }, "overrides": [] },
+      "targets": [ { "refId": "A", "expr": "max(catalog_outbox_oldest_pending_age_seconds{service_name=\"$service\"})", "legendFormat": "oldest due" } ]
+    },
+    {
+      "id": 15, "type": "timeseries", "title": "Delivery age by event type, 95th percentile",
+      "description": "From the commit of an event to its delivery by the processor. The target is under 5 seconds (plan section 8.11).",
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "gridPos": { "h": 8, "w": 8, "x": 16, "y": 20 },
+      "fieldConfig": { "defaults": { "unit": "s" }, "overrides": [] },
+      "targets": [ { "refId": "A", "expr": "histogram_quantile(0.95, sum by (le, event_type)(rate(catalog_outbox_delivery_age_seconds_bucket{service_name=\"$service\"}[$__rate_interval])))", "legendFormat": "{{event_type}}" } ]
+    },
+    {
+      "id": 16, "type": "timeseries", "title": "Handler duration, 95th percentile",
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "gridPos": { "h": 8, "w": 8, "x": 0, "y": 28 },
+      "fieldConfig": { "defaults": { "unit": "s" }, "overrides": [] },
+      "targets": [ { "refId": "A", "expr": "histogram_quantile(0.95, sum by (le, handler, outcome)(rate(catalog_outbox_handler_duration_seconds_bucket{service_name=\"$service\"}[$__rate_interval])))", "legendFormat": "{{handler}} {{outcome}}" } ]
+    },
+    {
+      "id": 17, "type": "timeseries", "title": "Messages delivered, failed, and dead-lettered per second",
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "gridPos": { "h": 8, "w": 8, "x": 8, "y": 28 },
+      "fieldConfig": { "defaults": { "unit": "ops" }, "overrides": [] },
+      "targets": [
+        { "refId": "A", "expr": "sum(rate(catalog_outbox_delivered_total{service_name=\"$service\"}[$__rate_interval]))", "legendFormat": "delivered" },
+        { "refId": "B", "expr": "sum(rate(catalog_outbox_failed_total{service_name=\"$service\"}[$__rate_interval]))", "legendFormat": "failed" },
+        { "refId": "C", "expr": "sum(rate(catalog_outbox_dead_lettered_total{service_name=\"$service\"}[$__rate_interval]))", "legendFormat": "dead-lettered" }
+      ]
+    },
+    {
+      "id": 18, "type": "timeseries", "title": "Immediate deliveries per second by handler and outcome",
+      "description": "The in-process delivery that the writing node makes right after a commit (ADR-0039).",
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "gridPos": { "h": 8, "w": 8, "x": 16, "y": 28 },
+      "fieldConfig": { "defaults": { "unit": "ops" }, "overrides": [] },
+      "targets": [ { "refId": "A", "expr": "sum by (handler, outcome)(rate(catalog_outbox_immediate_total{service_name=\"$service\"}[$__rate_interval]))", "legendFormat": "{{handler}} {{outcome}}" } ]
+    }
+  ]
+}

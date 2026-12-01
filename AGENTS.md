@@ -81,6 +81,7 @@ These steps come from plan section 6.
 | `tools/versions.yaml` | The manifest of developer tools that `dev bootstrap` installs, each pinned to a version and a SHA-256 | Maintainer | exists (WP1.4) |
 | `compose.yaml`, `.env.example` | The API-only stack (SQL Server, Valkey, Keycloak, and the telemetry stack) and the variables it reads | Maintainer | exists (WP1.4) |
 | `identity/keycloak/` | The Keycloak realm files, with `${ENV}` placeholders. The catalog realm exists, and the platform realm arrives in WP3.5 | Maintainer | exists (WP1.4) |
+| `observability/grafana/` | The Grafana dashboards and alert rules of the catalog API, as files that Compose mounts read-only into the otel-lgtm container. A test of the API checks them against the meters of the code, and `dev compose check` asks Grafana whether they loaded | Maintainer | exists (WP1.11) |
 | `docs/runbooks/`, `docs/labs/` | Operational procedures and hands-on labs. Machine migration and Lab 1 exist | Maintainer | exists (WP1.4) |
 | `contracts/` | The authored OpenAPI contract of the v1 API (`contracts/openapi/catalog/v1/catalog.openapi.yaml`) and the Spectral ruleset that lints it. The contract comes first, and the code follows it | Maintainer | exists (WP1.5) |
 | `tests/Catalog.Contract.Tests/` | The tests that read the contract with Microsoft.OpenApi and check it against the permission matrix, the error catalog, and the style guide, and that compare the domain model with the contract | Maintainer | exists (WP1.5, WP1.6) |
