@@ -4,7 +4,7 @@ description: "What the catalog cache promises after a write and what it does not
 audience: [learners, contributors, maintainers]
 type: explanation
 tools: [fusioncache, valkey, sql-server]
-last-verified: 2026-11-03
+last-verified: 2026-11-30
 owner: "@RostomOhannessian"
 ---
 
@@ -65,7 +65,7 @@ sequenceDiagram
 | The writing node dies after the commit, before it removes anything | Every node | Until the next pass of any processor, which is the poll interval of 5 seconds unless the host died while it held the lease (then at most the lease of 2 minutes) | The outbox | `CacheInvalidationConvergenceTests`: the host that did not write delivered the message, and the host that wrote and lost its dispatch converged |
 | A reader loaded the old row before the commit and cached it after the first removal | That reader's node and Valkey | Until the repeat of the outbox, or the expiration | The second removal | `OutboxImmediateDispatchTests` and `CacheInvalidationConvergenceTests` show the repeat with a receipt |
 | The clocks of two nodes differ | The node whose clock is behind | By the size of the difference | Clock synchronization | FusionCache compares the time of the entry with the time of the marker, and each is the wall clock of the node that wrote it (checked 2026-11-03 in [the FusionCache tagging page](https://github.com/ZiggyCreatures/FusionCache/blob/v2.9.0/docs/Tagging.md)) |
-| Valkey evicts a marker before its time to live ends | Every node that holds the entry only in Valkey | At most the time to live of the entry in Valkey, 5 minutes | The expiration | A marker lives twice as long as the longest entry, so only eviction loses one early. The Compose stack evicts the least recently used key (`allkeys-lru`), and an alert on evicted keys is open (WP1.11) |
+| Valkey evicts a marker before its time to live ends | Every node that holds the entry only in Valkey | At most the time to live of the entry in Valkey, 5 minutes | The expiration | A marker lives twice as long as the longest entry, so only eviction loses one early. The Compose stack evicts the least recently used key (`allkeys-lru`), and an alert on evicted keys is still open, because the evictions are a metric of Valkey itself and the API cannot see them (the platform collects it, Phase 3) |
 
 **Two limits to know.**
 
@@ -83,7 +83,7 @@ sequenceDiagram
 | `catalog.outbox.failed` and `catalog.outbox.dead_lettered` | A retry that is still failing, and a message that needs a person |
 | `catalog.cache.requests` with `degraded=true` | Reads that a degraded node answered. A hit among them can be stale for the memory time to live |
 
-The alerts on these signals are planned in WP1.11, and the canary analysis of Phase 4 reads the hit ratio.
+The alerts on these signals are delivered in WP1.11 ([the observability reference](../reference/observability.md#the-alert-rules)), and the canary analysis of Phase 4 reads the hit ratio.
 
 ## Why the design is this way
 

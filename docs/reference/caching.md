@@ -4,7 +4,7 @@ description: "How the catalog cache is built: the layers, the settings, the keys
 audience: [learners, contributors, maintainers]
 type: reference
 tools: [fusioncache, valkey, stackexchange-redis, microsoft-extensions-caching-stackexchangeredis, testcontainers-dotnet]
-last-verified: 2026-11-03
+last-verified: 2026-11-30
 owner: "@RostomOhannessian"
 ---
 
@@ -100,7 +100,7 @@ The meter is `Catalog.Cache`. A tag of a measurement holds a fixed word and neve
 | `catalog.cache.shared.down` | gauge | none | 1 while the breaker of the shared cache is open |
 | `catalog.cache.backplane.down` | gauge | none | 1 while the breaker of the backplane is open. A failed publish opens it, and the staleness of the other nodes then widens to the memory time to live |
 
-The outbox adds `catalog.outbox.immediate` on its meter `Catalog.Outbox`, with the tags `handler` and `outcome` (`delivered` or `failed`), for the delivery right after a commit. The alerts that watch the gauges are planned in WP1.11, and the canary analysis of Phase 4 reads the hit ratio.
+The outbox adds `catalog.outbox.immediate` on its meter `Catalog.Outbox`, with the tags `handler` and `outcome` (`delivered` or `failed`), for the delivery right after a commit. The alerts that watch the gauges are delivered in WP1.11 ([the observability reference](observability.md#the-alert-rules)), and the canary analysis of Phase 4 reads the hit ratio.
 
 ## The connection to Valkey
 

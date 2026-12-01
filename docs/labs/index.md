@@ -3,7 +3,7 @@ title: "Labs"
 description: "What a lab looks like in this repository and which hands-on exercises each phase plans to add."
 audience: [learners, contributors, maintainers]
 type: reference
-last-verified: 2026-10-10
+last-verified: 2026-11-30
 owner: "@RostomOhannessian"
 ---
 
@@ -31,7 +31,7 @@ Every lab follows the same teaching contract from the template and [plan section
 | 1 | Prove L1/L2 caching and cross-node invalidation | WP1.9, WP1.13 | Observe cache layers, tags, and cross-node invalidation. | planned |
 | 1 | Trigger 428 and 412 concurrency responses | WP1.10, WP1.13 | Learn how ETags and conditional writes protect consistency. | planned |
 | 1 | Replay an idempotent request | WP1.8, WP1.10, WP1.13 | See why idempotency keys make retries safe. | planned |
-| 1 | Trace a request end to end | WP1.11, WP1.13 | Connect HTTP traffic, logs, metrics, and traces. | planned |
+| 1 | Trace a request end to end | WP1.11, WP1.13 | Connect HTTP traffic, logs, metrics, and traces. | planned. The signals, the dashboards, and the alert rules exist (WP1.11, [the steps in the observability reference](../reference/observability.md#run-it-against-the-compose-stack)), and the scripted lab arrives with WP1.13 |
 | 1 | Add a destructive migration and watch the blast-radius evaluator flag it | WP1.12, WP1.13 | See governance detect risky schema change patterns early. | planned |
 | 2 | Inspect the image layers and the user | WP2.1, WP2.7 | Verify non-root, minimal image construction. | planned |
 | 2 | Read an SBOM and find a transitive dependency | WP2.4, WP2.7 | Learn how SBOMs expose what the image really contains. | planned |

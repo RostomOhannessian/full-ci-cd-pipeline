@@ -7,7 +7,7 @@ tools: [otel-lgtm]
 introduced: "phase-1"
 prerequisites: ["Docker with at least 4 GB of memory for the stack", "A .env file from ./dev bootstrap", "curl"]
 estimated-time: "20 minutes"
-last-verified: 2026-10-10
+last-verified: 2026-11-30
 verified-against: { otel-lgtm: "0.35.0" }
 owner: "@RostomOhannessian"
 ---
@@ -44,8 +44,9 @@ flowchart LR
 ```
 
 The image also bundles a backend for profiles (`grafana/pyroscope`), which the diagram leaves out. In this repository the image is the observability backend of the Compose
-stack, the `api` profile of [ADR-0019](../../adr/0019-resource-profiles-and-host-support.md), and nothing else uses it. WP1.4 starts it and checks it, and WP1.11 provisions the
-dashboards and adds the API's telemetry. Until then the stack accepts telemetry, and no application sends any.
+stack, the `api` profile of [ADR-0019](../../adr/0019-resource-profiles-and-host-support.md), and nothing else uses it. WP1.4 starts it and checks it. From WP1.11 the API sends its
+traces, metrics, and logs to it ([ADR-0043](../../adr/0043-observability-with-opentelemetry-and-redaction.md)), and Compose mounts the dashboards and the alert rules of
+`observability/grafana` into it ([ADR-0044](../../adr/0044-dashboards-and-alerts-as-code-for-the-compose-stack.md), [the observability reference](../observability.md)).
 
 ## Decision rationale
 
@@ -116,13 +117,19 @@ something else uses, and `GRAFANA_PORT`, `OTLP_GRPC_PORT`, and `OTLP_HTTP_PORT` 
    and run the TraceQL query `{ resource.service.name = "docs-smoke" }`. The result is one trace with the root span `hello`. A search can lag the export by
    several seconds (up to about 25 seconds on 2026-10-10), so wait and run it again when nothing appears. The Prometheus, Loki, and profiling data sources are next to Tempo in the same list.
 
-6. Point an application at the image. The Grafana documentation says that the defaults of OpenTelemetry, which are protobuf over HTTP to `http://localhost:4318`, work with the image,
-   so an SDK needs no other setting (checked 2026-10-10). The variables below state those defaults, in case your environment overrides them. The API will do this from WP1.11.
+6. Point an application at the image. The OTLP exporter of OpenTelemetry for .NET sends over gRPC to `http://localhost:4317` when no variable is set, so the API reaches the image from the host
+   with no setting (checked 2026-11-30: the traces, the metrics, and the logs of the API arrived with no `OTEL_EXPORTER_OTLP_*` variable, and [the observability reference](../observability.md) shows how to find them).
+   The Grafana documentation says that the default of the OpenTelemetry specification, protobuf over HTTP to `http://localhost:4318`, works with the image too (checked 2026-10-10). A program in
+   a container on the Compose network needs the address of the service, because `localhost` is the container itself.
 
    ```bash illustrative
-   export OTEL_EXPORTER_OTLP_ENDPOINT=http://localhost:4318
-   export OTEL_EXPORTER_OTLP_PROTOCOL=http/protobuf
+   export OTEL_EXPORTER_OTLP_ENDPOINT=http://otel-lgtm:4317
    ```
+
+7. Open the dashboards of the catalog. Grafana loads them from `observability/grafana` when it starts, so after you sign in they are in the folder Catalog: **Catalog API**
+   (requests, errors, latency, use cases, the database, the runtime, the logs, and the traces with an error) and **Catalog cache and outbox** (the health of the cache and of the outbox, which the alert rules watch). The rules are under
+   Alerting, in the same folder. They are read-only in the editor, because a change belongs in the file and in a pull request. `./dev compose check` asks Grafana whether
+   every dashboard and every rule loaded and whether every rule evaluates without an error.
 
 **Cleanup:** `./dev compose down` removes the container and its telemetry, and `./dev compose reset` also deletes the data volumes of the other services. `.env` stays.
 
@@ -132,3 +139,4 @@ something else uses, and `GRAFANA_PORT`, `OTLP_GRPC_PORT`, and `OTLP_HTTP_PORT` 
 - [OTLP specification 1.11.0](https://opentelemetry.io/docs/specs/otlp/): the encoding and the gRPC and HTTP transports (checked 2026-10-10)
 - [OTLP exporter configuration](https://opentelemetry.io/docs/languages/sdk-configuration/otlp-exporter/): the endpoint and protocol variables and their defaults (checked 2026-10-10)
 - [OpenTelemetry .NET exporters](https://opentelemetry.io/docs/languages/dotnet/exporters/): how a .NET application sends OTLP, which the API does from WP1.11 (checked 2026-10-10)
+- [Add custom dashboards](https://github.com/grafana/docker-otel-lgtm#add-custom-dashboards): the README section on the mounts that provision a dashboard, which Compose uses for the dashboards of the catalog, and the folder `alerting` under the same provisioning path for the alert rules (checked 2026-11-30)

@@ -1014,8 +1014,8 @@ entries:
     sources:
       - https://www.nuget.org/packages/YamlDotNet/18.1.0
       - https://github.com/aaubry/YamlDotNet
-    adrs: ["0021"]
-    notes: Checked 2026-10-08 on nuget.org. The package is MIT licensed and has no dependencies on net10.0. The tool refuses YAML anchors and aliases, because the representation model resolves an alias to the node it names, which would let a nested alias multiply a file from a pull request. It is used by tools/Governance.Auditor and tools/Documentation.Auditor.
+    adrs: ["0021", "0044"]
+    notes: Checked 2026-10-08 on nuget.org. The package is MIT licensed and has no dependencies on net10.0. The tool refuses YAML anchors and aliases, because the representation model resolves an alias to the node it names, which would let a nested alias multiply a file from a pull request. It is used by tools/Governance.Auditor and tools/Documentation.Auditor, and from WP1.11 by tests/Catalog.Api.Tests, which read the alert rules of observability/grafana (ADR-0044).
     detect: ["nuget:YamlDotNet"]
 
   # .NET runtime
@@ -1675,8 +1675,8 @@ entries:
       - https://github.com/grafana/docker-otel-lgtm
       - https://github.com/grafana/docker-otel-lgtm/releases/tag/v0.35.0
       - https://grafana.com/docs/opentelemetry/docker-lgtm/
-    adrs: ["0004", "0026"]
-    notes: The image bundles Grafana, Loki, Tempo, Pyroscope, and Prometheus, so it includes AGPL-3.0 components (GitHub reports Pyroscope as AGPL-3.0, checked 2026-10-10). It is used for local development only and is not redistributed, so ADR-0004 treats it as tool-only. compose.yaml (WP1.4) runs grafana/otel-lgtm 0.35.0 at digest sha256:2de1094c593c671cbfca878a28ffcd7e46ff5e32f2ce966c0cf33003f6cf4266, bound to 127.0.0.1, and the container used about 0.5 GiB at idle on 2026-10-10 (docker stats). Its Grafana reported version 13.2.2. Version 0.36.0 was published on 2026-10-09, and Dependabot proposes the update.
+    adrs: ["0004", "0026", "0043", "0044"]
+    notes: The image bundles Grafana, Loki, Tempo, Pyroscope, and Prometheus, so it includes AGPL-3.0 components (GitHub reports Pyroscope as AGPL-3.0, checked 2026-10-10). It is used for local development only and is not redistributed, so ADR-0004 treats it as tool-only. compose.yaml (WP1.4) runs grafana/otel-lgtm 0.35.0 at digest sha256:2de1094c593c671cbfca878a28ffcd7e46ff5e32f2ce966c0cf33003f6cf4266, bound to 127.0.0.1, and the container used about 0.5 GiB at idle on 2026-10-10 (docker stats). Its Grafana reported version 13.2.2. Version 0.36.0 was published on 2026-10-09, and Dependabot proposes the update. From WP1.11 Compose mounts three read-only paths of observability/grafana into it, which provision two dashboards and seven alert rules through the provisioning folders of the image (checked 2026-11-30, ADR-0044). The rules and the panels read the names that the Prometheus of the image stores after the translation of the OTLP names, so an update of the image needs `./dev compose check` and a look at the names of the series first.
     detect: ["image:grafana/otel-lgtm"]
   - id: prometheus
     name: Prometheus

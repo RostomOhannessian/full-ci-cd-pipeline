@@ -102,6 +102,21 @@ Describe 'compose.yaml, the API-only stack' {
     It 'advertises one fixed localhost issuer for Keycloak' {
         $script:Compose | Should -Match '--hostname=http://localhost:\$\{KEYCLOAK_PORT:-8180\}'
     }
+
+    It 'mounts the dashboards and the alert rules of observability/grafana into otel-lgtm, read-only, and the mounted paths exist' {
+        $mounts = @(
+            './observability/grafana/dashboards:/otel-lgtm/grafana/conf/provisioning/dashboards/catalog:ro'
+            './observability/grafana/provisioning/catalog-dashboards.yaml:/otel-lgtm/grafana/conf/provisioning/dashboards/catalog.yaml:ro'
+            './observability/grafana/provisioning/catalog-alerts.yaml:/otel-lgtm/grafana/conf/provisioning/alerting/catalog-alerts.yaml:ro'
+        )
+
+        foreach ($mount in $mounts) {
+            $script:Compose | Should -Match ([regex]::Escape($mount))
+            Join-Path $script:Root (($mount -split ':')[0] -replace '^\./', '') | Should -Exist
+        }
+
+        $script:ComposeLines | Where-Object { $_ -match '^\s*-\s*\./observability/' -and $_ -notmatch ':ro\s*$' } | Should -BeNullOrEmpty -Because 'Grafana must not be able to change the files of the repository'
+    }
 }
 
 Describe '.env.example' {
