@@ -36,6 +36,7 @@ public sealed class TelemetryTraceTests(CatalogApiFixture api) : IClassFixture<C
     private static Activity Server(IEnumerable<Activity> spans) =>
         Single(spans.Where(span => span.Kind == ActivityKind.Server && ((string?)span.GetTagItem("url.path"))?.StartsWith("/api/", StringComparison.Ordinal) == true), AspNetCore);
 
+    // An ancestor that never stopped is never exported, so a span whose parent is missing from the exported spans is followed through the parent that the span itself holds.
     private static bool IsDescendant(Activity span, Activity ancestor, IReadOnlyList<Activity> trace)
     {
         for (var current = span; current.ParentSpanId != default;)
@@ -45,7 +46,7 @@ public sealed class TelemetryTraceTests(CatalogApiFixture api) : IClassFixture<C
                 return true;
             }
 
-            var parent = trace.FirstOrDefault(candidate => candidate.SpanId == current.ParentSpanId);
+            var parent = trace.FirstOrDefault(candidate => candidate.SpanId == current.ParentSpanId) ?? current.Parent;
 
             if (parent is null)
             {

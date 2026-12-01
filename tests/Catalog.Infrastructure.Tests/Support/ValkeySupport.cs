@@ -25,9 +25,10 @@ public sealed class ValkeyServer : IAsyncDisposable
     private readonly IContainer _container;
     private readonly int? _fixedPort;
 
-    private ValkeyServer(IContainer container, string adminPassword, int? fixedPort)
+    private ValkeyServer(IContainer container, string host, string adminPassword, int? fixedPort)
     {
         _container = container;
+        Host = host;
         AdminPassword = adminPassword;
         _fixedPort = fixedPort;
     }
@@ -35,8 +36,11 @@ public sealed class ValkeyServer : IAsyncDisposable
     /// <summary>Gets the password of the default user, which only the tests use to prepare and inspect the server.</summary>
     public string AdminPassword { get; }
 
-    /// <summary>Gets the host name or the address that the tests use to reach the server.</summary>
-    public string Host => _container.Hostname;
+    /// <summary>
+    /// Gets the host name or the address that the tests use to reach the server. It is read while the server runs, because inside a container (the Dev Container) Testcontainers answers with the gateway
+    /// of the network of the container, and a stopped container has none, so a test that builds its settings while the server is down would get an empty name.
+    /// </summary>
+    public string Host { get; }
 
     /// <summary>Gets the port of the server on the host.</summary>
     public int Port => _fixedPort ?? _container.GetMappedPublicPort(ServerPort);
@@ -63,7 +67,7 @@ public sealed class ValkeyServer : IAsyncDisposable
         var container = builder.Build();
         await container.StartAsync();
 
-        return new ValkeyServer(container, password, port);
+        return new ValkeyServer(container, container.Hostname, password, port);
     }
 
     /// <summary>Stops the server, so every connection to it fails and a new one is refused.</summary>
