@@ -20,7 +20,7 @@ internal static class BlastRadiusCommand
         var githubOutput = new Option<string?>("--github-output") { Description = "Append the result as GitHub Actions step outputs to this file (pass the GITHUB_OUTPUT file)." };
         var summary = StatusCommands.SummaryOption();
 
-        var command = new Command("blast-radius", "Say which layers and areas a change touches, and which jobs, documentation, and reviews it requires.")
+        var command = new Command("blast-radius", "Say which layers and areas a change touches, and which jobs, documentation, and reviews it requires. It also reads the change for a destructive migration and a breaking contract change.")
         {
             baseReference, head, paths, allFiles, map, json, githubOutput, summary,
         };
@@ -28,8 +28,13 @@ internal static class BlastRadiusCommand
         command.SetAction(async (parseResult, cancellationToken) =>
         {
             var files = context.Files(parseResult);
-            var changed = await ChangedPathsAsync(context, files, parseResult.GetValue(baseReference), parseResult.GetValue(head) ?? "HEAD", parseResult.GetValue(paths) ?? [], parseResult.GetValue(allFiles), cancellationToken);
-            var result = BlastRadiusEvaluator.Evaluate(BlastRadiusMap.Load(files, parseResult.GetValue(map)!), changed);
+            var change = await ChangedPathsAsync(context, files, parseResult.GetValue(baseReference), parseResult.GetValue(head) ?? "HEAD", parseResult.GetValue(paths) ?? [], parseResult.GetValue(allFiles), cancellationToken);
+            var blastMap = BlastRadiusMap.Load(files, parseResult.GetValue(map)!);
+            IReadOnlyList<string> changed = [.. change.Paths.Select(BlastRadiusEvaluator.Normalize).Distinct(StringComparer.Ordinal).Order(StringComparer.Ordinal)];
+
+            // The rules that read the content of the change add to what the paths gave: flags, documents, reviews, and findings.
+            var outcome = await ChangeRules.EvaluateAsync(new ChangeInput(blastMap, changed, change.Content), cancellationToken);
+            var result = BlastRadiusEvaluator.Apply(blastMap, BlastRadiusEvaluator.Evaluate(blastMap, changed), outcome);
 
             context.Output.WriteLine(parseResult.GetValue(json) ? result.ToJson() : RenderText(result));
 
@@ -43,27 +48,27 @@ internal static class BlastRadiusCommand
                 MarkdownText.Append(summaryPath, RenderMarkdown(result));
             }
 
-            // Evaluating a change is not a pass or fail check, except that a path no rule covers is worth a warning.
-            List<Finding> warnings = [.. result.Unclassified.Take(MaxUnclassifiedShown).Select(path => Finding.Warning("blast-radius-unclassified", "No blast-radius rule covers this path, so the strict fallback applies. Add a rule to the map.", path))];
+            // Evaluating a change is mostly not a pass or fail check. A path that no rule covers is a warning, and a content rule can find an error: a destructive migration with no record of its contract step.
+            List<Finding> findings = [.. result.Unclassified.Take(MaxUnclassifiedShown).Select(path => Finding.Warning("blast-radius-unclassified", "No blast-radius rule covers this path, so the strict fallback applies. Add a rule to the map.", path)), .. outcome.Findings];
 
             if (parseResult.GetValue(json))
             {
                 // Standard output stays pure JSON for a script to read.
-                foreach (var warning in warnings)
+                foreach (var finding in findings)
                 {
-                    context.Error.WriteLine(warning);
+                    context.Error.WriteLine(finding);
                 }
 
-                return 0;
+                return findings.HasErrors() ? 1 : 0;
             }
 
-            return context.Report("blast-radius", warnings);
+            return context.Report("blast-radius", findings, findings.Count > 0 ? parseResult.GetValue(summary) : null);
         });
 
         return command;
     }
 
-    private static async Task<IReadOnlyList<string>> ChangedPathsAsync(
+    private static async Task<(IReadOnlyList<string> Paths, ChangeContent Content)> ChangedPathsAsync(
         CliContext context,
         RepositoryFiles files,
         string? baseReference,
@@ -74,7 +79,7 @@ internal static class BlastRadiusCommand
     {
         if (explicitPaths.Length > 0)
         {
-            return explicitPaths;
+            return (explicitPaths, ChangeContent.FromWorkingTree(files));
         }
 
         if (allFiles)
@@ -82,7 +87,7 @@ internal static class BlastRadiusCommand
             var listing = await context.Processes.RunAsync(new ProcessRequest("git", ["ls-files", "-z"], files.Root), cancellationToken);
 
             return listing.Succeeded
-                ? listing.StandardOutput.Split('\0', StringSplitOptions.RemoveEmptyEntries)
+                ? (listing.StandardOutput.Split('\0', StringSplitOptions.RemoveEmptyEntries), ChangeContent.FromWorkingTree(files))
                 : throw new GovernanceException($"Git could not list the files. {listing.StandardError.Trim()}");
         }
 
@@ -110,7 +115,7 @@ internal static class BlastRadiusCommand
             throw new GovernanceException($"Git could not compare {baseReference} with {head}. Fetch the full history first. {result.StandardError.Trim()}");
         }
 
-        return result.StandardOutput.Split('\0', StringSplitOptions.RemoveEmptyEntries);
+        return (result.StandardOutput.Split('\0', StringSplitOptions.RemoveEmptyEntries), ChangeContent.FromGit(context.Processes, files.Root, baseReference, head));
     }
 
     private static string RenderText(BlastRadiusResult result)

@@ -210,11 +210,13 @@ public sealed class BlastRadiusTests
     }
 
     // The map file.
+    private const string MinimalContentRules = "content-rules: { migrations: { paths: ['m/**'], drop-operations: [], rename-operations: [], alter-operations: [], add-operations: [], sql-patterns: [], evidence-paths: ['e/**'], flag: f }, contracts: { paths: ['c/**'], flag: g } }";
+
     [Fact]
     [Trait("Requirement", "REQ-CI-004")]
     public void A_map_that_names_an_unknown_job_doc_or_review_or_repeats_a_rule_is_refused()
     {
-        const string map = """
+        const string map = $$"""
             schema-version: 1
             jobs: { a: { workflow: ci.yml, name: A } }
             always: [missing-job]
@@ -223,6 +225,7 @@ public sealed class BlastRadiusTests
             rules:
               - { id: one, paths: ['x/**'], area: x, jobs: [nope], docs: [nodoc], reviews: [noreview] }
               - { id: one, paths: [], area: y }
+            {{MinimalContentRules}}
             fallback: { area: unclassified, jobs: [all] }
             """;
         using var repository = new TestRepository().Add("map.yaml", map);
@@ -240,8 +243,8 @@ public sealed class BlastRadiusTests
     public void A_map_with_an_unknown_key_or_version_is_refused()
     {
         using var repository = new TestRepository()
-            .Add("unknown.yaml", "schema-version: 1\nsurprise: true\njobs: {}\nalways: []\ndocs-catalog: {}\nreviews-catalog: {}\nrules: []\nfallback: { area: x }\n")
-            .Add("version.yaml", "schema-version: 2\njobs: {}\nalways: []\ndocs-catalog: {}\nreviews-catalog: {}\nrules: []\nfallback: { area: x }\n");
+            .Add("unknown.yaml", $"schema-version: 1\nsurprise: true\njobs: {{}}\nalways: []\ndocs-catalog: {{}}\nreviews-catalog: {{}}\nrules: []\n{MinimalContentRules}\nfallback: {{ area: x }}\n")
+            .Add("version.yaml", $"schema-version: 2\njobs: {{}}\nalways: []\ndocs-catalog: {{}}\nreviews-catalog: {{}}\nrules: []\n{MinimalContentRules}\nfallback: {{ area: x }}\n");
 
         Assert.Throws<GovernanceException>(() => BlastRadiusMap.Load(repository.Files, "unknown.yaml"));
         Assert.Contains("schema-version 2 is not supported", Assert.Throws<GovernanceException>(() => BlastRadiusMap.Load(repository.Files, "version.yaml")).Message, StringComparison.Ordinal);

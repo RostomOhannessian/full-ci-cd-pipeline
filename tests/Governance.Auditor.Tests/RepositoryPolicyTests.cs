@@ -420,6 +420,20 @@ public sealed class SkillTests
 
     [Fact]
     [Trait("Requirement", "REQ-AI-002")]
+    [Trait("Requirement", "REQ-DATA-008")]
+    public async Task The_blast_radius_skill_fixture_gives_the_reviewed_output_for_a_destructive_migration()
+    {
+        const string Migration = "src/Catalog.Infrastructure/Persistence/Migrations/20261201120000_DropNotes.cs";
+        using var repository = new TestRepository().CopyFromRepository(BlastRadiusMap.Path).Add(Migration, Golden.Read("skills/blast-radius-evaluator/DropNotes.migration.txt"));
+
+        var result = await CliRunner.RunAsync(repository, "blast-radius", "--path", Migration);
+
+        Assert.Equal(1, result.ExitCode);
+        Golden.AssertMatches(result.Output, "skills/blast-radius-evaluator/expected-destructive-output.txt");
+    }
+
+    [Fact]
+    [Trait("Requirement", "REQ-AI-002")]
     [Trait("Requirement", "REQ-AI-004")]
     public async Task The_session_boundary_skill_fixture_gives_the_reviewed_output_at_the_end_of_a_work_package()
     {

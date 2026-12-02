@@ -70,6 +70,7 @@ The rules for writing them are in [ADR-0001](0001-record-architecture-decisions.
 | [0043](0043-observability-with-opentelemetry-and-redaction.md) | Observe the API with OpenTelemetry in the composition root, redact by classification, and keep every label a fixed word | accepted | Accepted 2026-11-04 in WP1.11 |
 | [0044](0044-dashboards-and-alerts-as-code-for-the-compose-stack.md) | Provision the dashboards and the alert rules of the catalog as files that Compose mounts into Grafana, and test them against the meters of the code | accepted | Accepted 2026-11-30 in WP1.11 |
 | [0045](0045-container-and-infrastructure-rules-of-the-security-auditor.md) | Check Dockerfiles, Compose files, Kubernetes manifests, and Terraform in the security auditor, with rules that read the files as written | accepted | Accepted 2026-12-01 in WP1.12 |
+| [0046](0046-content-rules-of-the-blast-radius-evaluator.md) | Read the content of a change in the blast-radius evaluator to find a destructive migration and a breaking contract change | accepted | Accepted 2026-12-01 in WP1.12 |
 
 The evidence behind these decisions is in the [research records](../research/README.md). The plan that ties them together is
 [the implementation plan](../plans/implementation-plan.md).

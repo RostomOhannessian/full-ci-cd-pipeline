@@ -294,3 +294,13 @@ entries:
     path: docs/reference/governance-rules.md
     summary: The reference page of the auditor rules lists every rule of governance security with its policy section, what each container rule accepts, the exceptions, and how to change a rule or a policy.
     recorded: '2026-12-01'
+  - requirements: [REQ-DATA-008, REQ-CI-002, REQ-CI-004]
+    kind: manual
+    path: docs/testing/evidence/2026-12-01-blast-radius-rules-run.md
+    summary: The destructive-migration and contract-breaking rules of governance blast-radius judged the two real migrations as expand steps, failed a dropped column that no ADR or runbook records, and passed it with a warning once an ADR named it, in a drill with a real Git range. The record lists the 2,511 tests of the full suite with coverage, the check of the Dev Container path filter against the map, the findings, and what the run did not show.
+    recorded: '2026-12-01'
+  - requirements: [REQ-DATA-008, REQ-CI-002]
+    kind: docs
+    path: docs/adr/0046-content-rules-of-the-blast-radius-evaluator.md
+    summary: ADR-0046 records why the blast-radius evaluator reads the files of a change, how a destructive migration is judged and which record it needs, why the contract rule is a warning, the exit codes, the test-plan document, and the check of the workflow path filters against the map.
+    recorded: '2026-12-01'

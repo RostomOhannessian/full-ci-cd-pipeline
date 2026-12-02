@@ -4,7 +4,7 @@ description: "Review the idempotent script, apply the migrations with the bundle
 audience: [maintainers, operators]
 tools: [efcore, sql-server]
 introduced: "phase-1"
-last-verified: 2026-11-02
+last-verified: 2026-12-01
 owner: "@RostomOhannessian"
 ---
 
@@ -19,7 +19,7 @@ Use it when a pull request adds a migration under `src/Catalog.Infrastructure/Pe
 - **Blast radius:** the catalog database. A migration changes the schema that every replica of the API uses, and the previous release of the API must still work against it (expand and contract, plan section 8.10).
 - **Reversible:** no. The schema never rolls back, because `Down` is never run in a deployment. The way back is described under "Roll back".
 - **Phase of the current migrations:** `InitialCreate` is an **expand** step: it creates the schema `catalog` on an empty database and drops nothing. `CaseSensitiveIdempotencyKeys` changes the collation of the two key columns of `IdempotencyRecords`. It drops the primary key of that table and creates it again, and it keeps every row, so it is an expand step for a table that holds only records of the last 24 hours. A stricter comparison cannot make two existing keys collide.
-- **Needs confirmation from:** the owner reviews each migration (CODEOWNERS covers `src/**/Migrations`). A destructive change needs the `migration:contract-phase` label, an ADR or a runbook entry, and the owner's review.
+- **Needs confirmation from:** the owner reviews each migration (CODEOWNERS covers `src/**/Migrations`). A destructive change needs the `migration:contract-phase` label, an ADR or a runbook entry, and the owner's review. `governance blast-radius` reads the `Up` method of every migration that a pull request adds or changes. It fails the `governance` job for a dropped or renamed table or column, a narrowing `ALTER COLUMN`, a new `NOT NULL` column without a default, and raw SQL that does the same, until an ADR or a runbook entry of the pull request names the migration (checked 2026-12-01, [ADR-0046](../adr/0046-content-rules-of-the-blast-radius-evaluator.md)). The label and the review stay with the owner, because the offline check cannot see them.
 
 ## Before you start
 

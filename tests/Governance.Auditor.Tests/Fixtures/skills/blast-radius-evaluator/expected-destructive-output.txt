@@ -1,0 +1,11 @@
+blast-radius: 1 changed paths
+  layers:  Infrastructure
+  areas:   database-migration, production-code
+  jobs:    build-test, docs-site, format, license, links, markdown, pr-title, secrets
+  docs:    adr, changelog, migration-notes, runbook, status, test-plan, tests, threat-model
+  reviews: codeowners, migration-contract-phase
+  flags:   migration, migration-destructive
+error [destructive-migration] src/Catalog.Infrastructure/Persistence/Migrations/20261201120000_DropNotes.cs:13: The migration drops the column 'Notes' of the table 'Products'. The previous release may still use what it removes or narrows, so this is a contract step of the expand and contract policy (plan section 8.10). Record the step in an ADR or a runbook entry that names '20261201120000_DropNotes', and ask for the label migration:contract-phase and for code owner review.
+error [destructive-migration] src/Catalog.Infrastructure/Persistence/Migrations/20261201120000_DropNotes.cs:18: The migration changes the type of the column 'Name' of the table 'Products' from nvarchar(256) to nvarchar(64), which can lose values. The previous release may still use what it removes or narrows, so this is a contract step of the expand and contract policy (plan section 8.10). Record the step in an ADR or a runbook entry that names '20261201120000_DropNotes', and ask for the label migration:contract-phase and for code owner review.
+error [destructive-migration] src/Catalog.Infrastructure/Persistence/Migrations/20261201120000_DropNotes.cs:18: The migration shortens the maxLength of the column 'Name' of the table 'Products' from 256 to 64. The previous release may still use what it removes or narrows, so this is a contract step of the expand and contract policy (plan section 8.10). Record the step in an ADR or a runbook entry that names '20261201120000_DropNotes', and ask for the label migration:contract-phase and for code owner review.
+blast-radius: failed (3 errors, 0 warnings).

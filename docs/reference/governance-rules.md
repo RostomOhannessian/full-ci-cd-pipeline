@@ -97,6 +97,51 @@ An entry covers exactly the file, service, and source that it names. A test remo
 
 They read each file as written. They resolve no variable, no Kustomize overlay, no Helm chart, and no Terraform module, and they do not replace Trivy, tflint, or Kyverno, which the plan adds in later phases.
 
+## Blast-radius rules
+
+`governance blast-radius` answers two questions about a change: which layers, jobs, documents, and reviews it needs, from the paths and the map, and what it does, from its files
+([ADR-0046](../adr/0046-content-rules-of-the-blast-radius-evaluator.md)). The policy is [governance/policies/blast-radius-map.yaml](../../governance/policies/blast-radius-map.yaml): the `rules` map paths, and `content-rules` holds the lists of the two rules that read the files.
+
+```bash illustrative
+dotnet run --project tools/Governance.Auditor -- blast-radius --base origin/phase/1-api-core
+dotnet run --project tools/Governance.Auditor -- blast-radius --path src/Catalog.Infrastructure/Persistence/Migrations/20261201120000_DropNotes.cs --json
+```
+
+Without `--base`, a list of paths and `--all-files` read the working tree and have no base, so a rule that compares two versions of a file says that it cannot.
+A path that no rule covers gets the strict fallback and a warning. An error of a content rule exits 1, and a tool error exits 2.
+
+| Rule | What it checks | Result |
+| --- | --- | --- |
+| `destructive-migration` | The `Up` method of each migration that the change adds or changes | An error, or a warning when an ADR or a runbook of the change names the migration. It raises the flag `migration-destructive` and the review `migration-contract-phase` |
+| `contract-breaking` | Each authored OpenAPI contract that the change touches, against its base | A warning, with the flag `contract-breaking` and the reviews `contract-review` and `breaking-change`. A contract that cannot be read is an error |
+
+### What `destructive-migration` finds
+
+The policy names the operations of the migration builder, and the code judges the narrowing.
+
+- **Dropped or renamed.** `DropTable`, `DropColumn`, `RenameTable`, and `RenameColumn`. A dropped index or a dropped and re-created primary key is not one of them.
+- **Narrowed.** An `AlterColumn` that changes a type to one that is not a widening (`nvarchar(256)` to `nvarchar(64)`, `bigint` to `int`, `nvarchar` to `varchar`), shortens the length or the precision, turns a nullable column into NOT NULL, removes Unicode, or states a new type without the old one. A wider type, a longer length, and a change of the collation alone pass.
+- **New NOT NULL column.** An `AddColumn` that is not nullable and has no `defaultValue`, `defaultValueSql`, `computedColumnSql`, or row version. A column of a table that the same migration creates is exempt.
+- **Raw SQL.** A `Sql` call that matches a pattern of the policy (`DROP TABLE`, `DROP COLUMN`, `sp_rename`, `TRUNCATE TABLE`, `ALTER COLUMN`, and `DELETE FROM`), because the tool cannot judge it.
+- **Only `Up`.** `Down` is never run in a deployment, so it is not read. Comments and strings are hidden before the scan. A call with positional arguments that the tool cannot judge is reported, and not passed. An operation that a helper method builds is not seen, so the review of the migration still matters.
+
+A change to a migration that already had an operation does not report that operation again, and a deleted migration is skipped. The two migrations of this repository are expand steps, and the tests judge them so.
+
+### The record of a contract step
+
+A destructive migration is a contract step of the expand and contract policy (plan section 8.10, [the migration runbook](../runbooks/database-migration.md)). The change must hold an ADR or a runbook file whose text names the migration by its identifier or its class,
+for example `20261201120000_DropNotes`. With one, the finding is a warning. The label `migration:contract-phase` and the code owner review stay with the maintainer, because the offline tool cannot see them (the label does not exist in `governance/github/labels.json` yet).
+
+### What `contract-breaking` finds
+
+A removed path, operation, successful response, request body type, property, or schema, a changed `type` or `format`, a lost `enum` value, a new required property, parameter, or request body, and a parameter that became required.
+It ignores descriptions, examples, and extensions, and it cannot tell a request schema from a response schema, so it may flag a safe change. oasdiff in the conformance job is the authority.
+
+### Documents and test-plan evidence
+
+The output lists the documents that a change owes, from the `docs` of each rule and the `docs-catalog` of the map. `test-plan` asks for tests that carry a requirement ID, an entry in `docs/testing/evidence.yaml` for proof that no test can carry, and a run of `governance trace`. `contract-docs` names `docs/reference/api-contract.md` and `docs/reference/error-catalog.md`.
+A test fails when a catalog text names a file that does not exist, and when a workflow with a path filter has a path that does not require every job of that workflow in the map (the Dev Container job is the case that WP1.9 missed).
+
 ## Change a rule or a policy
 
 1. Write the test first: a conforming file that passes and a violating file that fails, in `tests/Governance.Auditor.Tests`, tagged with the requirement it protects.
