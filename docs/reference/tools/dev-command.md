@@ -7,7 +7,7 @@ tools: [dev-command, powershell, pester, psscriptanalyzer, docker-compose, mise]
 introduced: "phase-1"
 prerequisites: ["Git, Docker, and the .NET SDK 10.0.401", "A clone of the repository"]
 estimated-time: "20 minutes"
-last-verified: 2026-10-10
+last-verified: 2026-12-01
 verified-against: { dev-command: "n/a", powershell: "7.6.6", pester: "5.9.0", psscriptanalyzer: "1.25.0" }
 owner: "@RostomOhannessian"
 ---
@@ -28,9 +28,10 @@ On Windows, `./dev` in PowerShell and `.\dev` in cmd.exe both run `dev.cmd`.
 | `dev test [all\|unit\|architecture\|scripts\|docs]` | Runs a suite: .NET unit tests, architecture tests, the script tests, or the documentation gate | available |
 | `dev docs [serve]` | Builds the documentation site with warnings as errors, or serves it | available |
 | `dev compose up\|down\|reset\|ps\|logs\|check` | Starts, stops, resets, lists, shows the logs of, and checks the API-only stack | available |
-| `dev lab <id> setup\|run\|cleanup` | Sets up, runs, or cleans up a lab. Lab 1 is the quick start | available |
+| `dev lab <id> setup\|run\|cleanup` | Sets up, runs, or cleans up a lab. Labs 1 to 8 exist, and [the lab index](../../labs/index.md) lists them | available |
+| `dev seed [--api-url <url>]` | Creates the demonstration catalog of `scripts/seed/demo-catalog.json` through the API of this machine, with a key for each item, so a second run replays the first. It refuses an address that is not this machine ([ADR-0048](../../adr/0048-seed-through-the-api-and-scripted-labs.md)) | available (WP1.13) |
 | `dev platform`, `dev tf` | Create, destroy, and inspect the local kind platform, and run Terraform | planned for Phase 3 |
-| `dev seed`, `dev demo`, `dev clean` | Seed data, run a demonstration, and remove local state | planned, with the work package that needs each |
+| `dev demo`, `dev clean` | Run a demonstration, and remove local state | planned, with the work package that needs each |
 
 A command that is planned prints what it is and when it arrives, and exits with code 2, so a script cannot mistake it for success. The exit codes are the same everywhere: 0 is success, 1 is a failed check or step, and 2 is
 wrong usage or a command that does not exist yet.

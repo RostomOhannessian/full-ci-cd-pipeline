@@ -106,6 +106,29 @@ public sealed partial class MigrationTests(SqlServerFixture server) : IAsyncLife
     }
 
     [Fact]
+    [Trait("Requirement", "REQ-DATA-007")]
+    public async Task The_migrations_create_no_rows_and_no_migration_contains_a_data_statement_because_seed_data_comes_through_the_api()
+    {
+        var (_, connection) = await NewDatabaseAsync("seedless");
+        await using (var context = Context(connection))
+        {
+            await context.Database.MigrateAsync(TestContext.Current.CancellationToken);
+        }
+
+        var tables = await SqlProbe.RowsAsync(connection, "SELECT name FROM sys.tables WHERE schema_id = SCHEMA_ID('catalog') AND name <> '__EFMigrationsHistory' ORDER BY name");
+        tables.Should().NotBeEmpty();
+
+        foreach (var table in tables.Select(row => row[0]))
+        {
+            (await SqlProbe.ScalarAsync<int>(connection, $"SELECT COUNT(*) FROM catalog.[{table}]")).Should().Be(0, $"a clean database holds no rows in {table}: demonstration data is created through the API by dev seed");
+        }
+
+        var migrations = Directory.GetFiles(Path.Combine(ComposeImage.RepositoryRoot(), "src", "Catalog.Infrastructure", "Persistence", "Migrations"), "*.cs");
+        migrations.Should().NotBeEmpty();
+        migrations.Where(file => DataStatement().IsMatch(File.ReadAllText(file))).Should().BeEmpty("no migration inserts or updates data, so a new environment starts empty and its data comes from the command path");
+    }
+
+    [Fact]
     [Trait("Requirement", "REQ-DATA-006")]
     public async Task Only_the_migrator_identity_can_change_the_schema_and_the_application_identity_can_only_use_it()
     {
@@ -199,4 +222,7 @@ public sealed partial class MigrationTests(SqlServerFixture server) : IAsyncLife
 
     [GeneratedRegex(@"^\s*GO\s*$", RegexOptions.Multiline | RegexOptions.CultureInvariant, matchTimeoutMilliseconds: 1000)]
     private static partial Regex BatchSeparator();
+
+    [GeneratedRegex(@"\.InsertData\(|\bINSERT\s+INTO\b|\bUpdateData\(", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant, matchTimeoutMilliseconds: 1000)]
+    private static partial Regex DataStatement();
 }

@@ -479,7 +479,7 @@ entries:
       - https://mcr.microsoft.com/en-us/artifact/mar/dotnet/sdk
       - https://hub.docker.com/r/microsoft/dotnet-sdk
     adrs: ["0018", "0029"]
-    notes: tools/lint/compose.yaml pins mcr.microsoft.com/dotnet/sdk 10.0.401 at digest sha256:e70cdb7f80b0348f5cb85f19a8f670fca061f033d57eed12fa003d58b0e06317, the image that spike 1.c ran Stryker.NET in. The image contains software under other licenses, as every Linux distribution image does, and the repository links none of it. Only the mutation service uses it, and it needs the network to restore packages.
+    notes: tools/lint/compose.yaml pins mcr.microsoft.com/dotnet/sdk 10.0.401 at digest sha256:e70cdb7f80b0348f5cb85f19a8f670fca061f033d57eed12fa003d58b0e06317, the image that spike 1.c ran Stryker.NET in. The image contains software under other licenses, as every Linux distribution image does, and the repository links none of it. The mutation and the linux-tests services use it (WP1.8 added the second), and the mutation service needs the network to restore packages.
     detect: ["image:mcr.microsoft.com/dotnet/sdk"]
   - id: devcontainers-ci
     name: devcontainers/ci
@@ -2315,7 +2315,7 @@ entries:
       - https://github.com/xunit/xunit
       - https://xunit.net/docs/getting-started/v3/getting-started
     adrs: ["0018"]
-    notes: In 4.0.1 the concrete ParallelizationAttribute is not shipped and the CollectionBehavior properties for parallelism are errors, so each test project declares parallelism in xunit.runner.json (WP1.1, checked 2026-10-08), and a test fails when a test project lacks the file.
+    notes: In 4.0.1 the CollectionBehavior properties for parallelism are errors, so each test project declares parallelism in xunit.runner.json (WP1.1, checked 2026-10-08), and a test fails when a test project lacks the file. WP1.1 found no concrete ParallelizationAttribute (checked 2026-10-08), and the page of WP1.13 names Xunit.v3.ParallelizationAttribute, which the Linux image compiled on 2026-12-01, so the file stays the convention and the attribute is an option.
     detect: ["nuget:xunit.v3"]
 
   # Test tools

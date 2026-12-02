@@ -47,8 +47,8 @@ Describe 'The command table' {
     }
 
     It 'makes available what WP1.4 delivers, and marks the rest as planned with the work package that delivers it' {
-        foreach ($name in 'doctor', 'bootstrap', 'build', 'test', 'docs', 'compose', 'lab') { $script:Table[$name].Available | Should -BeTrue -Because $name }
-        foreach ($name in 'platform', 'tf', 'seed', 'demo', 'clean') {
+        foreach ($name in 'doctor', 'bootstrap', 'build', 'test', 'docs', 'compose', 'lab', 'seed') { $script:Table[$name].Available | Should -BeTrue -Because $name }
+        foreach ($name in 'platform', 'tf', 'demo', 'clean') {
             $script:Table[$name].Available | Should -BeFalse -Because $name
             $script:Table[$name].Arrives | Should -Not -BeNullOrEmpty -Because $name
         }
@@ -64,7 +64,7 @@ Describe 'The command table' {
 
     It 'matches the commands that AGENTS.md lists as running today' {
         $agents = Get-Content -Path (Join-Path $PSScriptRoot '..' '..' 'AGENTS.md') -Raw
-        foreach ($name in 'doctor', 'bootstrap', 'build', 'test', 'docs', 'compose') {
+        foreach ($name in 'doctor', 'bootstrap', 'build', 'test', 'docs', 'compose', 'seed') {
             $agents | Should -BeLike "*``dev $name*" -Because "AGENTS.md must list dev $name"
         }
     }
@@ -91,7 +91,7 @@ Describe 'Invoke-DevCommand' {
         Invoke-DevCommand -Name 'frobnicate' | Should -Be 2
     }
 
-    It 'exits 2 for a planned command and names the work package that delivers it' -ForEach @('platform', 'tf', 'seed', 'demo', 'clean') {
+    It 'exits 2 for a planned command and names the work package that delivers it' -ForEach @('platform', 'tf', 'demo', 'clean') {
         Invoke-DevCommand -Name $_ -Rest @('status') | Should -Be 2
 
         Should -Invoke -ModuleName Dev.Commands Write-DevMessage -ParameterFilter { $Message -like '*is planned*arrives with*' }
@@ -181,10 +181,10 @@ Describe 'Invoke-DevCommand' {
             Invoke-DevCommand -Name 'build' -Rest @('--fast') | Should -Be 2
         }
 
-        It 'exits 2 for a lab that has no script, and names the work package' {
-            Invoke-DevCommand -Name 'lab' -Rest @('7', 'run') | Should -Be 2
+        It 'exits 2 for a lab that has no script, and points at the list of labs' {
+            Invoke-DevCommand -Name 'lab' -Rest @('99', 'run') | Should -Be 2
 
-            Should -Invoke -ModuleName Dev.Commands Write-DevMessage -ParameterFilter { $Message -like '*WP1.13*' }
+            Should -Invoke -ModuleName Dev.Commands Write-DevMessage -ParameterFilter { $Message -like '*docs/labs/index.md*' }
         }
 
         It 'exits 2 for a lab without an action' {

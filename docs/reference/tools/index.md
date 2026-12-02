@@ -55,8 +55,12 @@ A page is named after its inventory ID. Tier C libraries are in [the dependency 
 | [Pester](pester.md) | B | Tests the dev command and the CI scripts |
 | [PSScriptAnalyzer](psscriptanalyzer.md) | B | Lints the PowerShell scripts, with warnings and errors blocking |
 | [ReportGenerator](reportgenerator.md) | B | Renders the coverage summary of every CI run from the Cobertura files |
+| [.NET SDK](dotnet-sdk.md) | A | Builds and tests the solution at the version that `global.json` pins, with the locked restore, the analyzers, and the format check |
+| [GitHub Actions](github-actions.md) | A | Runs the documentation, build, governance, and onboarding checks on every pull request, with pinned actions and minimal permissions |
+| [Microsoft.Testing.Platform](microsoft-testing-platform.md) | A | Runs the test projects as executables with the coverage and TRX extensions, through `dotnet test` |
+| [xUnit v3](xunit-v3.md) | A | Writes the tests, with requirement traits, shared fixtures, and parallelism declared for each project |
 
-Four Tier A tools that are in use have no page yet: `dotnet-sdk`, `github-actions`, `microsoft-testing-platform`, and `xunit-v3`. They arrive in the next pull request of WP1.13. The audit reports each as a note, and it fails when WP1.13 is completed and a page is still missing. The Tier C entries for the Dev Container
+Every Tier A and Tier B tool that is in use has a page. The Tier C entries for the Dev Container
 features, the base images, the `devcontainers/ci` action, the two Microsoft.OpenApi packages, `Microsoft.Extensions.TimeProvider.Testing`, FluentValidation, Microsoft.Data.SqlClient, StackExchange.Redis, `Microsoft.Extensions.Caching.StackExchangeRedis`, and `Microsoft.Extensions.Compliance.Redaction` are in [the dependency catalog](dependency-catalog.md).
 
 ## What a tool page contains
