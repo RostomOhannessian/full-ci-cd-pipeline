@@ -31,9 +31,10 @@ docs-catalog:
   adr: Write or update an ADR for every decision the change makes.
   threat-model: Update docs/security/threat-model.md if a trust boundary, data flow, or credential changed.
   tests: Add or update tests, tagged with requirement IDs.
+  test-plan: Update the test plan (docs/testing/strategy.md and plan section 10.2). Tag each new test with the ID of the requirement it protects, record proof that no test can carry in docs/testing/evidence.yaml, and run 'governance trace'.
   tool-inventory: Update docs/reference/tools/inventory.yaml when a tool or package is added, changed, or removed.
   runbook: Add or update a runbook that has a rollback step.
-  contract-docs: Update the API contract documentation and the error catalog.
+  contract-docs: Update docs/reference/api-contract.md and docs/reference/error-catalog.md, and run the contract lint, the contract tests, and the conformance check of the served contract.
   migration-notes: Record the expand or contract phase and a rollback note (plan section 8.10).
 
 reviews-catalog:
@@ -41,6 +42,8 @@ reviews-catalog:
   security-review: Run /advanced-security-auditor and resolve its findings before merge.
   governance-tooling: This change edits the tooling that audits pull requests, so a maintainer must read it closely, because the auditor cannot vouch for a change to itself.
   contract-review: Check the change against the authored OpenAPI contract and its compatibility rules.
+  breaking-change: The change may break a caller of the contract. Check it with oasdiff in the conformance job, and record a deliberate break in an ADR.
+  migration-contract-phase: A destructive migration takes two releases (expand, then contract). It needs the label migration:contract-phase, an ADR or a runbook entry that names the migration, and code owner review (plan section 8.10).
   maintainer: A maintainer must classify these paths and extend the blast-radius map.
 
 rules:
@@ -51,14 +54,14 @@ rules:
     layer: Domain
     area: production-code
     jobs: [build-test, format, license, docs-site]
-    docs: [tests, changelog, status]
+    docs: [tests, test-plan, changelog, status]
   - id: application
     description: Use cases, ports, and the decorator pipeline.
     paths: ['src/Catalog.Application/**']
     layer: Application
     area: production-code
     jobs: [build-test, format, license, docs-site]
-    docs: [tests, changelog, status]
+    docs: [tests, test-plan, changelog, status]
   - id: contracts-code
     description: Versioned transport records.
     paths: ['src/Catalog.Contracts/**']
@@ -67,21 +70,21 @@ rules:
     jobs: [build-test, format, license, docs-site]
     reviews: [contract-review]
     flags: [contract-change]
-    docs: [tests, contract-docs, changelog, status]
+    docs: [tests, test-plan, contract-docs, changelog, status]
   - id: infrastructure
     description: Adapters for persistence, caching, identity, and the outbox.
     paths: ['src/Catalog.Infrastructure/**']
     layer: Infrastructure
     area: production-code
     jobs: [build-test, format, license, docs-site]
-    docs: [tests, threat-model, changelog, status]
+    docs: [tests, test-plan, threat-model, changelog, status]
   - id: cross-cutting
     description: Decorators, observability plumbing, and cross-cutting adapters.
     paths: ['src/Catalog.CrossCutting/**']
     layer: CrossCutting
     area: production-code
     jobs: [build-test, format, license, docs-site]
-    docs: [tests, changelog, status]
+    docs: [tests, test-plan, changelog, status]
   - id: api
     description: The composition root and HTTP transport.
     paths: ['src/Catalog.Api/**']
@@ -89,23 +92,23 @@ rules:
     area: production-code
     jobs: [build-test, format, license, docs-site]
     reviews: [security-review]
-    docs: [tests, threat-model, changelog, status]
+    docs: [tests, test-plan, threat-model, changelog, status]
   - id: client
     description: The generated client and the consumer workload, which stay independent of the server projects.
     paths: ['src/Catalog.Client/**', 'src/Catalog.SyntheticShopper/**']
     layer: Client
     area: production-code
     jobs: [build-test, format, license, docs-site]
-    docs: [tests, changelog, status]
+    docs: [tests, test-plan, changelog, status]
   - id: migrations
-    description: EF Core migrations. A destructive change needs the contract phase of the expand and contract policy (plan section 8.10).
+    description: EF Core migrations. A destructive change needs the contract phase of the expand and contract policy (plan section 8.10), and the destructive-migration rule of the content rules reads the change to find one.
     paths: ['src/**/Migrations/**']
     layer: Infrastructure
     area: database-migration
     jobs: [build-test, format, license]
     reviews: [codeowners]
     flags: [migration]
-    docs: [migration-notes, runbook, adr]
+    docs: [migration-notes, test-plan, runbook, adr]
 
   # Tests, tooling, and build configuration.
   - id: tests
@@ -114,7 +117,7 @@ rules:
     layer: Tests
     area: tests
     jobs: [build-test, format, license]
-    docs: [tests]
+    docs: [tests, test-plan]
   - id: governance-tooling
     description: The governance and documentation auditors and their tests.
     paths: ['tools/Governance.Auditor/**', 'tools/Documentation.Auditor/**']
@@ -123,14 +126,14 @@ rules:
     jobs: [build-test, format, license, docs-audit]
     reviews: [governance-tooling]
     flags: [auditor-change]
-    docs: [adr, tool-inventory, changelog, status]
+    docs: [adr, test-plan, tool-inventory, changelog, status]
   - id: scripts
     description: PowerShell scripts, their Pester tests, and the lab scripts. The Dev Container runs them, so a change here also runs the onboarding.
     paths: ['tools/ci/**', 'scripts/**', 'docs/labs/scripts/**']
     layer: Tooling
     area: scripts
     jobs: [script-tests, docs-site, devcontainer]
-    docs: [tests, changelog]
+    docs: [tests, test-plan, changelog]
   - id: tool-manifest
     description: The manifest of developer tools that the installer verifies and installs, and the pins that the dev shims depend on.
     paths: ['tools/versions.yaml', '.config/dotnet-tools.json', 'global.json']
@@ -179,7 +182,7 @@ rules:
     jobs: [all]
     reviews: [codeowners, security-review]
     flags: [workflow-change]
-    docs: [threat-model, adr, changelog]
+    docs: [threat-model, adr, test-plan, changelog]
   - id: github-configuration
     description: Code owners, Dependabot, templates, Copilot instructions, and skills.
     paths: ['.github/**']
@@ -195,21 +198,21 @@ rules:
     flags: [policy-change]
     docs: [adr, threat-model, changelog]
   - id: contracts
-    description: The authored OpenAPI contracts.
+    description: The authored OpenAPI contracts. A change asks for the contract lint, the contract tests, the conformance check, and the contract pages, and the contract-breaking rule of the content rules reads the change for a possible breaking change.
     paths: ['contracts/**']
     layer: Contracts
     area: api-contract
     jobs: [contract, build-test, script-tests, docs-site]
     reviews: [codeowners, contract-review]
     flags: [contract-change]
-    docs: [contract-docs, adr, changelog]
+    docs: [contract-docs, test-plan, adr, changelog]
   - id: platform
     description: Terraform, Kyverno policy, and the manifests that Argo CD owns.
     paths: ['infra/**', 'policies/**', 'k8s/**']
     area: platform
     reviews: [codeowners, security-review]
     flags: [infrastructure-change]
-    docs: [adr, threat-model, runbook, changelog]
+    docs: [adr, test-plan, threat-model, runbook, changelog]
   - id: identity
     description: Keycloak realm files. Compose imports them, so a change here also runs the onboarding.
     paths: ['identity/**']
@@ -217,7 +220,7 @@ rules:
     jobs: [build-test, devcontainer]
     reviews: [security-review]
     flags: [identity-change]
-    docs: [threat-model, adr, changelog]
+    docs: [threat-model, adr, test-plan, changelog]
   - id: developer-environment
     description: The Dev Container, the dev shims, Compose files, and the container build.
     paths: ['.devcontainer/**', 'compose.yaml', 'Dockerfile', '.dockerignore', '.env.example', 'dev', 'dev.cmd']
@@ -233,7 +236,7 @@ rules:
     jobs: [build-test, script-tests, devcontainer]
     reviews: [security-review]
     flags: [container-change]
-    docs: [adr, tests, changelog]
+    docs: [adr, tests, test-plan, changelog]
 
   # Documentation.
   - id: documentation
@@ -256,6 +259,30 @@ rules:
     paths: ['LICENSE', 'NOTICE']
     area: documentation
     reviews: [security-review]
+
+# Rules that read the content of a change and not only its paths (ADR-0046). The lists of what they look at and what they ask for are here, and the judgment of a
+# narrowing alter or of a breaking change is in tools/Governance.Auditor.
+content-rules:
+  # A migration that removes or narrows what the previous release uses is a contract step (plan section 8.10, REQ-DATA-008). The rule reads the Up method of each migration
+  # that the change adds or changes, and the change must also hold an ADR or a runbook entry that names the migration.
+  migrations:
+    paths: ['src/**/Migrations/*.cs']
+    exclude: ['**/*.Designer.cs', '**/*ModelSnapshot.cs']
+    drop-operations: [DropTable, DropColumn]
+    rename-operations: [RenameTable, RenameColumn]
+    alter-operations: [AlterColumn]
+    add-operations: [AddColumn]
+    sql-patterns: ['\bDROP\s+(?:TABLE|COLUMN|SCHEMA)\b', '\bsp_rename\b', '\bTRUNCATE\s+TABLE\b', '\bALTER\s+COLUMN\b', '\bDELETE\s+FROM\b']
+    evidence-paths: ['docs/adr/**', 'docs/runbooks/**']
+    flag: migration-destructive
+    reviews: [codeowners, migration-contract-phase]
+    docs: [migration-notes, runbook, adr]
+  # A possible breaking change to an authored contract is a flag and a warning, because the contract may change before the first release and oasdiff decides.
+  contracts:
+    paths: ['contracts/openapi/**/*.openapi.yaml']
+    flag: contract-breaking
+    reviews: [contract-review, breaking-change]
+    docs: [contract-docs, adr]
 
 # A path that no rule covers runs everything and asks a maintainer to extend this map.
 fallback:

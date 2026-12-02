@@ -29,6 +29,9 @@ internal sealed record BlastRadiusMap
 
     public required BlastRadiusFallback Fallback { get; init; }
 
+    /// <summary>What the rules that read the content of a change look at and ask for (ADR-0046).</summary>
+    public required ContentRulesPolicy ContentRules { get; init; }
+
     public static BlastRadiusMap Load(RepositoryFiles files, string path = Path)
     {
         var node = YamlDocument.Parse(files.ReadAllText(path), path) ?? throw new GovernanceException($"{path}: the map is empty.");
@@ -67,6 +70,9 @@ internal sealed record BlastRadiusMap
         }
 
         Check("fallback", Fallback.Jobs, Fallback.Docs, Fallback.Reviews, problems);
+        problems.AddRange(ContentRules.Problems());
+        Check("content-rules.migrations", [], ContentRules.Migrations.Docs, ContentRules.Migrations.Reviews, problems);
+        Check("content-rules.contracts", [], ContentRules.Contracts.Docs, ContentRules.Contracts.Reviews, problems);
 
         if (problems.Count > 0)
         {
@@ -203,6 +209,17 @@ internal static class BlastRadiusEvaluator
             [.. flags.Order(StringComparer.Ordinal)],
             unclassified);
     }
+
+    /// <summary>Adds what the content rules found: their flags, and the documents and reviews that the change then needs.</summary>
+    public static BlastRadiusResult Apply(BlastRadiusMap map, BlastRadiusResult result, ContentOutcome outcome) =>
+        outcome.Flags.Count + outcome.Docs.Count + outcome.Reviews.Count == 0
+            ? result
+            : result with
+            {
+                Flags = [.. result.Flags.Concat(outcome.Flags).Distinct(StringComparer.Ordinal).Order(StringComparer.Ordinal)],
+                Docs = [.. result.Docs.Select(doc => doc.Id).Concat(outcome.Docs).Distinct(StringComparer.Ordinal).Order(StringComparer.Ordinal).Select(id => new NamedText(id, map.DocsCatalog[id]))],
+                Reviews = [.. result.Reviews.Select(review => review.Id).Concat(outcome.Reviews).Distinct(StringComparer.Ordinal).Order(StringComparer.Ordinal).Select(id => new NamedText(id, map.ReviewsCatalog[id]))],
+            };
 
     /// <summary>Turns a path from Git or the command line into the form the map uses: relative, with forward slashes.</summary>
     public static string Normalize(string path)

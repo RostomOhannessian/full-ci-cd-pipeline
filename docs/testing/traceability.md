@@ -20,8 +20,8 @@ A requirement is in scope once every work package that delivers it is completed,
 | Requirements | 123 |
 | In scope and covered | 43 |
 | In scope and missing proof | 0 |
-| Covered before they are due | 30 |
-| Not yet due | 50 |
+| Covered before they are due | 31 |
+| Not yet due | 49 |
 | Deferred or withdrawn | 0 |
 
 ## AI: AI enablement
@@ -81,10 +81,10 @@ A requirement is in scope once every work package that delivers it is completed,
 | Requirement | Title | Delivered by | State | Tests | Evidence |
 | --- | --- | --- | --- | --- | --- |
 | `REQ-CI-001` | Pull-request CI runs on master and phase branches | WP1.1, WP2.2 | Not yet due | None | None |
-| `REQ-CI-002` | Every pull request runs the governance auditors | WP1.2, WP1.12 | Covered | [ContainerParsingTests.cs](../../tests/Governance.Auditor.Tests/ContainerParsingTests.cs), [ContainerRuleTests.cs](../../tests/Governance.Auditor.Tests/ContainerRuleTests.cs), [RepositoryPolicyTests.cs](../../tests/Governance.Auditor.Tests/RepositoryPolicyTests.cs), and 2 more | docs: [0045-container-and-infrastructure-rules-of-the-security-auditor.md](../adr/0045-container-and-infrastructure-rules-of-the-security-auditor.md), docs: [governance-rules.md](../reference/governance-rules.md), manual: [2026-12-01-container-rules-run.md](evidence/2026-12-01-container-rules-run.md) |
+| `REQ-CI-002` | Every pull request runs the governance auditors | WP1.2, WP1.12 | Covered | [BlastRadiusPolicyTests.cs](../../tests/Governance.Auditor.Tests/BlastRadiusPolicyTests.cs), [ContainerParsingTests.cs](../../tests/Governance.Auditor.Tests/ContainerParsingTests.cs), [ContainerRuleTests.cs](../../tests/Governance.Auditor.Tests/ContainerRuleTests.cs), and 4 more | docs: [0045-container-and-infrastructure-rules-of-the-security-auditor.md](../adr/0045-container-and-infrastructure-rules-of-the-security-auditor.md), docs: [0046-content-rules-of-the-blast-radius-evaluator.md](../adr/0046-content-rules-of-the-blast-radius-evaluator.md), docs: [governance-rules.md](../reference/governance-rules.md), manual: [2026-12-01-blast-radius-rules-run.md](evidence/2026-12-01-blast-radius-rules-run.md), manual: [2026-12-01-container-rules-run.md](evidence/2026-12-01-container-rules-run.md) |
 | `REQ-CI-003` | Reusable workflows build once and publish only from trusted refs | WP2.2, WP2.5 | Not yet due | None | None |
-| `REQ-CI-004` | Job selection caches timeouts and retention are explicit | WP1.2, WP2.2 | Covered | [BlastRadiusCommandTests.cs](../../tests/Governance.Auditor.Tests/BlastRadiusCommandTests.cs), [BlastRadiusTests.cs](../../tests/Governance.Auditor.Tests/BlastRadiusTests.cs), [RepositoryPolicyTests.cs](../../tests/Governance.Auditor.Tests/RepositoryPolicyTests.cs), and 2 more | None |
-| `REQ-CI-005` | Docs and onboarding checks run on the intended events | WP1.3, WP1.4, WP2.2, WP2.7 | Covered | [DevContainer.Tests.ps1](../../scripts/tests/DevContainer.Tests.ps1), [WorkflowTests.cs](../../tests/Documentation.Auditor.Tests/WorkflowTests.cs) | None |
+| `REQ-CI-004` | Job selection caches timeouts and retention are explicit | WP1.2, WP2.2 | Covered | [BlastRadiusCommandTests.cs](../../tests/Governance.Auditor.Tests/BlastRadiusCommandTests.cs), [BlastRadiusPolicyTests.cs](../../tests/Governance.Auditor.Tests/BlastRadiusPolicyTests.cs), [BlastRadiusTests.cs](../../tests/Governance.Auditor.Tests/BlastRadiusTests.cs), and 3 more | manual: [2026-12-01-blast-radius-rules-run.md](evidence/2026-12-01-blast-radius-rules-run.md) |
+| `REQ-CI-005` | Docs and onboarding checks run on the intended events | WP1.3, WP1.4, WP2.2, WP2.7 | Covered | [DevContainer.Tests.ps1](../../scripts/tests/DevContainer.Tests.ps1), [WorkflowTests.cs](../../tests/Documentation.Auditor.Tests/WorkflowTests.cs), [BlastRadiusPolicyTests.cs](../../tests/Governance.Auditor.Tests/BlastRadiusPolicyTests.cs) | None |
 
 ## CON: Contracts and consumer testing
 
@@ -108,7 +108,7 @@ A requirement is in scope once every work package that delivers it is completed,
 | `REQ-DATA-005` | Database connections rotate credentials without disabling pooling | WP1.0, WP1.8, WP3.3, WP3.4 | Covered | [ConnectionStringAndOptionsTests.cs](../../tests/Catalog.Infrastructure.Tests/ConnectionStringAndOptionsTests.cs), [CredentialRotationTests.cs](../../tests/Catalog.Infrastructure.Tests/CredentialRotationTests.cs), [CredentialSourceTests.cs](../../tests/Catalog.Infrastructure.Tests/CredentialSourceTests.cs), and 1 more | docs: [0037-credential-rotation-and-pool-clearing.md](../adr/0037-credential-rotation-and-pool-clearing.md), manual: [2026-11-02-credential-rotation-run.md](evidence/2026-11-02-credential-rotation-run.md) |
 | `REQ-DATA-006` | Only the migrator identity applies schema changes | WP1.8, WP3.8, WP4.4 | Covered | [MigrationPolicyTests.cs](../../tests/Catalog.Architecture.Tests/MigrationPolicyTests.cs), [MigrationTests.cs](../../tests/Catalog.Infrastructure.Tests/MigrationTests.cs) | manual: [database-migration.md](../runbooks/database-migration.md) |
 | `REQ-DATA-007` | Seed data is created through the API and never by migrations | WP1.8, WP1.13 | Not yet due | None | None |
-| `REQ-DATA-008` | Destructive schema changes use expand and contract | WP1.12, WP4.4, WP4.6 | Not yet due | None | None |
+| `REQ-DATA-008` | Destructive schema changes use expand and contract | WP1.12, WP4.4, WP4.6 | Covered | [BlastRadiusPolicyTests.cs](../../tests/Governance.Auditor.Tests/BlastRadiusPolicyTests.cs), [ContractChangeTests.cs](../../tests/Governance.Auditor.Tests/ContractChangeTests.cs), [DestructiveMigrationTests.cs](../../tests/Governance.Auditor.Tests/DestructiveMigrationTests.cs), and 1 more | docs: [0046-content-rules-of-the-blast-radius-evaluator.md](../adr/0046-content-rules-of-the-blast-radius-evaluator.md), manual: [2026-12-01-blast-radius-rules-run.md](evidence/2026-12-01-blast-radius-rules-run.md) |
 
 ## DOC: Documentation and learning
 
