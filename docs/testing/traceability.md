@@ -18,9 +18,9 @@ A requirement is in scope once every work package that delivers it is completed,
 | Measure | Requirements |
 | --- | --- |
 | Requirements | 123 |
-| In scope and covered | 44 |
+| In scope and covered | 45 |
 | In scope and missing proof | 0 |
-| Covered before they are due | 30 |
+| Covered before they are due | 29 |
 | Not yet due | 49 |
 | Deferred or withdrawn | 0 |
 

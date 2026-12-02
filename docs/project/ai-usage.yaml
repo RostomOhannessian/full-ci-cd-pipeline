@@ -90,6 +90,11 @@ changes:
     files: 98
     additions: 6814
     deletions: 148
+  - work-package: "WP1.12"
+    pull-requests: [55, 56, 57, 58]
+    files: 58
+    additions: 5529
+    deletions: 86
 records:
   - session: "e3240907-63f4-4ea8-90b3-b216afd27084"
     phase: 0
@@ -1029,3 +1034,28 @@ records:
         reasoning-tokens: 145623
         peak-context-tokens: 686655
         model-seconds: 2591
+  - session: "da3ed8c4-e974-4465-af9f-020f8ccabc18"
+    phase: 1
+    work-package: "WP1.12"
+    activity: delivery
+    confidence: exact
+    window:
+      from: "2026-12-01T20:08:02.970Z"
+      to: "2026-12-02T03:51:31.373Z"
+    user-turns: 4
+    compactions: 0
+    note: "A session that the maintainer started for WP1.12 alone: the three merged pull requests (55, 56, 57) and the close-out, with every gate in the Linux SDK image, up to the last call before this record. From the local store. Calls after the record (commit and push of the close-out, its checks and merge, and the handoff) are owed as a later slice."
+    usage:
+      - model: claude-sonnet-5.5
+        reasoning-effort: xhigh
+        agent: main
+        request-multiplier: 1.0
+        calls: 266
+        aiu: 2180.76
+        fresh-input-tokens: 544
+        cache-read-tokens: 121053213
+        cache-write-tokens: 2194238
+        output-tokens: 421560
+        reasoning-tokens: 172977
+        peak-context-tokens: 676987
+        model-seconds: 2821
