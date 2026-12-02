@@ -5,6 +5,7 @@ using Governance.Auditor.Cli;
 using Governance.Auditor.Documents;
 using Governance.Auditor.Security;
 using Governance.Auditor.Tests.Support;
+using Governance.Auditor.Trace;
 using Xunit;
 
 namespace Governance.Auditor.Tests;
@@ -271,7 +272,7 @@ public sealed class SkillTests
 
     private static readonly string[] DocumentedFrontMatterKeys = ["name", "description", "license"];
 
-    public static TheoryData<string> SkillNames => new() { "advanced-security-auditor", "blast-radius-evaluator", "session-boundary-advisor" };
+    public static TheoryData<string> SkillNames => new() { "advanced-security-auditor", "blast-radius-evaluator", "session-boundary-advisor", "test-plan-evaluator" };
 
     public static TheoryData<string> AllSkillNames
     {
@@ -430,6 +431,49 @@ public sealed class SkillTests
 
         Assert.Equal(1, result.ExitCode);
         Golden.AssertMatches(result.Output, "skills/blast-radius-evaluator/expected-destructive-output.txt");
+    }
+
+    [Fact]
+    [Trait("Requirement", "REQ-AI-002")]
+    public void The_test_plan_skill_runs_trace_only_with_check_and_never_edits_a_register_or_a_status()
+    {
+        var body = Body("test-plan-evaluator");
+        var sections = Sections(body);
+        var runs = Regex.Matches(body, @"-- trace(?<arguments>[^\n]*)", RegexOptions.CultureInvariant, TimeSpan.FromSeconds(1)).Select(match => match.Groups["arguments"].Value).ToList();
+
+        Assert.NotEmpty(runs);
+        Assert.All(runs, arguments => Assert.Contains("--check", arguments, StringComparison.Ordinal));
+        Assert.Contains("Never run `governance trace` without `--check`", sections["Allowed tools"], StringComparison.Ordinal);
+        Assert.Contains("Never edit the register", sections["Read and write scope"], StringComparison.Ordinal);
+        Assert.Contains("`status.yaml`", sections["Read and write scope"], StringComparison.Ordinal);
+        Assert.Contains("never answer it by running `trace --all`", Flat(sections["Procedure"]), StringComparison.Ordinal);
+        Assert.Contains("run the writing form of `trace`", sections["Failure behavior"], StringComparison.Ordinal);
+        Assert.Contains("Never invent an ID", sections["Procedure"], StringComparison.Ordinal);
+    }
+
+    [Fact]
+    [Trait("Requirement", "REQ-AI-002")]
+    public async Task The_test_plan_skill_fixture_gives_the_reviewed_output_and_leaves_the_report_unchanged()
+    {
+        using var repository = TraceSamples.Repository(
+            TraceSamples.RequirementsYaml(
+                ("REQ-GOV-001", ["WP1.1"], "planned"),
+                ("REQ-GOV-002", ["WP1.1"], "planned"),
+                ("REQ-QUA-003", ["WP1.1"], "planned"),
+                ("REQ-QUA-004", ["WP1.2"], "planned")),
+            TraceSamples.EvidenceYaml(("REQ-GOV-002", "docs", "docs/evidence/first.md")))
+            .Add("tests/Sample.Tests/Quality.cs", "[Trait(\"Requirement\", \"REQ-QUA-003\")]\n");
+        await CliRunner.RunAsync(repository, "trace");
+        var before = repository.Read(TraceFiles.ReportPath);
+
+        var check = await CliRunner.RunAsync(repository, "trace", "--check");
+        var all = await CliRunner.RunAsync(repository, "trace", "--check", "--all");
+
+        Assert.Equal(1, check.ExitCode);
+        Assert.Contains("REQ-GOV-001", check.Output, StringComparison.Ordinal);
+        Assert.Equal(1, all.ExitCode);
+        Assert.Equal(before, repository.Read(TraceFiles.ReportPath));
+        Golden.AssertMatches(all.Output, "skills/test-plan-evaluator/expected-output.txt");
     }
 
     [Fact]

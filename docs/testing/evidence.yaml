@@ -304,3 +304,18 @@ entries:
     path: docs/adr/0046-content-rules-of-the-blast-radius-evaluator.md
     summary: ADR-0046 records why the blast-radius evaluator reads the files of a change, how a destructive migration is judged and which record it needs, why the contract rule is a warning, the exit codes, the test-plan document, and the check of the workflow path filters against the map.
     recorded: '2026-12-01'
+  - requirements: [REQ-AI-002]
+    kind: docs
+    path: docs/governance/ai-skills.md
+    summary: The AI skills record lists the nine repository skills with their phase, their behavior, and their status, says which of them wrap a deterministic CLI and hold no write scope, and states the design rules and the prompt-injection controls that the structure tests of every skill check.
+    recorded: '2026-12-01'
+  - requirements: [REQ-AI-002]
+    kind: docs
+    path: docs/adr/0047-test-plan-evaluator-skill.md
+    summary: ADR-0047 records why the test-plan evaluator runs governance trace only with --check and adds no command, because the form without it overwrites the generated report, and what the skill reads, proposes, and refuses.
+    recorded: '2026-12-01'
+  - requirements: [REQ-AI-002]
+    kind: manual
+    path: docs/testing/evidence/2026-12-01-test-plan-evaluator-run.md
+    summary: The read-only commands of the test-plan evaluator ran over the real repository and left the traceability report byte for byte unchanged, the structure tests of every skill ran over the new skill, and the record lists the findings and what the run did not show.
+    recorded: '2026-12-01'

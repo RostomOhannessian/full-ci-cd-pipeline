@@ -142,6 +142,11 @@ It ignores descriptions, examples, and extensions, and it cannot tell a request 
 The output lists the documents that a change owes, from the `docs` of each rule and the `docs-catalog` of the map. `test-plan` asks for tests that carry a requirement ID, an entry in `docs/testing/evidence.yaml` for proof that no test can carry, and a run of `governance trace`. `contract-docs` names `docs/reference/api-contract.md` and `docs/reference/error-catalog.md`.
 A test fails when a catalog text names a file that does not exist, and when a workflow with a path filter has a path that does not require every job of that workflow in the map (the Dev Container job is the case that WP1.9 missed).
 
+## The skills that explain the auditors
+
+Three repository skills run these commands and explain the answer: `/advanced-security-auditor` for `governance security`, `/blast-radius-evaluator` for `governance blast-radius`, and `/test-plan-evaluator` for `governance trace --check` and the documents that
+`blast-radius` lists. They hold no write scope, and the tests run each command over a fixture and compare the output with a reviewed file ([AI skills governance](../governance/ai-skills.md)).
+
 ## Change a rule or a policy
 
 1. Write the test first: a conforming file that passes and a violating file that fails, in `tests/Governance.Auditor.Tests`, tagged with the requirement it protects.
