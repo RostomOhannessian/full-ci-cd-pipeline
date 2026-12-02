@@ -41,7 +41,7 @@ flowchart LR
 
 ## How this repository applies it
 
-The six projects are in [`src`](../../src), and each project file states its own rule in a comment.
+The six projects are in `src` and listed in [`ProductCatalog.slnx`](../../ProductCatalog.slnx), and each project file states its own rule in a comment.
 
 | Project | References | Holds |
 | --- | --- | --- |
@@ -54,7 +54,7 @@ The six projects are in [`src`](../../src), and each project file states its own
 
 Infrastructure and CrossCutting do not reference each other. `Catalog.Client` and `Catalog.SyntheticShopper` are planned for Phase 4 (WP4.1 and WP4.2), and `ReferencePolicy` already says that the client references no server project. The cache is the example of the split: Infrastructure builds the connection to Valkey, CrossCutting builds the FusionCache adapter over the abstract `IDistributedCache` that Infrastructure registers, and the composition root joins them ([ADR-0038](../adr/0038-catalog-cache-adapter-and-valkey-connection.md)).
 
-Three kinds of test enforce this, all in [`tests/Catalog.Architecture.Tests`](../../tests/Catalog.Architecture.Tests).
+Three kinds of test enforce this, all in `tests/Catalog.Architecture.Tests` ([`ArchitectureRules.cs`](../../tests/Catalog.Architecture.Tests/ArchitectureRules.cs) holds the type rules).
 
 - **Project and package references.** [`ReferencePolicy`](../../tests/Catalog.Architecture.Tests/ReferencePolicy.cs) is the table above as data, with one more rule for packages: the Application may not use an infrastructure package, and only the composition root may use the SDK of OpenTelemetry. The test reads the project files, because the compiler drops a project reference that no code uses, so an empty layer would otherwise pass without proof ([`ReferenceRulesTests`](../../tests/Catalog.Architecture.Tests/ReferenceRulesTests.cs), REQ-ARC-001).
 - **Type rules.** [`ArchitectureRules`](../../tests/Catalog.Architecture.Tests/ArchitectureRules.cs) uses [ArchUnitNET](../reference/tools/archunitnet.md) to read the built assemblies and check what types depend on. They keep the Domain on the base class library, keep Infrastructure and CrossCutting from naming each other or the Api, and keep an `IServiceProvider` out of every project but the composition root (REQ-ARC-002). They also keep the application ports small (REQ-ARC-003), keep endpoints dependent on contracts and handler interfaces only (REQ-ARC-004), and keep handlers `internal sealed` and static state immutable (REQ-ARC-005).
