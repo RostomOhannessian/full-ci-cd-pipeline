@@ -23,7 +23,7 @@ The repository has three equal purposes:
 | Shift-left supply chain | Tests, static analysis, dependency review, image scanning, SBOMs, provenance, and keyless signing, all verified again at admission | CodeQL, Trivy, Syft, GitHub attestations, Cosign, Kyverno |
 | GitOps | Declarative desired state under `k8s/`, one signed digest promoted through dev, staging, and prod with canary analysis and rehearsed rollback | Argo CD, Argo Rollouts, Kargo |
 | Contract-first integration | An authored, versioned OpenAPI contract, consumer-driven Pact tests, breaking-change gates | OpenAPI, oasdiff, PactNet, Schemathesis |
-| Audit-driven governance | Deterministic auditors, blast-radius evaluation, ADRs, and AI skills that wrap the auditors | Governance.Auditor, `/advanced-security-auditor`, `/blast-radius-evaluator` |
+| Audit-driven governance | Deterministic auditors, blast-radius evaluation, ADRs, and AI skills that wrap the auditors | Governance.Auditor, `/advanced-security-auditor`, `/blast-radius-evaluator`, `/test-plan-evaluator` |
 | Platform as code | A reproducible local cluster with network segmentation public to private to data, and runtime policy | Terraform, kind, Envoy Gateway, Kyverno, Chainsaw |
 
 The full tool list, with versions, licenses, and the phase that introduces each tool, is in [the tool inventory](docs/reference/tools/index.md).

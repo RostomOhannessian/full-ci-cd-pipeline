@@ -67,6 +67,10 @@ in-scope requirement has no test or evidence.
   requirement that is in scope has neither, and `governance trace --check` fails when the committed report is out of date
   ([ADR-0022](../adr/0022-generated-status-and-traceability.md)). A requirement is in scope once every work package that delivers it is
   completed, or when its status is `verified`.
+- The skill `/test-plan-evaluator` reads that check and proposes the cases and the evidence that a requirement lacks. It runs `trace --check`, and
+  `trace --check --all` for every requirement that has no proof yet, and it never writes a test, a register entry, or a status
+  ([ADR-0047](../adr/0047-test-plan-evaluator-skill.md), [AI skills governance](../governance/ai-skills.md)). A requirement is `verified` only
+  when every mode of its `verification` list is proven.
 
 The requirement list starts in [the brief traceability table](../requirements/brief-traceability.md).
 

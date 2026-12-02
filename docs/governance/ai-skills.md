@@ -3,7 +3,7 @@ title: "AI skills governance"
 description: "How this repository configures GitHub Copilot, which repository-owned skills it plans to keep, and how external skills are reviewed before any installation."
 type: reference
 audience: [maintainers, contributors]
-last-verified: 2026-11-01
+last-verified: 2026-12-01
 owner: "@RostomOhannessian"
 ---
 
@@ -28,7 +28,7 @@ Nothing from the external-skill review is installed today. Agent Finder relevanc
 
 ## Repository skills
 
-The planned repository skill set comes from plan section 13.2. Five of the skills wrap a deterministic CLI, and the tests in
+The planned repository skill set comes from plan section 13.2, and all of it exists. Six of the skills wrap a deterministic CLI, and the tests in
 `tests/Governance.Auditor.Tests` and `tests/Documentation.Auditor.Tests` check their structure, the commands they run, and their fixtures.
 
 | Skill | Phase | Behavior | Status |
@@ -36,18 +36,20 @@ The planned repository skill set comes from plan section 13.2. Five of the skill
 | [`/advanced-security-auditor`](../../.github/skills/advanced-security-auditor/SKILL.md) | WP1.2 core, WP1.12 depth | Runs `governance security` and explains findings without auto-fixing secrets | exists |
 | [`/blast-radius-evaluator`](../../.github/skills/blast-radius-evaluator/SKILL.md) | WP1.2 core, WP1.12 depth | Runs `governance blast-radius` and summarizes affected layers, gates, and rollback needs | exists |
 | [`/documentation-auditor`](../../.github/skills/documentation-auditor/SKILL.md) | WP1.3, WP1.12 | Runs `documentation audit`, explains the findings, and drafts the missing sections of a tool page from the template | exists |
-| `/test-plan-evaluator` | WP1.12 | Runs `governance trace` and proposes cases for uncovered requirements | planned in WP1.12 |
+| [`/test-plan-evaluator`](../../.github/skills/test-plan-evaluator/SKILL.md) | WP1.12 | Runs `governance trace` in its comparing form (`--check`, with `--all` for what is missing) and `governance blast-radius`, says which requirements lack proof and which tests, evidence entries, and test-plan updates a change needs, and proposes cases without writing anything | exists |
 | [`/session-boundary-advisor`](../../.github/skills/session-boundary-advisor/SKILL.md) | WP1.14 | Runs `governance session` at the start and the end of a session and says whether the next task belongs in a fresh session or in this one, with the handoff gaps and the kickoff prompt | exists |
 | [`/ai-usage-recorder`](../../.github/skills/ai-usage-recorder/SKILL.md) | WP1.15 | Reads the usage of the current session from the local session store with fixed queries (from the cloud store, as derived usage, only when the local store has no rows for it), appends its slices to the ledger, and runs `governance usage validate`, `render`, and `estimate`. It is the one skill that writes a ledger, and it never edits an older record | exists |
 | [`/adr-assistant`](../../.github/skills/adr-assistant/SKILL.md) | WP0.5 | Scaffolds or updates ADRs from the repository template and evidence rules | exists |
 | [`/tool-doc-author`](../../.github/skills/tool-doc-author/SKILL.md) | WP0.5 | Scaffolds tool pages and inventory entries from repository templates | exists |
 | [`/session-handoff`](../../.github/skills/session-handoff/SKILL.md) | WP0.5, WP1.14, WP1.15 | Updates status and the **Resume here** section, records the AI usage of the session with `/ai-usage-recorder`, runs the session boundary check and hands over the kickoff prompt, then reminds the maintainer to push | exists |
 
-The three Phase 0 skills scaffold documents that have templates. The three auditor skills, the session boundary advisor, and the usage recorder are
+The three Phase 0 skills scaffold documents that have templates. The four auditor skills, the session boundary advisor, and the usage recorder are
 different: each runs a deterministic command, and each has a fixture or a check that the tests run, so the output the skill explains is checked in CI
-(`SkillTests` in `tests/Governance.Auditor.Tests` and in `tests/Documentation.Auditor.Tests`). The three auditor skills and the session boundary
+(`SkillTests` in `tests/Governance.Auditor.Tests` and in `tests/Documentation.Auditor.Tests`). The four auditor skills and the session boundary
 advisor hold no write scope. The documentation skill may draft the missing sections of one tool page that a finding names, and nothing else. The
-test-plan skill stays planned until its CLI exists.
+test-plan skill runs `governance trace` only with `--check`, which compares and never writes, because the form without it overwrites the generated
+traceability report. It reads the requirement register and the evidence register to say which mode of a requirement is still open, and it proposes
+cases and evidence entries in its answer without adding one ([ADR-0047](../adr/0047-test-plan-evaluator-skill.md)).
 
 The session boundary advisor is the one skill that the resume and end-of-session protocols call on every session, so it has a second
 caller: `/session-handoff` ends by running the same check and handing the maintainer the kickoff prompt of the next session. The rules and
@@ -79,7 +81,7 @@ something wrong is caught and not trusted. `/session-handoff` runs the skill bef
 - The auditor-style skills waited until their deterministic CLIs existed, because the prompt layer must not become the policy engine. The
   security and blast-radius skills arrived with `governance security` and `governance blast-radius` in WP1.2, the documentation skill arrived with
   `documentation audit` in WP1.3, the session boundary advisor arrived with `governance session` in WP1.14, the usage recorder arrived with
-  `governance usage` in WP1.15, and the test-plan skill stays planned until its CLI exists.
+  `governance usage` in WP1.15, and the test-plan skill arrived with WP1.12, because `governance trace --check --all` already lists what lacks proof and the skill needed no new command.
 - A small set lowers the prompt-injection surface and makes review of allowed tools and write scope practical.
 - Repository-owned skills are easier to keep honest once CI fixtures exist, so a skill that wraps a CLI ships with a tested fixture.
 - Any later skill should justify itself by saving review effort without bypassing branch, status, or evidence controls.

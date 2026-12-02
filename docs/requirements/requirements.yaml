@@ -1697,7 +1697,8 @@ requirements:
   - script
   - ci
   evidence: skill fixtures and governance tests
-  status: planned
+  status: verified
+  notes: All seven skills of the statement exist, and SkillTests read every skill folder and fail when one lacks a section for the purpose, the inputs, the tools, the read and write scope, the outputs, the failure behavior, or the prompt-injection controls (docs). The four auditor skills, the session boundary advisor, and the usage recorder run only commands that the CLI has, and fixtures compare their output with reviewed files (script). The governance and ci workflows run these tests on every pull request (ci). The test-plan evaluator runs trace only with --check (ADR-0047, checked 2026-12-01).
 - id: REQ-AI-003
   title: External skills require recorded review pinning and approval
   statement: No external skill is installed unless its publisher and license were reviewed, its exact commit was pinned, its content and tool use were read, its overlap with repository skills was assessed, and separate user approval was recorded.

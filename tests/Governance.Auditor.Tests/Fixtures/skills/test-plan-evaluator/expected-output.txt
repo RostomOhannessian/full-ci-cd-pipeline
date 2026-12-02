@@ -1,0 +1,6 @@
+error [trace-missing-proof] docs/requirements/requirements.yaml: REQ-GOV-001 (Requirement REQ-GOV-001) is in scope but has no test or evidence. Tag a test with its ID, or add an entry to docs/testing/evidence.yaml.
+error [trace-missing-proof] docs/requirements/requirements.yaml: REQ-QUA-004 (Requirement REQ-QUA-004) is in scope but has no test or evidence. Tag a test with its ID, or add an entry to docs/testing/evidence.yaml.
+error [trace-drift] docs/testing/traceability.md: The report is not what the requirements, tests, and evidence give. Run 'governance trace' and commit the result.
+warning [trace-status] docs/requirements/requirements.yaml: REQ-GOV-002 has proof and every work package that delivers it is completed, but its status is still 'planned'. Set it to 'in_progress' or 'verified'.
+warning [trace-status] docs/requirements/requirements.yaml: REQ-QUA-003 has proof and every work package that delivers it is completed, but its status is still 'planned'. Set it to 'in_progress' or 'verified'.
+trace: failed (3 errors, 2 warnings).

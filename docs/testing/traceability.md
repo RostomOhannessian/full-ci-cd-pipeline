@@ -18,9 +18,9 @@ A requirement is in scope once every work package that delivers it is completed,
 | Measure | Requirements |
 | --- | --- |
 | Requirements | 123 |
-| In scope and covered | 43 |
+| In scope and covered | 44 |
 | In scope and missing proof | 0 |
-| Covered before they are due | 31 |
+| Covered before they are due | 30 |
 | Not yet due | 49 |
 | Deferred or withdrawn | 0 |
 
@@ -29,7 +29,7 @@ A requirement is in scope once every work package that delivers it is completed,
 | Requirement | Title | Delivered by | State | Tests | Evidence |
 | --- | --- | --- | --- | --- | --- |
 | `REQ-AI-001` | Repository instructions travel with the codebase | WP0.5 | Covered | None | docs: [copilot-instructions.md](../../.github/copilot-instructions.md), docs: `.github/instructions/`, docs: [AGENTS.md](../../AGENTS.md), docs: [REVIEW.md](../../REVIEW.md) |
-| `REQ-AI-002` | Repository skills wrap deterministic tooling with safe scopes | WP0.5, WP1.2, WP1.3, WP1.12 | Covered | [SkillTests.cs](../../tests/Documentation.Auditor.Tests/SkillTests.cs), [RepositoryPolicyTests.cs](../../tests/Governance.Auditor.Tests/RepositoryPolicyTests.cs) | None |
+| `REQ-AI-002` | Repository skills wrap deterministic tooling with safe scopes | WP0.5, WP1.2, WP1.3, WP1.12 | Covered | [SkillTests.cs](../../tests/Documentation.Auditor.Tests/SkillTests.cs), [RepositoryPolicyTests.cs](../../tests/Governance.Auditor.Tests/RepositoryPolicyTests.cs) | docs: [0047-test-plan-evaluator-skill.md](../adr/0047-test-plan-evaluator-skill.md), docs: [ai-skills.md](../governance/ai-skills.md), manual: [2026-12-01-test-plan-evaluator-run.md](evidence/2026-12-01-test-plan-evaluator-run.md) |
 | `REQ-AI-003` | External skills require recorded review pinning and approval | WP0.5 | Covered | None | docs: [ai-skills.md](../governance/ai-skills.md), docs: [2026-10-04-external-skill-review.md](../research/2026-10-04-external-skill-review.md) |
 | `REQ-AI-004` | Session boundaries are advised by a deterministic check | WP1.14 | Covered | [RepositoryPolicyTests.cs](../../tests/Governance.Auditor.Tests/RepositoryPolicyTests.cs), [SessionCommandTests.cs](../../tests/Governance.Auditor.Tests/SessionCommandTests.cs), [SessionPolicyTests.cs](../../tests/Governance.Auditor.Tests/SessionPolicyTests.cs), and 2 more | None |
 | `REQ-AI-005` | AI usage is recorded for every session and estimated for the work that remains | WP1.15 | Covered | [RepositoryPolicyTests.cs](../../tests/Governance.Auditor.Tests/RepositoryPolicyTests.cs), [RepositorySelfCheckTests.cs](../../tests/Governance.Auditor.Tests/RepositorySelfCheckTests.cs), [UsageReportTests.cs](../../tests/Governance.Auditor.Tests/UsageReportTests.cs), and 1 more | docs: [AI-USAGE.md](../project/AI-USAGE.md) |
