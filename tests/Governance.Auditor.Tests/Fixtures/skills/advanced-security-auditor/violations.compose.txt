@@ -1,0 +1,11 @@
+# A fixture for the /advanced-security-auditor skill. The tests copy it into a temporary repository as compose.yaml.
+name: violations
+services:
+  tests:
+    image: example/tests:1.0
+    privileged: true
+    environment:
+      SERVICE_TOKEN: example-token
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - ./results:/results

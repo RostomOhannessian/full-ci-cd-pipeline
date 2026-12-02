@@ -9,6 +9,10 @@ internal sealed record GitRange(string Base, string Head);
 internal sealed class SecurityContext
 {
     private IReadOnlyList<WorkflowFile>? _workflows;
+    private IReadOnlyList<DockerfileFile>? _dockerfiles;
+    private IReadOnlyList<ComposeFile>? _composeFiles;
+    private IReadOnlyList<ManifestFile>? _manifests;
+    private IReadOnlyList<HclFile>? _terraformFiles;
 
     public SecurityContext(RepositoryFiles files, SecurityPolicy policy, IProcessRunner processes, GitRange? range)
     {
@@ -28,6 +32,18 @@ internal sealed class SecurityContext
 
     /// <summary>The workflow files, parsed once. A file that is not valid YAML is reported by the <c>workflow-parse</c> rule.</summary>
     public IReadOnlyList<WorkflowFile> Workflows => _workflows ??= WorkflowFile.LoadAll(Files);
+
+    /// <summary>The Dockerfiles that the policy names, read once.</summary>
+    public IReadOnlyList<DockerfileFile> Dockerfiles => _dockerfiles ??= DockerfileFile.LoadAll(Files, Policy.Containers);
+
+    /// <summary>The Compose files that the policy names, parsed once. A file that cannot be read is reported by the <c>container-parse</c> rule.</summary>
+    public IReadOnlyList<ComposeFile> ComposeFiles => _composeFiles ??= ComposeFile.LoadAll(Files, Policy.Containers);
+
+    /// <summary>The Kubernetes manifests that the policy names, parsed once. A file that cannot be read is reported by the <c>container-parse</c> rule.</summary>
+    public IReadOnlyList<ManifestFile> Manifests => _manifests ??= ManifestFile.LoadAll(Files, Policy.Containers);
+
+    /// <summary>The Terraform files that the policy names, read once. A file that cannot be read is reported by the <c>container-parse</c> rule.</summary>
+    public IReadOnlyList<HclFile> TerraformFiles => _terraformFiles ??= HclFile.LoadAll(Files, Policy.Containers);
 }
 
 /// <summary>One check of the security auditor. A rule has a stable ID so a policy, a test, or a skill can name it.</summary>
@@ -63,6 +79,14 @@ internal static class SecurityAuditor
         new WorkflowLimitsRule(),
         new LicensePolicyRule(),
         new CommitIdentityRule(),
+        new ContainerParseRule(),
+        new ImagePinningRule(),
+        new ContainerUserRule(),
+        new ContainerPrivilegesRule(),
+        new HostMountsRule(),
+        new PlaintextSecretRule(),
+        new ManifestHardeningRule(),
+        new TerraformPinningRule(),
     ];
 
     /// <summary>Runs the rules, or only the named ones. An unknown rule name is an error, so a typo cannot skip a check silently.</summary>

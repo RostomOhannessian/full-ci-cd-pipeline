@@ -106,4 +106,63 @@ public sealed class YamlDocumentTests
         Assert.Throws<GovernanceException>(() => YamlDocument.Parse("a: 1\n---\nb: 2\n", "sample.yaml"));
         Assert.Null(YamlDocument.Parse(string.Empty, "empty.yaml"));
     }
+
+    [Fact]
+    [Trait("Requirement", "REQ-CI-002")]
+    public void Every_document_of_a_stream_is_read_and_an_empty_document_is_null()
+    {
+        var documents = YamlDocument.ParseAll("kind: A\n---\n---\nkind: B\n", "manifest.yaml");
+
+        Assert.Equal(3, documents.Count);
+        Assert.Equal("A", (string?)documents[0]!["kind"]);
+        Assert.Null(documents[1]);
+        Assert.Equal("B", (string?)documents[2]!["kind"]);
+    }
+
+    [Fact]
+    [Trait("Requirement", "REQ-CI-002")]
+    public void A_caller_that_opts_in_gets_aliases_and_merge_keys_resolved_and_an_explicit_key_wins_over_a_merged_one()
+    {
+        var document = (JsonObject)YamlDocument.Parse(
+            """
+            base: &base
+              image: example/a
+              mode: shared
+            first:
+              <<: *base
+              mode: own
+            second:
+              <<: [*base, { extra: 1 }]
+            copy: *base
+            """,
+            "compose.yaml",
+            allowAliases: true)!;
+
+        Assert.Equal("example/a", (string?)document["first"]!["image"]);
+        Assert.Equal("own", (string?)document["first"]!["mode"]);
+        Assert.Equal("shared", (string?)document["second"]!["mode"]);
+        Assert.Equal(1L, (long?)document["second"]!["extra"]);
+        Assert.Equal("example/a", (string?)document["copy"]!["image"]);
+        Assert.Null(document["first"]!["<<"]);
+    }
+
+    [Fact]
+    [Trait("Requirement", "REQ-CI-002")]
+    public void A_merge_key_that_names_a_scalar_is_rejected_and_the_merge_key_is_an_ordinary_key_without_the_opt_in()
+    {
+        Assert.Throws<GovernanceException>(() => YamlDocument.Parse("a:\n  <<: 5\n", "compose.yaml", allowAliases: true));
+        Assert.Equal(5L, (long?)((JsonObject)YamlDocument.Parse("a:\n  <<: 5\n", "compose.yaml")!)["a"]!["<<"]);
+    }
+
+    [Fact]
+    [Trait("Requirement", "REQ-CI-002")]
+    public void Aliases_that_expand_a_small_file_into_a_huge_tree_are_stopped_by_the_node_limit()
+    {
+        var lines = new List<string> { "l0: &l0 [x, x, x, x, x, x, x, x, x, x]" };
+        lines.AddRange(Enumerable.Range(1, 8).Select(level => $"l{level}: &l{level} [{string.Join(", ", Enumerable.Repeat($"*l{level - 1}", 10))}]"));
+
+        var exception = Assert.Throws<GovernanceException>(() => YamlDocument.Parse(string.Join('\n', lines), "bomb.yaml", allowAliases: true));
+
+        Assert.Contains("the aliases expand to more than", exception.Message, StringComparison.Ordinal);
+    }
 }

@@ -72,3 +72,25 @@ commit-identity:
   allowed-email-patterns:
     - '^(?:[0-9]+\+)?[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?(?:\[bot\])?@users\.noreply\.github\.com$'
     - '^noreply@github\.com$'
+
+# The container, manifest, and infrastructure rules (ADR-0045). They read the files that these globs name, so a rule that finds none passes:
+# the manifests of k8s/ and the Terraform of infra/ are planned for WP3.1 and WP3.8, and the API image for WP2.1, and the rules are proven on fixtures until then.
+containers:
+  dockerfiles: ['**/Dockerfile', '**/Dockerfile.*', '**/*.Dockerfile', '**/Containerfile']
+  compose-files: ['**/compose.yaml', '**/compose.yml', '**/compose.*.yaml', '**/compose.*.yml', '**/docker-compose.yaml', '**/docker-compose.yml', '**/docker-compose.*.yaml', '**/docker-compose.*.yml']
+  manifests: ['k8s/**/*.yaml', 'k8s/**/*.yml']
+  terraform: ['infra/**/*.tf', 'infra/**/*.tfvars']
+  # A stack is a directory that Terraform runs in, and it commits its provider lock file (.github/instructions/terraform.instructions.md).
+  terraform-stacks: ['infra/terraform/stacks/*']
+  # A name that holds a secret. A literal value under such a name is a finding, and a reference to a variable, a file, or a secret store is not.
+  secret-names: ['password', 'passwd', 'secret', 'token', 'api[_-]?key', 'private[_-]?key', 'credential', 'connection[_-]?string']
+  # A Dockerfile whose final stage sets no non-root user. Each entry needs { path, reason }.
+  allowed-root-users:
+    - path: .devcontainer/Dockerfile
+      reason: The Dev Container is a developer tool and no environment runs it as a service. Its base image provides the non-root user vscode, and the container runs the tools as that user (ADR-0025).
+  # A bind mount of a path outside the repository, or of the Docker socket. A relative path that stays inside the repository is not a host path. Each entry needs { path, service, source, reason }.
+  allowed-host-mounts:
+    - path: tools/lint/compose.yaml
+      service: linux-tests
+      source: /var/run/docker.sock
+      reason: Testcontainers starts SQL Server through the socket for the whole test suite. The service is for a developer machine only, and ADR-0034 and the threat model review the exception.

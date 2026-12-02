@@ -13,6 +13,7 @@ buildkit
 buildx
 cicd
 clickjacking
+containerfile
 criticals
 cscheck
 cyclonedx
@@ -36,6 +37,8 @@ gitea
 globaltool
 goldens
 healthchecks
+heredoc
+heredocs
 hmget
 hmset
 hostable

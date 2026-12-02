@@ -5,7 +5,7 @@ description: Runs the repository's deterministic security auditor (governance se
 
 # Advanced security auditor
 
-Applies from Phase 1 (WP1.2). The core rules ship now, and WP1.12 adds Dockerfile, infrastructure, and manifest rules.
+Applies from Phase 1 (WP1.2). The core rules shipped in WP1.2, and WP1.12 added the Dockerfile, Compose, manifest, and Terraform rules.
 
 ## Purpose
 
@@ -57,8 +57,16 @@ decides them.
    | `workflow-limits` | Add `timeout-minutes` to the job and `retention-days` to the artifact upload. |
    | `license-policy` | Remove the package, or write an ADR for the exception (ADR-0004, ADR-0020). |
    | `commit-identity` | Rewrite the commits with the noreply identity, which needs the maintainer's approval (ADR-0006). |
+   | `container-parse` | Fix the file so that it is valid YAML or Terraform. The other container rules cannot read it until then. |
+   | `image-pinning` | Pin the image as `image:tag@sha256:<digest>` and never use the tag `latest`. A `FROM ${NAME}` needs an `ARG` with a pinned default before the first `FROM`. |
+   | `container-user` | Add a non-root `USER` to the last stage, or set `runAsNonRoot: true` in the workload. An image that no environment runs as a service may have an entry with a reason in the policy (ADR-0045). |
+   | `container-privileges` | Remove `privileged` and the namespaces of the host. |
+   | `host-mounts` | Use a named volume or a path inside the repository. The one reviewed exception is the Docker socket of `linux-tests` (ADR-0034). |
+   | `plaintext-secret` | Treat the value as exposed. Remove it, read it from a variable or a secret store, and rotate it if it was real. Never print it. |
+   | `manifest-hardening` | Set requests and limits, `allowPrivilegeEscalation: false`, `drop: [ALL]`, and the `RuntimeDefault` seccomp profile. |
+   | `terraform-pinning` | Add `required_version`, a `~>` constraint to each provider and registry module, a commit or a version tag to a Git module, and commit the lock file. |
 
-4. End with the order to fix things in: secrets first, then permissions and pinning, then the rest.
+4. End with the order to fix things in: secrets first, then permissions and pinning, then privileges and mounts, then the rest.
 
 ## Outputs
 
@@ -88,5 +96,5 @@ failed and how to fix it.
 ### Expected result
 
 A short report that names each failing rule with its file and line, explains the risk, and gives the fix, with secrets first.
-The tests in `tests/Governance.Auditor.Tests` run the CLI over a fixture of violations and compare the result with a reviewed file,
+The tests in `tests/Governance.Auditor.Tests` run the CLI over a fixture of workflow violations and over a fixture of Dockerfile, Compose, manifest, and Terraform violations, and compare each result with a reviewed file,
 so the output this skill explains is checked in CI.
