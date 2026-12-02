@@ -1,0 +1,90 @@
+---
+title: "Dependabot"
+description: "GitHub's update service, configured in one file to open weekly pull requests that bump the pinned actions, NuGet packages, container images, and Dev Container features."
+audience: [learners, contributors]
+tier: B
+tools: [dependabot, nuget-license, docker-compose, github-cli]
+introduced: "phase-1"
+prerequisites: ["A clone of the repository", "The GitHub CLI, signed in, for step 2", "The .NET SDK 10.0.401 for step 3"]
+estimated-time: "15 minutes"
+last-verified: 2026-12-01
+verified-against: { dependabot: "n/a" }
+owner: "@RostomOhannessian"
+---
+
+# Dependabot
+
+## Overview
+
+This repository pins every version: actions by commit SHA, images by tag and digest, and packages in a lock file. A pin never moves by itself, so something must propose the next version. Dependabot reads [.github/dependabot.yml](../../../.github/dependabot.yml) and opens one pull request for each update, or for each group of updates, so a person reviews every change
+(checked 2026-12-01 in [Configuring Dependabot version updates](https://docs.github.com/en/code-security/how-tos/secure-your-supply-chain/secure-your-dependencies/configure-version-updates)). Each `updates` entry names an ecosystem, a directory that holds the manifests, and a schedule.
+
+| Ecosystem | Directory | What it updates |
+| --- | --- | --- |
+| `github-actions` | `/` | The SHA-pinned actions of the workflows, in one group for minor and patch updates |
+| `docker-compose` | `/tools/lint` and `/` | The images of the lint services and of the API stack |
+| `nuget` | `/` | The versions in `Directory.Packages.props`, in the groups `test-stack`, `opentelemetry`, and `nuget-minor-and-patch` |
+| `docker` | `/.devcontainer` | The base image of the Dev Container |
+| `docker` | `/` | The Dockerfile of the product image, which WP2.1 adds. Until then Dependabot reports that it found no manifest |
+| `devcontainers` | `/` | The Dev Container features and their lock file |
+
+Every entry runs weekly on Monday at 06:00 in `America/New_York`, waits seven days after a release (the cooldown, which a security update ignores), allows five open pull requests, and prefixes the title with `chore(deps)`. Dependabot pull requests target `master`, and `master` is merged into the active phase branch at least weekly ([AGENTS.md](../../../AGENTS.md)).
+Dependabot reads its configuration from the default branch, so an entry that a phase adds takes effect when the phase merges.
+
+## Decision rationale
+
+[Plan section 3](../../plans/implementation-plan.md) chooses Dependabot for every supported ecosystem and defers Renovate, to avoid granting a third-party app write access. [ADR-0020](../../adr/0020-dependency-intake-controls.md) adds the NuGet controls that make an update reviewable.
+
+| Criterion | What was found |
+| --- | --- |
+| License | A GitHub service, so the inventory records `service` |
+| Maintenance | First-party and not pinned. The configuration is a file in the repository, and each update is a pull request that the `ci` and `governance` workflows check |
+| Cost | No installation. A pull request is a review task for the maintainer |
+| Trade-off | The `nuget` ecosystem can leave a downstream `packages.lock.json` stale when Central Package Management and project references combine. That fails the locked restore with `NU1004`. The upstream issue [dependabot-core#13950](https://github.com/dependabot/dependabot-core/issues/13950) was still open on 2026-12-01 |
+
+Dependabot also cannot update the pins in [tools/versions.yaml](../../../tools/versions.yaml), so a maintainer updates those by hand ([ADR-0024](../../adr/0024-verified-tool-installer.md)).
+
+## Setup tutorial
+
+**Prerequisites:** a clone of the repository. Step 2 needs the GitHub CLI signed in, and step 3 needs the .NET SDK that `global.json` pins. Dependabot itself needs no setup, because the file in the default branch switches it on.
+
+1. List the ecosystems and directories that the file covers.
+
+   ```bash illustrative
+   grep -E 'package-ecosystem|directory:' .github/dependabot.yml
+   ```
+
+   Expected output, with one pair of lines for each of the seven entries of the file:
+
+   ```text
+     - package-ecosystem: github-actions
+       directory: /
+     - package-ecosystem: docker-compose
+       directory: /tools/lint
+     - package-ecosystem: nuget
+       directory: /
+   ```
+
+   The listing continues with the `docker`, `docker`, `devcontainers`, and `docker-compose` entries.
+
+2. See what Dependabot opened.
+
+   ```bash illustrative
+   gh pr list --state all --author "app/dependabot" --limit 5
+   ```
+
+   Expected output: pull requests whose titles start with `chore(deps):`, such as a bump of an image in `tools/lint` (checked 2026-12-01).
+
+3. Repair a NuGet pull request that fails the locked restore with `NU1004`. Check out its branch, regenerate the lock files, and commit every `packages.lock.json` that changed ([ADR-0020](../../adr/0020-dependency-intake-controls.md)).
+
+   ```bash illustrative
+   dotnet restore ProductCatalog.slnx --force-evaluate
+   ```
+
+**Cleanup:** none. Do not push a repair without the maintainer's approval.
+
+## Further research
+
+- [Configuring Dependabot version updates](https://docs.github.com/en/code-security/how-tos/secure-your-supply-chain/secure-your-dependencies/configure-version-updates): how to enable the feature with a `dependabot.yml` file (checked 2026-12-01)
+- [Dependabot options reference](https://docs.github.com/en/code-security/reference/supply-chain-security/dependabot-options-reference): every key of the file, including `cooldown` and `groups` (checked 2026-12-01)
+- [dependabot-core#13950](https://github.com/dependabot/dependabot-core/issues/13950): the stale lock file issue (checked 2026-12-01)

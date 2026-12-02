@@ -1,9 +1,9 @@
 ---
 title: "Explanation"
-description: "What the repository's concept pages will explain, and which architecture and governance concepts you can already study."
+description: "Which concept pages explain the architecture, the quality practice, and the governance of the repository today, and which concept pages are planned."
 audience: [learners, contributors, maintainers]
 type: reference
-last-verified: 2026-11-03
+last-verified: 2026-12-01
 owner: "@RostomOhannessian"
 ---
 
@@ -15,16 +15,6 @@ Explanation pages answer "why does this work this way?" They connect decisions, 
 
 | Concept page | Work package | Status |
 | --- | --- | --- |
-| Clean Architecture boundaries | WP1.13 | planned |
-| Aggregates and invariants | WP1.13 | planned |
-| CQRS with decorators | WP1.13 | planned |
-| Domain events and the outbox | WP1.13 | planned |
-| Caching consistency | WP1.13 | planned; it builds on [the cache consistency model](cache-consistency-model.md) of WP1.9 |
-| HTTP correctness | WP1.13 | planned |
-| OIDC and JWT validation | WP1.13 | planned |
-| Observability signals | WP1.13 | planned |
-| Testing pyramid and determinism | WP1.13 | planned |
-| Requirement traceability | WP1.13 | planned |
 | Secure software supply chain and SLSA | WP2.7 | planned |
 | CI threat model and workflow trust boundaries | WP2.7 | planned |
 | Zero trust on Kubernetes | WP3.10 | planned |
@@ -36,6 +26,16 @@ Explanation pages answer "why does this work this way?" They connect decisions, 
 
 ## Concepts you can read today
 
+- [Clean Architecture boundaries](clean-architecture-boundaries.md): why the catalog has six projects whose references point inward, and how reference rules, type rules, and fixtures that must fail keep the boundaries true.
+- [Aggregates and invariants](aggregates-and-invariants.md): why the model builds values that cannot be invalid, which rules one aggregate guarantees, and which rules are left to the database.
+- [CQRS with decorators](cqrs-with-decorators.md): why commands and queries pass through a fixed chain of decorators that is written as plain code, and what the order protects.
+- [Domain events and the outbox](domain-events-and-the-outbox.md): why each event is written in the same transaction as the change and delivered at least once, and what each failure leaves behind.
+- [Caching consistency](caching-consistency.md): why a cache can hold old data, what removal, tags, a backplane, and an outbox each cost, and how to read the cache consistency model that follows it.
+- [HTTP correctness](http-correctness.md): why the API uses ETags, preconditions, idempotency keys, Problem Details, keyset pages, and version headers, and which tests prove each.
+- [OIDC and JWT validation](oidc-and-jwt-validation.md): why the API checks the issuer, audience, signature, algorithm, and lifetime of a token itself, and why it requires both a scope and a role.
+- [Observability signals](observability-signals.md): how traces, metrics, and logs answer different questions, how one trace identifier ties them together, and why every signal is redacted before export.
+- [Testing pyramid and determinism](testing-pyramid-and-determinism.md): how the suites are layered, why input and output are tested against real containers, and what makes a test deterministic.
+- [Requirement traceability](requirement-traceability.md): how each requirement is linked to the tests and evidence that prove it, and what `governance trace` checks and does not check.
 - [The cache consistency model](cache-consistency-model.md): what the catalog cache promises after a write, how a write removes the stale entries on every node, how long each failure keeps old data alive, and which test or metric shows each claim.
 - [Session boundaries and AI-paired delivery](session-boundaries.md): why every task starts in a fresh session, how `governance session` decides it, and what the kickoff prompts carry.
 - [AI usage statistics](ai-usage-statistics.md): how each session records what it cost in AI units, how the ledger, the attribution rules, the report, and the estimate work, and what the numbers say so far.

@@ -55,25 +55,11 @@ tool-pages:
   # that owes the page is completed in status.yaml, the missing page becomes an error, and a page that exists must leave this list.
   owed:
     - due: WP1.13
-      reason: WP1.13 writes the tool and concept pages for Phase 1, and the Phase 1 exit gate requires every new tool to pass the section audit. These tools came into use in WP0.5 to WP1.2, before the auditor existed.
+      reason: WP1.13 writes the tool and concept pages for Phase 1, and the Phase 1 exit gate requires every new tool to pass the section audit. These tools came into use in WP0.5 to WP1.2, before the auditor existed. The first pull request of WP1.13 wrote the pages of the other 14, and the second writes these four, which link the labs.
       tools:
-        - archunitnet
-        - conventional-commits
-        - copilot-instructions
-        - copilot-skills
-        - dependabot
-        - docker-compose
         - dotnet-sdk
         - github-actions
-        - github-cli
-        - gitleaks
-        - governance-auditor
         - microsoft-testing-platform
-        - ms-code-coverage
-        - nuget-license
-        - pester
-        - psscriptanalyzer
-        - reportgenerator
         - xunit-v3
 
 discovery:
