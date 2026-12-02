@@ -466,7 +466,8 @@ requirements:
   - e2e
   - docs
   evidence: blast-radius report and N-1 job
-  status: planned
+  status: in_progress
+  notes: The ci and docs modes are proven by WP1.12. governance blast-radius reads the Up method of every migration that a change adds or changes, and it fails a drop, a rename, a narrowing alter, a NOT NULL column without a default, and raw SQL that does the same until an ADR or a runbook entry of the change names the migration (DestructiveMigrationTests, ADR-0046, and the migration runbook), and the two real migrations pass as expand steps. The e2e mode is still open. WP4.4 and WP4.6 own it, with the N-1 job that applies the new migrations and starts the previous image against them (checked 2026-12-01).
 - id: REQ-CACHE-001
   title: Catalog caching uses FusionCache over L1 L2 and a backplane
   statement: Catalog caching uses FusionCache behind ICatalogCache with an IMemoryCache L1, an IDistributedCache L2 backed by Valkey through StackExchange.Redis, and a Valkey pub-sub backplane scoped by environment prefix.
@@ -894,7 +895,8 @@ requirements:
   - ci
   - script
   evidence: required security and blast-radius checks
-  status: planned
+  status: in_progress
+  notes: The ci and script modes are proven. The governance workflow runs governance security, with the eight container, manifest, and Terraform rules of WP1.12, and governance blast-radius, with the destructive-migration and contract-breaking rules, on every pull request to master and to the phase branches with a read-only token. A violation exits 1 and a tool error exits 2 (GovernanceWorkflowTests, ContainerRuleTests, and DestructiveMigrationTests). The word required is still open, because the governance job is not a required check in the rulesets, and making it one is a settings change that the maintainer decides (ADR-0021, checked 2026-12-01).
 - id: REQ-CI-003
   title: Reusable workflows build once and publish only from trusted refs
   statement: Reusable _build-test, _trusted-image, _scan, and _verify workflows build once per commit, and publish, sign, and attest only from master or version tags through the protected publish or release environments.
