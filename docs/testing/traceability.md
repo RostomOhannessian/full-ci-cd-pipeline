@@ -20,8 +20,8 @@ A requirement is in scope once every work package that delivers it is completed,
 | Requirements | 123 |
 | In scope and covered | 45 |
 | In scope and missing proof | 0 |
-| Covered before they are due | 29 |
-| Not yet due | 49 |
+| Covered before they are due | 30 |
+| Not yet due | 48 |
 | Deferred or withdrawn | 0 |
 
 ## AI: AI enablement
@@ -114,11 +114,11 @@ A requirement is in scope once every work package that delivers it is completed,
 
 | Requirement | Title | Delivered by | State | Tests | Evidence |
 | --- | --- | --- | --- | --- | --- |
-| `REQ-DOC-001` | Documentation follows the Diataxis structure | WP0.4, WP1.13, WP4.7 | Not yet due | None | None |
+| `REQ-DOC-001` | Documentation follows the Diataxis structure | WP0.4, WP1.13, WP4.7 | Covered | None | docs: [index.md](../explanation/index.md) |
 | `REQ-DOC-002` | The tool inventory records every adopted and evaluated tool | WP0.2, WP1.3, WP4.7 | Covered | [CliTests.cs](../../tests/Documentation.Auditor.Tests/CliTests.cs), [InventoryTests.cs](../../tests/Documentation.Auditor.Tests/InventoryTests.cs), [RepositorySelfCheckTests.cs](../../tests/Documentation.Auditor.Tests/RepositorySelfCheckTests.cs) | None |
 | `REQ-DOC-003` | The documentation auditor rejects undocumented tool usage | WP1.3 | Covered | [CliTests.cs](../../tests/Documentation.Auditor.Tests/CliTests.cs), [DiscoveryTests.cs](../../tests/Documentation.Auditor.Tests/DiscoveryTests.cs), [InventoryTests.cs](../../tests/Documentation.Auditor.Tests/InventoryTests.cs), and 2 more | None |
-| `REQ-DOC-004` | Tool pages include the required sections for their tier | WP1.3, WP1.13, WP2.7, WP3.10, WP4.7 | Covered | [PolicyTests.cs](../../tests/Documentation.Auditor.Tests/PolicyTests.cs), [RepositorySelfCheckTests.cs](../../tests/Documentation.Auditor.Tests/RepositorySelfCheckTests.cs), [ToolPageTests.cs](../../tests/Documentation.Auditor.Tests/ToolPageTests.cs) | None |
-| `REQ-DOC-005` | Docs pages use tested includes freshness metadata and valid diagrams | WP0.4, WP1.3, WP1.13 | Covered | [MarkdownPageTests.cs](../../tests/Documentation.Auditor.Tests/MarkdownPageTests.cs), [PageRuleTests.cs](../../tests/Documentation.Auditor.Tests/PageRuleTests.cs), [RepositorySelfCheckTests.cs](../../tests/Documentation.Auditor.Tests/RepositorySelfCheckTests.cs), and 2 more | None |
+| `REQ-DOC-004` | Tool pages include the required sections for their tier | WP1.3, WP1.13, WP2.7, WP3.10, WP4.7 | Covered | [PolicyTests.cs](../../tests/Documentation.Auditor.Tests/PolicyTests.cs), [RepositorySelfCheckTests.cs](../../tests/Documentation.Auditor.Tests/RepositorySelfCheckTests.cs), [ToolPageTests.cs](../../tests/Documentation.Auditor.Tests/ToolPageTests.cs) | docs: [index.md](../reference/tools/index.md) |
+| `REQ-DOC-005` | Docs pages use tested includes freshness metadata and valid diagrams | WP0.4, WP1.3, WP1.13 | Covered | [MarkdownPageTests.cs](../../tests/Documentation.Auditor.Tests/MarkdownPageTests.cs), [PageRuleTests.cs](../../tests/Documentation.Auditor.Tests/PageRuleTests.cs), [RepositorySelfCheckTests.cs](../../tests/Documentation.Auditor.Tests/RepositorySelfCheckTests.cs), and 2 more | docs: [index.md](../explanation/index.md), docs: [index.md](../reference/tools/index.md) |
 | `REQ-DOC-006` | Labs and learning paths use the standard teaching structure | WP0.4, WP1.13, WP2.7, WP3.10, WP4.7, WP4.8 | Not yet due | None | None |
 | `REQ-DOC-007` | The public docs experience includes README Pages and portfolio assets | WP0.3, WP1.13, WP4.7, LAUNCH | Not yet due | None | None |
 

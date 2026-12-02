@@ -2,7 +2,7 @@
 title: "Tool reference"
 description: "How tools are inventoried, tiered, and documented, and what every tool page must contain."
 audience: [learners, contributors, maintainers]
-last-verified: 2026-11-04
+last-verified: 2026-12-01
 owner: "@RostomOhannessian"
 ---
 
@@ -41,8 +41,22 @@ A page is named after its inventory ID. Tier C libraries are in [the dependency 
 | [FusionCache](fusioncache.md) | A | Keeps the catalog cache on two levels with a backplane that tells the other nodes to drop an entry |
 | [Testcontainers for .NET](testcontainers-dotnet.md) | A | Starts a real SQL Server 2022 and a real Valkey container for the integration tests |
 | [OpenTelemetry .NET](opentelemetry-dotnet.md) | B | Emits the traces, metrics, and logs of the API through the SDK in the composition root, and exports them over OTLP after the redaction |
+| [ArchUnitNET](archunitnet.md) | B | Enforces the layer rules of Clean Architecture as executable tests, with fixtures that prove each rule can fail |
+| [Conventional Commits](conventional-commits.md) | B | The convention for commit messages and pull request titles, which a CI check enforces on every pull request |
+| [GitHub Copilot custom instructions](copilot-instructions.md) | B | Gives Copilot the repository-wide and path-scoped rules for coding and review |
+| [GitHub Copilot custom skills](copilot-skills.md) | B | Packages repeatable tasks as skills that wrap a deterministic command or a template |
+| [Dependabot](dependabot.md) | B | Opens weekly pull requests that bump the pinned actions, packages, images, and Dev Container features |
+| [Docker Compose](docker-compose.md) | B | Runs the lint containers and the API-only stack from two Compose files |
+| [GitHub CLI](github-cli.md) | B | Gives the maintainer a signed-in command line, and carries the requests of `governance github-sync` |
+| [gitleaks](gitleaks.md) | B | Scans the full Git history in CI, and the working tree before every commit, for secrets |
+| [Governance.Auditor](governance-auditor.md) | B | Validates the status files, traces requirements to tests, audits security, and advises on session boundaries |
+| [Microsoft Code Coverage](ms-code-coverage.md) | B | Measures which lines and branches the tests run, as a tool-only dependency |
+| [nuget-license](nuget-license.md) | B | Checks the license of every direct and transitive package against the allow-list |
+| [Pester](pester.md) | B | Tests the dev command and the CI scripts |
+| [PSScriptAnalyzer](psscriptanalyzer.md) | B | Lints the PowerShell scripts, with warnings and errors blocking |
+| [ReportGenerator](reportgenerator.md) | B | Renders the coverage summary of every CI run from the Cobertura files |
 
-Eighteen tools that are in use have no page yet, and WP1.13 owes them. The audit reports each as a note, and it fails when WP1.13 is completed and a page is still missing. The Tier C entries for the Dev Container
+Four Tier A tools that are in use have no page yet: `dotnet-sdk`, `github-actions`, `microsoft-testing-platform`, and `xunit-v3`. They arrive in the next pull request of WP1.13. The audit reports each as a note, and it fails when WP1.13 is completed and a page is still missing. The Tier C entries for the Dev Container
 features, the base images, the `devcontainers/ci` action, the two Microsoft.OpenApi packages, `Microsoft.Extensions.TimeProvider.Testing`, FluentValidation, Microsoft.Data.SqlClient, StackExchange.Redis, `Microsoft.Extensions.Caching.StackExchangeRedis`, and `Microsoft.Extensions.Compliance.Redaction` are in [the dependency catalog](dependency-catalog.md).
 
 ## What a tool page contains

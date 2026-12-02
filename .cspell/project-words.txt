@@ -53,6 +53,7 @@ inspectable
 julianday
 jwtbearer
 kargo
+keyspace
 kindnet
 kiota
 kubeconfig

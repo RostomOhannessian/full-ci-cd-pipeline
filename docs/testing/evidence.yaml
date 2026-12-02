@@ -2,7 +2,7 @@
 # carrying its ID, so they need no entry here. Each entry names a file that must exist. `governance trace` reads this file, checks every
 # path, and renders docs/testing/traceability.md. The schema is evidence.schema.json, and ADR-0022 explains the rules.
 schema-version: 1
-last-verified: '2026-11-03'
+last-verified: '2026-12-01'
 entries:
   - requirements: [REQ-GOV-001]
     kind: docs
@@ -318,4 +318,14 @@ entries:
     kind: manual
     path: docs/testing/evidence/2026-12-01-test-plan-evaluator-run.md
     summary: The read-only commands of the test-plan evaluator ran over the real repository and left the traceability report byte for byte unchanged, the structure tests of every skill ran over the new skill, and the record lists the findings and what the run did not show.
+    recorded: '2026-12-01'
+  - requirements: [REQ-DOC-004, REQ-DOC-005]
+    kind: docs
+    path: docs/reference/tools/index.md
+    summary: The tool reference lists 14 new Tier B pages (ArchUnitNET, Conventional Commits, the Copilot instructions and skills, Dependabot, Docker Compose, the GitHub CLI, gitleaks, the Governance.Auditor, Microsoft Code Coverage, nuget-license, Pester, PSScriptAnalyzer, and ReportGenerator), each with the four sections of its tier, front matter with last-verified, and commands that are includes or marked illustrative. The documentation auditor reports no warning, and the owed-pages list of the policy names only the four Tier A tools that arrive with the next pull request.
+    recorded: '2026-12-01'
+  - requirements: [REQ-DOC-001, REQ-DOC-005]
+    kind: docs
+    path: docs/explanation/index.md
+    summary: The explanation section lists the ten concept pages of the Phase 1 plan, each with front matter, links to the code, the tests, and the ADRs that support its claims, and Mermaid diagrams with accessible titles and descriptions. The Markdown style, link, spelling, diagram, and documentation audit checks pass on them.
     recorded: '2026-12-01'
