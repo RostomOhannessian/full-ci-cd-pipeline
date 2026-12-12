@@ -9,7 +9,7 @@ owner: "@RostomOhannessian"
 
 # Phase 1 retrospective
 
-Phase 1 built the API core, the data layer, and the engineering foundation: a Clean Architecture catalog API that runs on one machine with one command, and the governance, documentation, and testing machinery that every later phase relies on. It started on `phase/1-api-core` after Phase 0 closed on 2026-10-04, and this record was first written on 2026-12-12, before the phase pull request existed. **The phase has not exited yet.** The maintainer applied the required checks, the label, and the closure of the Issues on the same day, and the exit gate items that remain are listed in the table below.
+Phase 1 built the API core, the data layer, and the engineering foundation: a Clean Architecture catalog API that runs on one machine with one command, and the governance, documentation, and testing machinery that every later phase relies on. It started on `phase/1-api-core` after Phase 0 closed on 2026-10-04. This record was first written on 2026-12-12, and it was updated the same day after the maintainer applied the required checks, the label, and the closure of the Issues, and accepted six gaps as carry-overs. **Phase 1 exits with the merge of the phase pull request** (number 67, a draft that has passed all 14 required checks), and the tag `v0.1.0` and GitHub Pages follow the merge and need the maintainer's approval. The exit gate items that remain are listed in the table below.
 
 ## What Phase 1 built
 
@@ -24,7 +24,7 @@ Phase 1 built the API core, the data layer, and the engineering foundation: a Cl
 | Governance tooling | The governance auditor (status, trace, security, blast-radius, session, usage, github-sync) and the documentation auditor, with skills, 827 and 271 tests, and the container, migration, and contract rules of WP1.12 |
 | Developer environment | The Dev Container, the `dev` command, the verified tool installer, the API-only Compose stack, `dev seed`, and eight scripted labs |
 | Documentation | The DocFX site, tool pages for every tool in use, ten concept pages, eight labs, three runbooks of the phase and a fourth for the release notes, and the generated status, usage, and traceability pages |
-| Release and publication | The 14 required checks and the label `migration:contract-phase` are applied (2026-12-12, [ADR-0050](../adr/0050-settings-as-code-prepared-for-the-maintainer.md)). The auditor entries of CODEOWNERS take effect when the file reaches `master`, and the Pages workflow with its banner and git-cliff with the draft notes of `v0.1.0` are prepared and not applied (WP1.13, ADR-0051, ADR-0052) |
+| Release and publication | The 14 required checks and the label `migration:contract-phase` are applied (2026-12-12, [ADR-0050](../adr/0050-settings-as-code-prepared-for-the-maintainer.md)). The auditor entries of CODEOWNERS take effect when the file reaches `master`, and git-cliff produced the notes of `v0.1.0` (46 entries, generated over `cd35156..3f4cc2f`). The Pages workflow with its banner is prepared and not applied (WP1.13, ADR-0051, ADR-0052) |
 
 ## Exit gate
 
@@ -36,14 +36,14 @@ The gate is in [the Phase 1 plan](../plans/phases/phase-1-api-core.md). Each lin
 | Unit, architecture, snapshot, integration, identity-contract, and conformance suites pass | Met | 2,522 tests in the Linux image, and the hosted `Build and test` job of each merged pull request |
 | Thresholds met, and the mutation score reported | Met | Coverage gate with five rows and no exemption ([ADR-0049](../adr/0049-end-the-coverage-exemption-of-the-api-assembly.md)). Mutation scores of 94.62 percent (Domain) and 96.92 percent (Application) are reported and not enforced |
 | A clean database migrates, and the representative flow proves commit, outbox delivery, cache fill, and invalidation across two hosts | Met | `RepresentativeFlowTests` and `MigrationTests` ([the record](../testing/evidence/2026-12-01-labs-and-seed-run.md)) |
-| The Dev Container CI completes the quick start from a fresh environment | Met, with a limit | The `Dev Container onboarding` job runs doctor, the build, and the unit tests, and a fresh Dev Container ran Lab 1 end to end ([the record](../testing/evidence/2026-10-10-dev-container-quick-start.md)). It runs only for the paths that the Dev Container uses |
-| The native Windows, Linux, and macOS doctor and build smoke tests pass | **Not met** | Only Windows ran natively. No session ran Linux natively or macOS, so `REQ-DX-002` stays in progress |
+| The Dev Container CI completes the quick start from a fresh environment | Met, with a limit | The `Dev Container onboarding` job runs doctor, the build, and the unit tests, and it passed on the phase pull request. A fresh Dev Container ran Lab 1 end to end ([the record](../testing/evidence/2026-10-10-dev-container-quick-start.md)). It runs only for the paths that its workflow lists, which misses two paths that the blast-radius map names (item 15) |
+| The native Windows, Linux, and macOS doctor and build smoke tests pass | **Accepted gap** | Only Windows ran natively, and the hosted Dev Container job covers Linux in a container. No session ran Linux natively or macOS, so `REQ-DX-002` stays in progress. The maintainer accepted the gap as a carry-over on 2026-12-12 |
 | DocFX builds clean, and every new tool passes the inventory and section audit | Met | DocFX reports 0 warnings, and the documentation audit reports 0 warnings and 0 notes (checked 2026-12-12) |
 | Pages is live with a WIP banner | **Not met** | The workflow and the banner exist and are tested ([ADR-0051](../adr/0051-github-pages-publication.md)). Pages is not enabled, no workflow has run on `master`, and nobody has seen the site |
 | Both auditors are required and green | Met | Both are green on every pull request, and both are required: on 2026-12-12 the maintainer applied the 14 required checks to both rulesets, and the GitHub API reports them as the effective rules of `master` and of the phase branches ([ADR-0050](../adr/0050-settings-as-code-prepared-for-the-maintainer.md), [the record](../testing/evidence/2026-12-12-applied-settings-run.md)) |
-| Status, Issues, the Milestone, and the retrospective are complete | Met, with a limit | Status is current and this retrospective is merged. The label `migration:contract-phase` exists, and Issues 2 to 14, 24, and 25 were closed on 2026-12-12 by `github-sync --apply`. Issue 15 and the Milestone close with the phase, which `github-sync` does when `status.yaml` says that the phase is completed |
-| The session boundary check and the usage ledger are in use, and every completed work package has its usage recorded | Met, with a gap | Both are in use, and 14 completed work packages have a record. The records of 6 sessions are floors with tails that are owed (see "What the sessions cost") |
-| `v0.1.0` is tagged | **Not met** | The phase pull request is not opened, and the tag follows its merge. The notes are a draft that must be generated again after the last merge |
+| Status, Issues, the Milestone, and the retrospective are complete | Met, with a limit | Status is current and says that Phase 1 is completed, and this retrospective is merged. The label `migration:contract-phase` exists, and Issues 2 to 14, 24, and 25 were closed on 2026-12-12 by `github-sync --apply`. Issue 15 and the Milestone close with `github-sync --apply` after the phase pull request merges, because `github-sync` closes them when `status.yaml` says that the phase is completed |
+| The session boundary check and the usage ledger are in use, and every completed work package has its usage recorded | Met, with a gap | Both are in use, and 14 completed work packages have a record. The records of 6 sessions are floors with tails that are owed (see "What the sessions cost"). The maintainer accepted the tails as a carry-over on 2026-12-12 |
+| `v0.1.0` is tagged | **Not met** | The tag follows the merge of the phase pull request 67 and needs the maintainer's approval. The notes were generated over `cd35156..3f4cc2f` with 46 entries for 46 commits, and the correction of pull request 26 is in them |
 
 ## What went well
 
@@ -105,7 +105,7 @@ Together these are about 185 calls and 3,281 AIU. Other sessions have tails that
 
 ## Decisions taken and decisions that stay open
 
-On 2026-12-12 the maintainer approved the apply step of [ADR-0050](../adr/0050-settings-as-code-prepared-for-the-maintainer.md): the 14 required checks of both rulesets, the label `migration:contract-phase`, and the closure of the Issues of the completed work packages with `governance github-sync --apply`. The `CODEOWNERS` entries of the auditors take effect when the file reaches `master`, and `REQ-CI-002` is verified.
+On 2026-12-12 the maintainer approved the apply step of [ADR-0050](../adr/0050-settings-as-code-prepared-for-the-maintainer.md): the 14 required checks of both rulesets, the label `migration:contract-phase`, and the closure of the Issues of the completed work packages with `governance github-sync --apply`. The `CODEOWNERS` entries of the auditors take effect when the file reaches `master`, and `REQ-CI-002` is verified. The same day the maintainer accepted six gaps as carry-overs of Phase 1, and none of them is closed: the native Linux and macOS smoke tests, no learner for the labs, no second reviewer for `REQ-GOV-003`, the path filter of the Dev Container workflow (item 15), the owed usage tails, and plan sections 8.5 and 8.7. The close-out marked WP1.13 and Phase 1 completed on that basis, and the merge of the phase pull request, the tag, and Pages remain the maintainer's steps.
 
 None of the decisions below was taken in Phase 1, and none is for a session to take.
 
@@ -117,6 +117,7 @@ None of the decisions below was taken in Phase 1, and none is for a session to t
 | Plan section 8.7: scope and role in the token | [ADR-0026](../adr/0026-api-only-compose-stack-and-catalog-realm.md), risk R21 | Same |
 | A per-assembly coverage threshold for the API, Infrastructure, and CrossCutting assemblies | [ADR-0049](../adr/0049-end-the-coverage-exemption-of-the-api-assembly.md) | The three assemblies sit at 96 to 98 percent under the solution floor of 80 |
 | A second person who follows the resume protocol on a second machine, and a first learner who runs the labs | `REQ-GOV-003`, `REQ-DOC-006` | Both requirements stay in progress |
+| The path filter of `devcontainer.yml` and the blast-radius map disagree for `tools/ci/**` and `observability/**` | Retrospective item 15, [ADR-0046](../adr/0046-content-rules-of-the-blast-radius-evaluator.md) | The Dev Container job does not start for a change that the map says needs it |
 
 ## Stale notes and newer versions
 
@@ -124,10 +125,10 @@ The tool-page authors of WP1.13 found notes that were wrong and corrected the fa
 
 ## Evidence
 
-- The 41 squash commits of `phase/1-api-core` since the close-out of Phase 0 (the draft notes list them), and the hosted runs of each pull request.
+- The 46 squash commits of `phase/1-api-core` since the close-out of Phase 0 (`cd35156..3f4cc2f`, which the notes list), and the hosted runs of each pull request.
 - [The Phase 1 test plan](../testing/phase-1-test-plan.md) and [the Phase 1 traceability report](../testing/traceability-phase-1.md).
 - The evidence records of WP1.13: [the labs and the seed](../testing/evidence/2026-12-01-labs-and-seed-run.md), [the test plan](../testing/evidence/2026-12-12-phase-1-test-plan-run.md), [the settings, Pages, and notes](../testing/evidence/2026-12-12-settings-pages-and-notes-run.md), and [the applied settings](../testing/evidence/2026-12-12-applied-settings-run.md).
-- [The draft release notes of v0.1.0](../releases/v0.1.0.md).
+- [The release notes of v0.1.0](../releases/v0.1.0.md), generated with git-cliff over `cd35156..3f4cc2f`. The status close-out is the one commit after that range.
 
 ## Carry-over to Phase 2
 
