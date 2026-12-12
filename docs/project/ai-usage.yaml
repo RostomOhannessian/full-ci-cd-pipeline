@@ -95,6 +95,11 @@ changes:
     files: 58
     additions: 5529
     deletions: 86
+  - work-package: "WP1.13"
+    pull-requests: [59, 60, 61, 62, 63, 64, 65, 66, 68, 69]
+    files: 123
+    additions: 7965
+    deletions: 239
 records:
   - session: "e3240907-63f4-4ea8-90b3-b216afd27084"
     phase: 0

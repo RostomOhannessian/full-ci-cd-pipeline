@@ -57,6 +57,7 @@ The completed work packages and what it cost to deliver each. Changed lines are 
 | WP1.10 | L | HTTP API | 3,652 | 565 | 86 | 709,100 | 2 | 2 | 11,970 | 305 | exact | 100.0% |
 | WP1.11 | M | Observability | 4,238 | 706 | 103 | 701,282 | 2 | 3 | 6,962 | 609 | exact | 54.0% |
 | WP1.12 | M | Auditor depth and AI skills | 2,181 | 266 | 47 | 676,987 | 0 | 4 | 5,615 | 388 | exact | 0.0% |
+| WP1.13 | M | Learning content and phase exit | 6,575 | 1,133 | 131 | 569,564 | 0 | 3 | 8,204 | 801 | exact | 0.0% |
 | WP1.14 | S | Session boundaries | 1,474 | 196 | 35 | 525,136 | 0 | 1 | 3,392 | 434 | exact | 0.0% |
 | WP1.15 | M | AI usage statistics | 1,236 | 177 | 35 | 520,070 | 0 | 3 | 4,023 | 307 | exact | 0.0% |
 
@@ -67,7 +68,7 @@ The size classes are the focused effort of plan section 5.7, and the weights are
 | Size | Completed | Minimum AIU | Median AIU | Maximum AIU | Median AIU per day of weight |
 | --- | --- | --- | --- | --- | --- |
 | S | 2 | 1,337 | 1,405 | 1,474 | 2,811 |
-| M | 9 | 1,236 | 1,889 | 4,238 | 630 |
+| M | 10 | 1,236 | 1,911 | 6,575 | 637 |
 | L | 4 | 2,599 | 3,071 | 3,652 | 472 |
 
 ## By model and effort
