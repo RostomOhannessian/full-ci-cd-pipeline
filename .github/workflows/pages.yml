@@ -1,0 +1,73 @@
+name: pages
+
+# Publishes the documentation site to GitHub Pages from master, under a work-in-progress banner (plan sections 5.2 and 11.3, ADR-0051).
+# The site is the one that the "Documentation site" job of docs.yml builds on every pull request, so a page that built there builds here.
+# Enabling Pages (Settings, Pages, Source: GitHub Actions) and restricting the github-pages environment to master are the maintainer's settings
+# (docs/governance/github-settings.md), and until the maintainer makes them, the deploy job fails and publishes nothing.
+#
+# Only the deploy job holds pages: write and id-token: write, and it runs only from master. The build job reads contents and nothing else, and
+# the site is an artifact that the deploy job publishes.
+
+on:
+  push:
+    branches: [master]
+  workflow_dispatch:
+
+# No permissions by default. Each job asks only for what it needs.
+permissions: {}
+
+# One publication at a time, and a publication that has started is never cancelled, because a half-published site is worse than a late one.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+env:
+  DOTNET_NOLOGO: "1"
+  DOTNET_CLI_TELEMETRY_OPTOUT: "1"
+
+jobs:
+  build:
+    name: Build the site
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Set up the .NET SDK from global.json
+        uses: actions/setup-dotnet@a98b56852c35b8e3190ac28c8c2271da59106c68 # v6.0.0
+        with:
+          global-json-file: global.json
+      - name: Restore the solution and the local tools
+        run: |
+          dotnet restore ProductCatalog.slnx --locked-mode
+          dotnet tool restore
+      - name: Generate the API metadata
+        run: pwsh -NoProfile -File tools/ci/Invoke-DocFx.ps1 -Command metadata
+      - name: Build the site with warnings as errors
+        run: pwsh -NoProfile -File tools/ci/Invoke-DocFx.ps1 -Command build
+      - name: Upload the site for Pages
+        uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+        with:
+          path: _site
+
+  deploy:
+    name: Deploy to GitHub Pages
+    needs: build
+    # A manual run from another branch builds the site and stops here.
+    if: ${{ github.ref == 'refs/heads/master' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

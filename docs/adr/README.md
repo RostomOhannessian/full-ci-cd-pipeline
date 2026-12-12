@@ -2,7 +2,7 @@
 title: "Architecture decision records"
 description: "Index of every architecture, tool, and process decision, with its status and the work package that accepts it."
 audience: [learners, contributors, maintainers]
-last-verified: 2026-11-03
+last-verified: 2026-12-12
 owner: "@RostomOhannessian"
 ---
 
@@ -74,6 +74,9 @@ The rules for writing them are in [ADR-0001](0001-record-architecture-decisions.
 | [0047](0047-test-plan-evaluator-skill.md) | Make the test-plan evaluator a read-only wrapper of governance trace and blast-radius, with no new command | accepted | Accepted 2026-12-01 in WP1.12 |
 | [0048](0048-seed-through-the-api-and-scripted-labs.md) | Seed demonstration data through the API with dev seed, and run each lab from a script that its page includes | accepted | Accepted 2026-12-01 in WP1.13 |
 | [0049](0049-end-the-coverage-exemption-of-the-api-assembly.md) | End the coverage exemption of the API assembly and keep every threshold | accepted | Accepted 2026-12-12 in WP1.13 |
+| [0050](0050-settings-as-code-prepared-for-the-maintainer.md) | Prepare the required checks, the contract-phase label, and the auditor code owners as reviewed files, and leave the apply step to the maintainer | accepted | Accepted 2026-12-12 in WP1.13 |
+| [0051](0051-github-pages-publication.md) | Publish the documentation site to GitHub Pages from master with a work-in-progress banner, and keep the one write permission in the deploy job | accepted | Accepted 2026-12-12 in WP1.13 |
+| [0052](0052-release-notes-with-git-cliff.md) | Write the release notes with git-cliff from a digest-pinned image, and correct a message by a preprocessor | accepted | Accepted 2026-12-12 in WP1.13 |
 
 The evidence behind these decisions is in the [research records](../research/README.md). The plan that ties them together is
 [the implementation plan](../plans/implementation-plan.md).

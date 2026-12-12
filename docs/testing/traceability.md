@@ -20,8 +20,8 @@ A requirement is in scope once every work package that delivers it is completed,
 | Requirements | 123 |
 | In scope and covered | 48 |
 | In scope and missing proof | 0 |
-| Covered before they are due | 30 |
-| Not yet due | 45 |
+| Covered before they are due | 31 |
+| Not yet due | 44 |
 | Deferred or withdrawn | 0 |
 
 ## AI: AI enablement
@@ -81,9 +81,9 @@ A requirement is in scope once every work package that delivers it is completed,
 | Requirement | Title | Delivered by | State | Tests | Evidence |
 | --- | --- | --- | --- | --- | --- |
 | `REQ-CI-001` | Pull-request CI runs on master and phase branches | WP1.1, WP2.2 | Not yet due | None | None |
-| `REQ-CI-002` | Every pull request runs the governance auditors | WP1.2, WP1.12 | Covered | [BlastRadiusPolicyTests.cs](../../tests/Governance.Auditor.Tests/BlastRadiusPolicyTests.cs), [ContainerParsingTests.cs](../../tests/Governance.Auditor.Tests/ContainerParsingTests.cs), [ContainerRuleTests.cs](../../tests/Governance.Auditor.Tests/ContainerRuleTests.cs), and 4 more | docs: [0045-container-and-infrastructure-rules-of-the-security-auditor.md](../adr/0045-container-and-infrastructure-rules-of-the-security-auditor.md), docs: [0046-content-rules-of-the-blast-radius-evaluator.md](../adr/0046-content-rules-of-the-blast-radius-evaluator.md), docs: [governance-rules.md](../reference/governance-rules.md), manual: [2026-12-01-blast-radius-rules-run.md](evidence/2026-12-01-blast-radius-rules-run.md), manual: [2026-12-01-container-rules-run.md](evidence/2026-12-01-container-rules-run.md) |
+| `REQ-CI-002` | Every pull request runs the governance auditors | WP1.2, WP1.12 | Covered | [BlastRadiusPolicyTests.cs](../../tests/Governance.Auditor.Tests/BlastRadiusPolicyTests.cs), [ContainerParsingTests.cs](../../tests/Governance.Auditor.Tests/ContainerParsingTests.cs), [ContainerRuleTests.cs](../../tests/Governance.Auditor.Tests/ContainerRuleTests.cs), and 5 more | docs: [0045-container-and-infrastructure-rules-of-the-security-auditor.md](../adr/0045-container-and-infrastructure-rules-of-the-security-auditor.md), docs: [0046-content-rules-of-the-blast-radius-evaluator.md](../adr/0046-content-rules-of-the-blast-radius-evaluator.md), docs: [0050-settings-as-code-prepared-for-the-maintainer.md](../adr/0050-settings-as-code-prepared-for-the-maintainer.md), docs: [governance-rules.md](../reference/governance-rules.md), manual: [2026-12-01-blast-radius-rules-run.md](evidence/2026-12-01-blast-radius-rules-run.md), manual: [2026-12-01-container-rules-run.md](evidence/2026-12-01-container-rules-run.md), manual: [2026-12-12-settings-pages-and-notes-run.md](evidence/2026-12-12-settings-pages-and-notes-run.md) |
 | `REQ-CI-003` | Reusable workflows build once and publish only from trusted refs | WP2.2, WP2.5 | Not yet due | None | None |
-| `REQ-CI-004` | Job selection caches timeouts and retention are explicit | WP1.2, WP2.2 | Covered | [BlastRadiusCommandTests.cs](../../tests/Governance.Auditor.Tests/BlastRadiusCommandTests.cs), [BlastRadiusPolicyTests.cs](../../tests/Governance.Auditor.Tests/BlastRadiusPolicyTests.cs), [BlastRadiusTests.cs](../../tests/Governance.Auditor.Tests/BlastRadiusTests.cs), and 3 more | manual: [2026-12-01-blast-radius-rules-run.md](evidence/2026-12-01-blast-radius-rules-run.md) |
+| `REQ-CI-004` | Job selection caches timeouts and retention are explicit | WP1.2, WP2.2 | Covered | [BlastRadiusCommandTests.cs](../../tests/Governance.Auditor.Tests/BlastRadiusCommandTests.cs), [BlastRadiusPolicyTests.cs](../../tests/Governance.Auditor.Tests/BlastRadiusPolicyTests.cs), [BlastRadiusTests.cs](../../tests/Governance.Auditor.Tests/BlastRadiusTests.cs), and 4 more | manual: [2026-12-01-blast-radius-rules-run.md](evidence/2026-12-01-blast-radius-rules-run.md) |
 | `REQ-CI-005` | Docs and onboarding checks run on the intended events | WP1.3, WP1.4, WP2.2, WP2.7 | Covered | [DevContainer.Tests.ps1](../../scripts/tests/DevContainer.Tests.ps1), [WorkflowTests.cs](../../tests/Documentation.Auditor.Tests/WorkflowTests.cs), [BlastRadiusPolicyTests.cs](../../tests/Governance.Auditor.Tests/BlastRadiusPolicyTests.cs) | None |
 
 ## CON: Contracts and consumer testing
@@ -120,7 +120,7 @@ A requirement is in scope once every work package that delivers it is completed,
 | `REQ-DOC-004` | Tool pages include the required sections for their tier | WP1.3, WP1.13, WP2.7, WP3.10, WP4.7 | Covered | [PolicyTests.cs](../../tests/Documentation.Auditor.Tests/PolicyTests.cs), [RepositorySelfCheckTests.cs](../../tests/Documentation.Auditor.Tests/RepositorySelfCheckTests.cs), [ToolPageTests.cs](../../tests/Documentation.Auditor.Tests/ToolPageTests.cs) | docs: [index.md](../reference/tools/index.md) |
 | `REQ-DOC-005` | Docs pages use tested includes freshness metadata and valid diagrams | WP0.4, WP1.3, WP1.13 | Covered | [MarkdownPageTests.cs](../../tests/Documentation.Auditor.Tests/MarkdownPageTests.cs), [PageRuleTests.cs](../../tests/Documentation.Auditor.Tests/PageRuleTests.cs), [RepositorySelfCheckTests.cs](../../tests/Documentation.Auditor.Tests/RepositorySelfCheckTests.cs), and 2 more | docs: [index.md](../explanation/index.md), docs: [index.md](../reference/tools/index.md) |
 | `REQ-DOC-006` | Labs and learning paths use the standard teaching structure | WP0.4, WP1.13, WP2.7, WP3.10, WP4.7, WP4.8 | Covered | None | docs: [index.md](../labs/index.md) |
-| `REQ-DOC-007` | The public docs experience includes README Pages and portfolio assets | WP0.3, WP1.13, WP4.7, LAUNCH | Not yet due | None | None |
+| `REQ-DOC-007` | The public docs experience includes README Pages and portfolio assets | WP0.3, WP1.13, WP4.7, LAUNCH | Covered | [PagesWorkflowTests.cs](../../tests/Documentation.Auditor.Tests/PagesWorkflowTests.cs) | docs: [0051-github-pages-publication.md](../adr/0051-github-pages-publication.md), manual: [2026-12-12-settings-pages-and-notes-run.md](evidence/2026-12-12-settings-pages-and-notes-run.md) |
 
 ## DOM: Domain model
 
@@ -238,7 +238,7 @@ A requirement is in scope once every work package that delivers it is completed,
 | `REQ-SEC-004` | Every trust anchor has custody and rotation guidance | WP3.3, WP4.7 | Not yet due | None | None |
 | `REQ-SEC-005` | Security incidents have rehearsed response runbooks | WP3.10, WP4.6, LAUNCH | Not yet due | None | None |
 | `REQ-SEC-006` | Logs and test data exclude personal and secret material | WP0.1, WP1.11, LAUNCH | Covered | [CompositionTests.cs](../../tests/Catalog.Api.Tests/CompositionTests.cs), [JwtValidationTests.cs](../../tests/Catalog.Api.Tests/JwtValidationTests.cs), [ProblemDetailsTests.cs](../../tests/Catalog.Api.Tests/ProblemDetailsTests.cs), and 8 more | docs: [0043-observability-with-opentelemetry-and-redaction.md](../adr/0043-observability-with-opentelemetry-and-redaction.md), manual: [2026-11-04-observability-run.md](evidence/2026-11-04-observability-run.md) |
-| `REQ-SEC-007` | Access rights stay least privilege across delivery and runtime | WP1.2, WP2.2, WP3.2, WP3.3, WP3.4, WP4.5 | Covered | [WorkflowTests.cs](../../tests/Documentation.Auditor.Tests/WorkflowTests.cs), [ContainerRuleTests.cs](../../tests/Governance.Auditor.Tests/ContainerRuleTests.cs), [RepositoryPolicyTests.cs](../../tests/Governance.Auditor.Tests/RepositoryPolicyTests.cs), and 2 more | manual: [2026-12-01-container-rules-run.md](evidence/2026-12-01-container-rules-run.md) |
+| `REQ-SEC-007` | Access rights stay least privilege across delivery and runtime | WP1.2, WP2.2, WP3.2, WP3.3, WP3.4, WP4.5 | Covered | [PagesWorkflowTests.cs](../../tests/Documentation.Auditor.Tests/PagesWorkflowTests.cs), [WorkflowTests.cs](../../tests/Documentation.Auditor.Tests/WorkflowTests.cs), [ContainerRuleTests.cs](../../tests/Governance.Auditor.Tests/ContainerRuleTests.cs), and 3 more | manual: [2026-12-01-container-rules-run.md](evidence/2026-12-01-container-rules-run.md) |
 
 ## SUP: Supply chain
 

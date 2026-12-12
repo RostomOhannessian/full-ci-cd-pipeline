@@ -555,7 +555,7 @@ entries:
       - https://github.com/dotnet/docfx/releases/tag/v2.81.0
       - https://dotnet.github.io/docfx/
     adrs: ["0005"]
-    notes: Installed as a local tool from .config/dotnet-tools.json (WP1.3). docfx.json builds the site with the modern template and treats warnings as errors, and the API reference comes from the XML documentation of the projects under src. The GitHub Pages publishing arrives at the Phase 1 exit (WP1.13).
+    notes: Installed as a local tool from .config/dotnet-tools.json (WP1.3). docfx.json builds the site with the modern template and treats warnings as errors, and the API reference comes from the XML documentation of the projects under src. The pages workflow publishes the same build from master under a work-in-progress banner that a template layer adds (WP1.13, ADR-0051), once the maintainer enables Pages.
     detect: ["dotnet-tool:docfx"]
   - id: documentation-auditor
     name: Documentation.Auditor
@@ -579,7 +579,7 @@ entries:
     category: docs-tool
     tier: B
     lifecycle: adopt
-    usage: planned
+    usage: in-use
     introduced: phase-1
     purpose: Generates the human-readable changelog and release notes from reviewed history.
     license: Apache-2.0
@@ -590,7 +590,9 @@ entries:
       - https://github.com/orhun/git-cliff
       - https://github.com/orhun/git-cliff/releases/tag/v2.14.2
       - https://git-cliff.org/
-    adrs: ["0005"]
+    adrs: ["0052"]
+    notes: Runs from the digest-pinned ghcr.io/orhun/git-cliff/git-cliff image through the release-notes service of tools/lint/compose.yaml, with cliff.toml and no network, and writes docs/releases/v0.1.0.md (WP1.13, ADR-0052). Release v2.14.2 is Apache-2.0, not archived, and has a .sha512 and a .sig file for each archive (checked 2026-12-12).
+    detect: ["image:ghcr.io/orhun/git-cliff/git-cliff"]
   - id: lychee
     name: lychee
     category: docs-tool
@@ -1149,6 +1151,7 @@ entries:
       - https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages
       - https://docs.github.com/en/get-started/learning-about-github/githubs-plans
     adrs: ["0005"]
+    notes: The workflow .github/workflows/pages.yml builds the site and deploys it from master under a work-in-progress banner (WP1.13, ADR-0051). The entry stays planned until the maintainer enables Pages in the repository settings and the first run on master has deployed, and then it moves to in-use with its tool page (checked 2026-12-12).
   - id: github-rulesets
     name: GitHub rulesets
     category: github-service

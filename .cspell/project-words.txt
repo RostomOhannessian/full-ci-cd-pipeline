@@ -76,12 +76,14 @@ oasdiff
 ohannessian
 openbao
 openvex
+orhun
 outputters
 pactflow
 pactnet
 parameterless
 pipefail
 postconditions
+postprocessors
 preapproved
 preapproves
 prebuild
@@ -132,6 +134,7 @@ unbuilt
 unmilestoned
 unpushed
 unreviewed
+usecase
 valkey
 winget
 worklist

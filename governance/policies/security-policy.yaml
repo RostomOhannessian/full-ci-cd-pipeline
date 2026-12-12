@@ -37,8 +37,16 @@ workflows:
   # The only secret a workflow may read. Cloud and broker access comes from OIDC (plan section 8.8).
   allowed-secrets:
     - GITHUB_TOKEN
-  # A write scope belongs to one job. Each entry needs { workflow, job, permission, reason }. None exist yet.
-  allowed-write-permissions: []
+  # A write scope belongs to one job. Each entry needs { workflow, job, permission, reason }.
+  allowed-write-permissions:
+    - workflow: pages.yml
+      job: deploy
+      permission: pages
+      reason: The deploy job publishes the documentation site to GitHub Pages, which needs pages write access. It runs only from master, after the build job, behind the github-pages environment (ADR-0051).
+    - workflow: pages.yml
+      job: deploy
+      permission: id-token
+      reason: The Pages deployment action proves the origin of the artifact with a GitHub OIDC token, which needs id-token write access. The job holds no secret and no other write scope (ADR-0051).
   # A workflow that uses pull_request_target must never run pull request code. Each entry needs { workflow, reason }. None exist yet.
   allowed-pull-request-target: []
 

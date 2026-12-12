@@ -2,7 +2,7 @@
 title: "Tool reference"
 description: "How tools are inventoried, tiered, and documented, and what every tool page must contain."
 audience: [learners, contributors, maintainers]
-last-verified: 2026-12-01
+last-verified: 2026-12-12
 owner: "@RostomOhannessian"
 ---
 
@@ -48,6 +48,7 @@ A page is named after its inventory ID. Tier C libraries are in [the dependency 
 | [Dependabot](dependabot.md) | B | Opens weekly pull requests that bump the pinned actions, packages, images, and Dev Container features |
 | [Docker Compose](docker-compose.md) | B | Runs the lint containers and the API-only stack from two Compose files |
 | [GitHub CLI](github-cli.md) | B | Gives the maintainer a signed-in command line, and carries the requests of `governance github-sync` |
+| [git-cliff](git-cliff.md) | B | Writes the release notes from the Conventional Commits of a range of the history, from a digest-pinned image |
 | [gitleaks](gitleaks.md) | B | Scans the full Git history in CI, and the working tree before every commit, for secrets |
 | [Governance.Auditor](governance-auditor.md) | B | Validates the status files, traces requirements to tests, audits security, and advises on session boundaries |
 | [Microsoft Code Coverage](ms-code-coverage.md) | B | Measures which lines and branches the tests run, as a tool-only dependency |
