@@ -65,7 +65,7 @@ services:
   # is always what Git says (REQ-IDN-005). It advertises one fixed issuer, http://localhost:<KEYCLOAK_PORT>/realms/catalog (plan section 8.7). The
   # secrets and demo passwords in the realm file are ${NAME} placeholders that Keycloak fills from the environment below.
   keycloak:
-    image: quay.io/keycloak/keycloak:26.8.0@sha256:27b3230fbabb8c9ff3c66c864cf09dcd8a41aca82e5100679d109ef0eeb05741
+    image: quay.io/keycloak/keycloak:26.8.2-4@sha256:b12c63c23040beff917078db3d32acfefae21383dc96362cd4b47dd7a9e3ec43
     command:
       - start-dev
       - --import-realm
