@@ -42,7 +42,7 @@ GitHub creates merge, squash, and web-edit commits itself, and it uses the accou
 | Issues | On | Work packages, bugs, and spikes are tracked as Issues | applied |
 | Discussions | On | Questions and design talk have a place that is not an Issue ([SUPPORT.md](../../SUPPORT.md)) | applied |
 | Wiki and Projects | Off | The plan, status, and Issues already cover them, and docs live in the repository | applied |
-| GitHub Pages | Off | Pages starts at the end of Phase 1 | planned (Phase 1) |
+| GitHub Pages | On, source GitHub Actions, deployments only from `master` | The documentation site is published from `master` with a work-in-progress banner ([ADR-0051](../adr/0051-github-pages-publication.md)) | applied 2026-12-12 |
 | Merge methods | Merge commit and squash merge on, rebase merge off | Phase pull requests use merge commits and work-package pull requests are squashed ([ADR-0003](../adr/0003-branch-and-work-package-protocol.md)) | applied |
 | Merge commit messages | Pull request title and body | Keeps Conventional Commit titles in history | applied |
 | Auto-merge | On | Lets a green pull request merge without waiting | applied |
@@ -117,19 +117,23 @@ The new `CODEOWNERS` entries (the two auditors and their tests) take effect when
 
 ## GitHub Pages
 
-**Prepared, not enabled (checked 2026-12-12).** The workflow `.github/workflows/pages.yml` builds the documentation site and deploys it from `master` ([ADR-0051](../adr/0051-github-pages-publication.md)). The deploy job fails until the owner makes two settings, because Pages is a repository setting that a workflow cannot make:
+**Applied and live (checked 2026-12-12).** The workflow `.github/workflows/pages.yml` builds the documentation site and deploys it from `master` ([ADR-0051](../adr/0051-github-pages-publication.md)). Pages is a repository setting that a workflow cannot make, so the maintainer approved two settings on 2026-12-12, in this order, before the merge of the phase pull request, so that the merge push ran the first deployment:
 
 | Setting | Value | State |
 | --- | --- | --- |
-| Pages source | GitHub Actions (Settings, Pages, Build and deployment) | not applied |
-| Deployment branches of the `github-pages` environment | `master` only (Settings, Environments, github-pages) | not applied |
+| Deployment branches of the `github-pages` environment | `master` only: a custom branch policy with one entry, `master` (Settings, Environments, github-pages) | applied 2026-12-12 |
+| Pages source | GitHub Actions (Settings, Pages, Build and deployment) | applied 2026-12-12 |
 
 ```text illustrative
+gh api -X PUT repos/RostomOhannessian/full-ci-cd-pipeline/environments/github-pages --input <body with custom_branch_policies true and protected_branches false>
+gh api -X POST repos/RostomOhannessian/full-ci-cd-pipeline/environments/github-pages/deployment-branch-policies -f name=master -f type=branch
 gh api -X POST repos/RostomOhannessian/full-ci-cd-pipeline/pages -f build_type=workflow
 gh workflow run pages.yml --ref master
 ```
 
-The first command enables Pages with the workflow as its source, and the second runs the workflow on `master` after the next merge. The address is `https://rostomohannessian.github.io/full-ci-cd-pipeline/`, and every page shows the work-in-progress banner until the `v1.0.0` launch. The owner records the date of the first deployment here, and the inventory entry of GitHub Pages moves from planned to in use with its tool page.
+The first two commands create the environment with its one allowed branch, the third enables Pages with the workflow as its source, and the last runs the workflow on `master` by hand (the merge of the phase pull request had already run it). The address is `https://rostomohannessian.github.io/full-ci-cd-pipeline/`, and every page shows the work-in-progress banner until the `v1.0.0` launch.
+
+**First deployment.** The push of the merge commit `2bf42a3` ran the workflow on `master` (run 49037679503), and both jobs succeeded. A request for the address answered HTTP 200, and a browser showed the banner as the first element of the page (an element with the role `note`, checked 2026-12-12). `snapshot.json` has no section for Pages or for environments, so this table and the read-back (`gh api repos/.../pages` reports `build_type` as `workflow` and `https_enforced` as true, and `gh api repos/.../environments/github-pages/deployment-branch-policies` lists `master`) are the record. The inventory entry of GitHub Pages and its tool page follow in a later change.
 
 ## Labels, milestones, and Issues
 

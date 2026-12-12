@@ -68,6 +68,10 @@ Chosen option: **a separate `pages` workflow with a template layer for the banne
 - A DocFX build in the same image wrote `_site/public/main.js` with the banner and `_site/public/main.css` with its style, and the build reports no warning.
 - After the maintainer enables Pages, the first run of the workflow on `master` deploys, and the page at the address above shows the banner. The maintainer records the date in the settings record, and `REQ-DOC-007` is still `in_progress` for the portfolio assets of WP4.7 and the launch.
 
+### Execution record (2026-12-12)
+
+The maintainer approved the two settings on 2026-12-12, and the order mattered: the workflow runs on every push to `master`, so enabling Pages after the merge would have made the first run fail. The `github-pages` environment was created first, with a custom branch policy that allows `master` only, and Pages was enabled second with the source GitHub Actions. The merge commit of the phase pull request (`2bf42a3`) then pushed to `master` and ran the workflow (run 49037679503): the build job and the deploy job succeeded, the address answered HTTP 200, and a browser showed the banner as the first element of the page. The consequences above hold: the banner is a script, so the static HTML of a page does not contain it (the template of DocFX loads `public/main.js` after its own script). The record of the settings is in [the settings record](../governance/github-settings.md). `REQ-DOC-007` stays `in_progress` for the manual mode and for the portfolio assets of WP4.7 and the launch.
+
 ## Pros and cons of the options
 
 ### A separate pages workflow with a template layer
