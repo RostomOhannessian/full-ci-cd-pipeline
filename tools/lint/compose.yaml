@@ -1,11 +1,31 @@
 # Repository hygiene checks for documentation and history.
 #
-# CI (.github/workflows/docs-quality.yml) and local development run exactly these commands from the repository root:
+# CI (.github/workflows/docs.yml, and .github/workflows/ci.yml for contract-lint) and local development run exactly these commands from the repository root:
 #
 #   docker compose -f tools/lint/compose.yaml run --rm markdownlint
 #   docker compose -f tools/lint/compose.yaml run --rm links
+#   docker compose -f tools/lint/compose.yaml run --rm spelling
+#   docker compose -f tools/lint/compose.yaml run --rm diagrams
 #   docker compose -f tools/lint/compose.yaml run --rm secrets
 #   docker compose -f tools/lint/compose.yaml run --rm secrets-worktree
+#   docker compose -f tools/lint/compose.yaml run --rm contract-lint
+#
+# The contract-conformance service compares a served OpenAPI document with the contract through tools/ci/Test-ContractConformance.ps1.
+#
+# The mutation service is not a check. It measures the strength of the domain tests and of the application tests, writes its reports to TestResults/mutation/<layer>, needs the network,
+# and is the one service here that does not mount the repository alone (see the comment on the service). The argument names the layer, and the default is the domain:
+#
+#   docker compose -f tools/lint/compose.yaml run --rm mutation
+#   docker compose -f tools/lint/compose.yaml run --rm mutation application
+#
+# The linux-tests service is not a check either. It runs the whole test suite with coverage on Linux, writes its reports to TestResults/linux, needs the network and Docker, and mounts the Docker
+# socket so that Testcontainers can start SQL Server. That mount is a reviewed exception (ADR-0034, the threat model), so run it on your own machine only:
+#
+#   docker compose -f tools/lint/compose.yaml run --rm linux-tests
+#
+# The nightly workflow also runs the external link check, which needs the network:
+#
+#   docker compose -f tools/lint/compose.yaml run --rm external-links
 #
 # Every image is pinned by tag and digest. Dependabot (docker-compose ecosystem) proposes updates to both.
 # Mounts are read-only: these checks never modify the repository.
@@ -28,6 +48,121 @@ services:
       - ../..:/workdir:ro
     command: ["--config", "lychee.toml", "**/*.md"]
 
+  # External link check, reported nightly and never run on a pull request. Settings live in lychee-external.toml. The inventory is a YAML
+  # file, so it is named explicitly: its authoritative sources are the links that matter most.
+  external-links:
+    image: lycheeverse/lychee:0.24.2@sha256:e2d19e57cf6ab037026f20b8e449a1f30d9d7f81eef4194763aab2eab20bd28d
+    working_dir: /workdir
+    volumes:
+      - ../..:/workdir:ro
+    command: ["--config", "lychee-external.toml", "**/*.md", "docs/reference/tools/inventory.yaml"]
+
+  # Spelling of the documentation, the prompts, and the configuration. Settings live in cspell.json, and the project dictionary lives in
+  # .cspell/project-words.txt. With no file arguments, cspell checks the "files" list in cspell.json.
+  spelling:
+    image: ghcr.io/streetsidesoftware/cspell:10.3.6@sha256:9e49763a057fa96730cdf491cb2af2b7f08b1788490251f8c6abd4f8f162ba1e
+    working_dir: /workdir
+    volumes:
+      - ../..:/workdir:ro
+    command: ["--no-progress", "--show-context"]
+
+  # Renders every Mermaid diagram, so a syntax error fails the check. The script is in this folder, and the container's own entry point
+  # is replaced to run it. The image runs as an unprivileged user and the mount is read-only, so the output goes to a temporary directory.
+  diagrams:
+    image: ghcr.io/mermaid-js/mermaid-cli/mermaid-cli:12.0.0@sha256:fa995339034aae7e5cd4f61482248b7f5c51be355b1a6f6eda11a2bbf8401f5f
+    working_dir: /data
+    volumes:
+      - ../..:/data:ro
+    tmpfs:
+      - /tmp:rw,mode=1777
+    entrypoint: ["/bin/sh", "/data/tools/lint/check-diagrams.sh"]
+
+  # Lints the authored OpenAPI contracts with Spectral and the ruleset in contracts/openapi/spectral.yaml (ADR-0027). A warning fails the
+  # check, so a contract stays free of both. The image runs as an unprivileged user, and the mount is read-only.
+  contract-lint:
+    image: stoplight/spectral:6.17.0@sha256:c8ffae6ee561b70e80402f1ea669e8b37c74fee48a3dbe2147b71359ed987239
+    working_dir: /workdir
+    volumes:
+      - ../..:/workdir:ro
+    environment:
+      # Spectral runs on Node, and one of its dependencies prints a deprecation notice that is not about this repository.
+      NODE_NO_WARNINGS: "1"
+      # The image sends one anonymous usage request on every start unless it is told not to (checked 2026-10-11). The lint needs no network, so it has none.
+      DO_NOT_TRACK: "1"
+      SCARF_NO_ANALYTICS: "true"
+    network_mode: none
+    command: ["lint", "--ruleset", "contracts/openapi/spectral.yaml", "--fail-severity", "warn", "--format", "stylish", "contracts/**/*.openapi.yaml"]
+
+  # Compares two OpenAPI documents with oasdiff, for the conformance check of the served contract (ADR-0017). The command is not fixed here,
+  # because tools/ci/Test-ContractConformance.ps1 passes the two files and the list of elements to ignore. The comparison reads local files only, so it has no network.
+  contract-conformance:
+    image: tufin/oasdiff:v1.33.0@sha256:6263a96dd2ef0726c54e21fea9b8e1607eac4841add0079324b424c1f52b819c
+    working_dir: /workdir
+    volumes:
+      - ../..:/workdir:ro
+    network_mode: none
+    command: ["--help"]
+
+  # Measures the strength of the domain tests and of the application tests with Stryker.NET (ADR-0029). The script copies the repository to a scratch directory, because Stryker rewrites
+  # source files, so the repository mount stays read-only, and it leaves the reports in TestResults/mutation/<layer>. It restores packages, so it needs the network.
+  # The image is the one of spike 1.c, and the score is reported and not a gate (ADR-0018). Run it from the repository root. It takes a few minutes.
+  mutation:
+    image: mcr.microsoft.com/dotnet/sdk:10.0.401@sha256:e70cdb7f80b0348f5cb85f19a8f670fca061f033d57eed12fa003d58b0e06317
+    working_dir: /repo
+    volumes:
+      - ../..:/repo:ro
+      - ../../TestResults/mutation:/reports
+    environment:
+      # CI turns on the locked restore, so the container restores the same packages that CI does.
+      CI: "true"
+      DOTNET_NOLOGO: "1"
+      DOTNET_CLI_TELEMETRY_OPTOUT: "1"
+      DOTNET_SKIP_FIRST_TIME_EXPERIENCE: "1"
+    entrypoint: ["/bin/bash", "/repo/tools/lint/run-mutation.sh"]
+
+  # Runs the whole test suite with coverage in the pinned Linux SDK image, which is the Linux evidence of the Testcontainers suites (WP1.8, ADR-0034). The script copies the repository to a scratch
+  # directory, restores in locked mode, builds in Release, tests, and checks the coverage thresholds, and it leaves the reports in TestResults/linux. It needs the network and Docker.
+  #
+  # SECURITY EXCEPTION: this is the one service of the repository that mounts the Docker socket. Testcontainers starts the SQL Server container and its resource reaper through the socket, so the
+  # container controls the Docker daemon of the host, which is root-equivalent on a Linux host. The exception is reviewed in ADR-0034 and named in the threat model (docs/security/threat-model.md).
+  # It is for a developer machine only. Never add it to a CI job or to the Compose stack, never mount the socket in another service, and never run it on a host that you do not own. The hosted CI job
+  # does not need it, because the runner has Docker and runs the tests directly. The repository mount stays read-only, and the container gets no other host path.
+  linux-tests:
+    image: mcr.microsoft.com/dotnet/sdk:10.0.401@sha256:e70cdb7f80b0348f5cb85f19a8f670fca061f033d57eed12fa003d58b0e06317
+    working_dir: /repo
+    volumes:
+      - ../..:/repo:ro
+      - ../../TestResults/linux:/reports
+      - /var/run/docker.sock:/var/run/docker.sock
+    environment:
+      # CI turns on the locked restore, so the container restores the same packages that CI does.
+      CI: "true"
+      DOTNET_NOLOGO: "1"
+      DOTNET_CLI_TELEMETRY_OPTOUT: "1"
+      DOTNET_SKIP_FIRST_TIME_EXPERIENCE: "1"
+      # The containers that Testcontainers starts publish their ports on the Docker host, and this container reaches the host through its gateway name.
+      TESTCONTAINERS_HOST_OVERRIDE: host.docker.internal
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    entrypoint: ["/bin/bash", "/repo/tools/lint/run-linux-tests.sh"]
+
+  # Writes the release notes from the Conventional Commits of a range of the history, with git-cliff (WP1.13, ADR-0052). The repository mounts read-only, and the one writable mount is docs/releases, where the notes go.
+  # The variables name the release and the range, and the defaults are the notes of v0.1.0: the history of the phase branch since the close-out of Phase 0 (cd35156, the last commit of master before the phase merge).
+  # Run it from the repository root after `git fetch origin`, then read the file before you commit it (docs/runbooks/release-notes.md). The container has no network, because git-cliff only reads the history.
+  release-notes:
+    image: ghcr.io/orhun/git-cliff/git-cliff:2.14.2@sha256:1e696a381a1b0366bb6ccbb6bd4e50e73473fda88eab3a757b95e0d0d66c9531
+    working_dir: /app
+    volumes:
+      - ../..:/app:ro
+      - ../../docs/releases:/out
+    environment:
+      # The container may run as another user than the owner of the mount, so mark the repository as safe for Git.
+      GIT_CONFIG_COUNT: "1"
+      GIT_CONFIG_KEY_0: safe.directory
+      GIT_CONFIG_VALUE_0: /app
+    network_mode: none
+    command: ["--config", "cliff.toml", "--tag", "${RELEASE_TAG:-v0.1.0}", "${RELEASE_RANGE:-cd35156..origin/phase/1-api-core}", "--output", "/out/${RELEASE_TAG:-v0.1.0}.md"]
+
   # Secret scan over the complete Git history. Findings are redacted in the output.
   secrets: &gitleaks
     image: ghcr.io/gitleaks/gitleaks:v8.30.1@sha256:c00b6bd0aeb3071cbcb79009cb16a60dd9e0a7c60e2be9ab65d25e6bc8abbb7f
@@ -41,7 +176,8 @@ services:
       GIT_CONFIG_VALUE_0: /repo
     command: ["git", "/repo", "--redact", "--no-banner", "--verbose"]
 
-  # Secret scan over the working tree, including files that are not committed yet. Run it before every commit.
+  # Secret scan over the working tree, including files that are not committed yet. Run it before every commit. It reads gitleaks-worktree.toml, which
+  # keeps the default rules and allows only the git-ignored .env that "dev bootstrap" generates (gitleaks does not read .gitignore).
   secrets-worktree:
     <<: *gitleaks
-    command: ["dir", "/repo", "--redact", "--no-banner", "--verbose"]
+    command: ["dir", "/repo", "--config", "/repo/tools/lint/gitleaks-worktree.toml", "--redact", "--no-banner", "--verbose"]

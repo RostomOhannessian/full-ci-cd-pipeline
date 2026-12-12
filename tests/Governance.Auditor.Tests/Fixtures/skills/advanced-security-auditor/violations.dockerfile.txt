@@ -1,0 +1,6 @@
+# A fixture for the /advanced-security-auditor skill. It is not a Dockerfile, because its name does not match the policy. The tests copy it into a
+# temporary repository as Dockerfile and compare the auditor's output with expected-container-output.txt.
+FROM mcr.microsoft.com/dotnet/aspnet:latest
+ENV DB_PASSWORD=changeme
+COPY . /app
+ENTRYPOINT ["dotnet", "/app/Api.dll"]

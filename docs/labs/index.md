@@ -3,7 +3,7 @@ title: "Labs"
 description: "What a lab looks like in this repository and which hands-on exercises each phase plans to add."
 audience: [learners, contributors, maintainers]
 type: reference
-last-verified: 2026-10-04
+last-verified: 2026-12-01
 owner: "@RostomOhannessian"
 ---
 
@@ -25,14 +25,14 @@ Every lab follows the same teaching contract from the template and [plan section
 
 | Phase | Lab | Work package | Learning objective | Status |
 | --- | --- | --- | --- | --- |
-| 1 | Quick start: the API-only stack | WP1.4, WP1.10, WP1.13 | Bring up the first runnable local slice and call the API successfully. | planned |
-| 1 | Walk the boundaries: break an architecture rule and watch the tests fail | WP1.1, WP1.13 | See Clean Architecture rules enforced as executable tests. | planned |
-| 1 | Create a product through CQRS and watch the outbox deliver | WP1.7, WP1.8, WP1.13 | Follow one write through handlers, persistence, and event delivery. | planned |
-| 1 | Prove L1/L2 caching and cross-node invalidation | WP1.9, WP1.13 | Observe cache layers, tags, and cross-node invalidation. | planned |
-| 1 | Trigger 428 and 412 concurrency responses | WP1.10, WP1.13 | Learn how ETags and conditional writes protect consistency. | planned |
-| 1 | Replay an idempotent request | WP1.8, WP1.10, WP1.13 | See why idempotency keys make retries safe. | planned |
-| 1 | Trace a request end to end | WP1.11, WP1.13 | Connect HTTP traffic, logs, metrics, and traces. | planned |
-| 1 | Add a destructive migration and watch the blast-radius evaluator flag it | WP1.12, WP1.13 | See governance detect risky schema change patterns early. | planned |
+| 1 | Quick start: the API-only stack | WP1.4, WP1.10, WP1.13 | Bring up the first runnable local slice and call the API successfully. | [Lab 1](quick-start-api-stack.md) covers the stack and its identity, and Labs 3 to 7 call the API |
+| 1 | [Walk the boundaries: break an architecture rule and watch the tests fail](walk-the-boundaries.md) | WP1.1, WP1.13 | See Clean Architecture rules enforced as executable tests. | [Lab 2](walk-the-boundaries.md) |
+| 1 | [Create a product through CQRS and watch the outbox deliver](create-a-product-and-watch-the-outbox.md) | WP1.7, WP1.8, WP1.13 | Follow one write through handlers, persistence, and event delivery. | [Lab 3](create-a-product-and-watch-the-outbox.md) |
+| 1 | [Prove L1/L2 caching and cross-node invalidation](prove-two-level-caching.md) | WP1.9, WP1.13 | Observe cache layers, tags, and cross-node invalidation. | [Lab 4](prove-two-level-caching.md) |
+| 1 | [Trigger 428 and 412 concurrency responses](trigger-428-and-412.md) | WP1.10, WP1.13 | Learn how ETags and conditional writes protect consistency. | [Lab 5](trigger-428-and-412.md) |
+| 1 | [Replay an idempotent request](replay-an-idempotent-request.md) | WP1.8, WP1.10, WP1.13 | See why idempotency keys make retries safe. | [Lab 6](replay-an-idempotent-request.md) |
+| 1 | [Trace a request end to end](trace-a-request-end-to-end.md) | WP1.11, WP1.13 | Connect HTTP traffic, logs, metrics, and traces. | [Lab 7](trace-a-request-end-to-end.md) follows one trace through Tempo and Loki. The metrics, the dashboards, and the alert rules are in [the observability reference](../reference/observability.md#run-it-against-the-compose-stack) |
+| 1 | [Add a destructive migration and watch the blast-radius evaluator flag it](flag-a-destructive-migration.md) | WP1.12, WP1.13 | See governance detect risky schema change patterns early. | [Lab 8](flag-a-destructive-migration.md) |
 | 2 | Inspect the image layers and the user | WP2.1, WP2.7 | Verify non-root, minimal image construction. | planned |
 | 2 | Read an SBOM and find a transitive dependency | WP2.4, WP2.7 | Learn how SBOMs expose what the image really contains. | planned |
 | 2 | Reproduce the Trivy gate and write a time-limited VEX exception | WP2.4, WP2.7 | Practice vulnerability triage and justified exceptions. | planned |

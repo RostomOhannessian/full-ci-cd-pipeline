@@ -1,0 +1,178 @@
+# Alert rules of the catalog API as code (WP1.11, ADR-0044, plan sections 8.4, 8.5, and 8.11). Compose mounts this file read-only into the otel-lgtm container, and
+# Grafana loads the rules at the start. Each rule reads one series that the code of the API exports, so a test checks every metric name against the meters of the
+# code, and `./dev compose check` asks Grafana whether each rule loaded and evaluates without an error.
+#
+# The names are the ones that Prometheus stores after the translation of the OTLP names: a dot becomes an underscore, a counter ends in `_total`, and a unit of
+# seconds adds `_seconds` (docs/reference/observability.md, the metric catalog). A rule that has no data is OK on purpose: a gauge reports nothing before its first
+# reading, and a stopped API reports nothing at all, which is a question of availability and not of these rules (the SLO alerts arrive with WP3.7 and WP4.4).
+# The Compose stack has no contact point, so a firing rule shows in Grafana under Alerting, in the folder Catalog.
+apiVersion: 1
+
+groups:
+  - orgId: 1
+    name: catalog-cache
+    folder: Catalog
+    interval: 30s
+    rules:
+      - uid: catalog-cache-shared-down
+        title: The shared cache is down
+        condition: C
+        data:
+          # The circuit breaker opens for 5 seconds at a time and tries again, so while Valkey is down the gauge flips between 1 and 0. A look back over three minutes (at least two exports at the default of 60 seconds)
+          # keeps the rule true while the breaker keeps opening, and it clears about three minutes after the last time the breaker was open.
+          - refId: A
+            relativeTimeRange: { from: 300, to: 0 }
+            datasourceUid: prometheus
+            model: { refId: A, expr: 'max(max_over_time(catalog_cache_shared_down[3m]))', instant: true }
+          - refId: B
+            datasourceUid: __expr__
+            model: { refId: B, type: reduce, expression: A, reducer: last, settings: { mode: dropNN } }
+          - refId: C
+            datasourceUid: __expr__
+            model: { refId: C, type: threshold, expression: B, conditions: [{ evaluator: { type: gt, params: [0] } }] }
+        noDataState: OK
+        execErrState: Error
+        for: 1m
+        labels: { severity: warning, area: cache }
+        annotations:
+          summary: The circuit breaker of the shared cache (Valkey) is open.
+          description: Readiness stays green, and every read runs the loader against the database, so the database carries the whole read load until the cache is back. See the reference page of observability for the cause and the check.
+
+      - uid: catalog-cache-backplane-down
+        title: The cache backplane is down
+        condition: C
+        data:
+          # Looks back over three minutes for the same reason as the rule of the shared cache.
+          - refId: A
+            relativeTimeRange: { from: 300, to: 0 }
+            datasourceUid: prometheus
+            model: { refId: A, expr: 'max(max_over_time(catalog_cache_backplane_down[3m]))', instant: true }
+          - refId: B
+            datasourceUid: __expr__
+            model: { refId: B, type: reduce, expression: A, reducer: last, settings: { mode: dropNN } }
+          - refId: C
+            datasourceUid: __expr__
+            model: { refId: C, type: threshold, expression: B, conditions: [{ evaluator: { type: gt, params: [0] } }] }
+        noDataState: OK
+        execErrState: Error
+        for: 1m
+        labels: { severity: warning, area: cache }
+        annotations:
+          summary: The circuit breaker of the cache backplane is open.
+          description: A node cannot tell the other nodes to drop an entry, so they can serve a stale entry until the memory time to live ends.
+
+      - uid: catalog-cache-invalidation-incomplete
+        title: A cache removal did not reach every node
+        condition: C
+        data:
+          # The count of the last five minutes, with a missing old value read as zero, so the first removal of a new series counts too (increase() misses it).
+          - refId: A
+            relativeTimeRange: { from: 600, to: 0 }
+            datasourceUid: prometheus
+            model: { refId: A, expr: 'sum(catalog_cache_invalidations_total{outcome="incomplete"}) - (sum(catalog_cache_invalidations_total{outcome="incomplete"} offset 5m) or vector(0))', instant: true }
+          - refId: B
+            datasourceUid: __expr__
+            model: { refId: B, type: reduce, expression: A, reducer: last, settings: { mode: dropNN } }
+          - refId: C
+            datasourceUid: __expr__
+            model: { refId: C, type: threshold, expression: B, conditions: [{ evaluator: { type: gt, params: [0] } }] }
+        noDataState: OK
+        execErrState: Error
+        for: 0s
+        labels: { severity: warning, area: cache }
+        annotations:
+          summary: A removal of a cache tag could not be confirmed on the shared cache or the backplane.
+          description: Other nodes can serve the old entry until its time to live ends. The outbox retries the removal, so the alert clears when no removal was incomplete for five minutes.
+
+  - orgId: 1
+    name: catalog-outbox
+    folder: Catalog
+    interval: 30s
+    rules:
+      - uid: catalog-outbox-backlog
+        title: The outbox backlog is large
+        condition: C
+        data:
+          - refId: A
+            relativeTimeRange: { from: 300, to: 0 }
+            datasourceUid: prometheus
+            model: { refId: A, expr: max(catalog_outbox_backlog), instant: true }
+          - refId: B
+            datasourceUid: __expr__
+            model: { refId: B, type: reduce, expression: A, reducer: last, settings: { mode: dropNN } }
+          - refId: C
+            datasourceUid: __expr__
+            model: { refId: C, type: threshold, expression: B, conditions: [{ evaluator: { type: gt, params: [100] } }] }
+        noDataState: OK
+        execErrState: Error
+        for: 5m
+        labels: { severity: warning, area: outbox }
+        annotations:
+          summary: More than 100 outbox messages have waited for a delivery for five minutes.
+          description: The messages include the ones that wait for a retry. A backlog that grows means that the handlers are slower than the writes, or that a handler keeps failing.
+
+      - uid: catalog-outbox-oldest-pending-age
+        title: The oldest outbox message is overdue
+        condition: C
+        data:
+          - refId: A
+            relativeTimeRange: { from: 300, to: 0 }
+            datasourceUid: prometheus
+            model: { refId: A, expr: max(catalog_outbox_oldest_pending_age_seconds), instant: true }
+          - refId: B
+            datasourceUid: __expr__
+            model: { refId: B, type: reduce, expression: A, reducer: last, settings: { mode: dropNN } }
+          - refId: C
+            datasourceUid: __expr__
+            model: { refId: C, type: threshold, expression: B, conditions: [{ evaluator: { type: gt, params: [60] } }] }
+        noDataState: OK
+        execErrState: Error
+        for: 2m
+        labels: { severity: critical, area: outbox }
+        annotations:
+          summary: The oldest due outbox message has waited more than 60 seconds.
+          description: The processor is stuck or cannot keep up. The target of the outbox is a delivery age of under 5 seconds at the 95th percentile, so a minute means that no node delivers.
+
+      - uid: catalog-outbox-dead-letters
+        title: The outbox has dead-lettered messages
+        condition: C
+        data:
+          - refId: A
+            relativeTimeRange: { from: 300, to: 0 }
+            datasourceUid: prometheus
+            model: { refId: A, expr: max(catalog_outbox_dead_letters), instant: true }
+          - refId: B
+            datasourceUid: __expr__
+            model: { refId: B, type: reduce, expression: A, reducer: last, settings: { mode: dropNN } }
+          - refId: C
+            datasourceUid: __expr__
+            model: { refId: C, type: threshold, expression: B, conditions: [{ evaluator: { type: gt, params: [0] } }] }
+        noDataState: OK
+        execErrState: Error
+        for: 0m
+        labels: { severity: critical, area: outbox }
+        annotations:
+          summary: At least one outbox message failed too often and needs a person.
+          description: The processor never leases a dead-lettered message again, and a person decides what to do with it (ADR-0035). Find the cause in the error log of the handler and in the trace of the delivery. A replay tool does not exist yet.
+
+      - uid: catalog-outbox-observation-age
+        title: The outbox numbers are stale
+        condition: C
+        data:
+          - refId: A
+            relativeTimeRange: { from: 300, to: 0 }
+            datasourceUid: prometheus
+            model: { refId: A, expr: max(catalog_outbox_observation_age_seconds), instant: true }
+          - refId: B
+            datasourceUid: __expr__
+            model: { refId: B, type: reduce, expression: A, reducer: last, settings: { mode: dropNN } }
+          - refId: C
+            datasourceUid: __expr__
+            model: { refId: C, type: threshold, expression: B, conditions: [{ evaluator: { type: gt, params: [120] } }] }
+        noDataState: OK
+        execErrState: Error
+        for: 1m
+        labels: { severity: warning, area: outbox }
+        annotations:
+          summary: The outbox gauges were last read more than 120 seconds ago.
+          description: The processor reads the backlog, the oldest age, and the dead letters every 30 seconds, so a reading that old means that the database cannot be read, and the other outbox alerts cannot be trusted.

@@ -1,0 +1,396 @@
+# The evidence register: proof that a requirement holds when the proof is not an automated test. Automated tests prove a requirement by
+# carrying its ID, so they need no entry here. Each entry names a file that must exist. `governance trace` reads this file, checks every
+# path, and renders docs/testing/traceability.md. The schema is evidence.schema.json, and ADR-0022 explains the rules.
+schema-version: 1
+last-verified: '2026-12-12'
+entries:
+  - requirements: [REQ-GOV-001]
+    kind: docs
+    path: docs/plans/implementation-plan.md
+    summary: The implementation plan and its phase plans are repository files with a revision history, so planning does not depend on a session or a machine.
+    recorded: '2026-10-08'
+  - requirements: [REQ-GOV-001]
+    kind: docs
+    path: docs/project/status.yaml
+    summary: The status source of truth holds the phase and work-package state, the evidence links, and the resume data, and CI validates it on every pull request.
+    recorded: '2026-10-08'
+  - requirements: [REQ-GOV-001]
+    kind: docs
+    path: docs/project/risk-register.md
+    summary: The live risk register, with mitigations and revisit triggers, is a repository file that each phase retrospective reviews.
+    recorded: '2026-10-08'
+  - requirements: [REQ-GOV-001]
+    kind: docs
+    path: docs/requirements/requirements.yaml
+    summary: The requirements register, with the work packages that deliver each requirement, is a repository file, and the generated traceability report is built from it.
+    recorded: '2026-10-08'
+  - requirements: [REQ-GOV-001]
+    kind: docs
+    path: docs/journal/phase-0-retrospective.md
+    summary: The Phase 0 retrospective records what was built, what went wrong, and what changed, as the plan asks of every phase.
+    recorded: '2026-10-08'
+  - requirements: [REQ-GOV-003]
+    kind: manual
+    path: docs/testing/evidence/2026-10-08-fresh-clone-resume.md
+    summary: A fresh clone of the WP1.2 branch, in a new directory, restored, built, validated its status files, and passed the four documentation gates by following STATUS.md. The record notes that dev doctor does not exist yet.
+    recorded: '2026-10-08'
+  - requirements: [REQ-GOV-007]
+    kind: policy
+    path: docs/governance/github-settings.md
+    summary: The settings record lists the two rulesets, the 14 required checks applied on 2026-12-12, the code owner review, the solo-maintainer bypass, and the evidence that each was applied, with the CODEOWNERS entries of the auditors that take effect when the file reaches master.
+    recorded: '2026-10-08'
+  - requirements: [REQ-GOV-007]
+    kind: policy
+    path: .github/CODEOWNERS
+    summary: Sensitive paths require code owner review, and a test checks that the blast-radius map asks for that review for every path in the file.
+    recorded: '2026-10-08'
+  - requirements: [REQ-AI-001]
+    kind: docs
+    path: AGENTS.md
+    summary: The agent entry point carries the mission, the doctrine, the branch protocol, the prohibited actions, and the status-update protocol.
+    recorded: '2026-10-08'
+  - requirements: [REQ-AI-001]
+    kind: docs
+    path: .github/copilot-instructions.md
+    summary: The repository-wide Copilot instructions travel with the code and carry the rules that code review applies.
+    recorded: '2026-10-08'
+  - requirements: [REQ-AI-001]
+    kind: docs
+    path: .github/instructions/
+    summary: Path-scoped instruction files cover C#, tests, documentation, workflows, Terraform, Kubernetes, and policy files.
+    recorded: '2026-10-08'
+  - requirements: [REQ-AI-001]
+    kind: docs
+    path: REVIEW.md
+    summary: The review checklist that AI and human reviewers apply is a repository file with severities and a list of what not to flag.
+    recorded: '2026-10-08'
+  - requirements: [REQ-AI-003]
+    kind: docs
+    path: docs/research/2026-10-04-external-skill-review.md
+    summary: The review record covers twelve external skill candidates, each with its publisher, license signal, pinned commit, and recommendation, and none is installed.
+    recorded: '2026-10-08'
+  - requirements: [REQ-AI-003]
+    kind: docs
+    path: docs/governance/ai-skills.md
+    summary: The six-step external skill review, the approval rule, and the review results are written down, and the repository installs no external skill.
+    recorded: '2026-10-08'
+  - requirements: [REQ-AI-005]
+    kind: docs
+    path: docs/project/AI-USAGE.md
+    summary: The generated report shows what each phase and each completed work package cost in AI units, with the model, the effort, the peak context, and the size of the change, and the observed AIU of each size class that the estimate is built from. CI fails when the page differs from what the ledger renders.
+    recorded: '2026-10-12'
+  - requirements: [REQ-DX-001, REQ-DX-002, REQ-DX-005, REQ-IDN-001, REQ-GOV-003]
+    kind: manual
+    path: docs/testing/evidence/2026-10-10-dev-container-quick-start.md
+    summary: A fresh clone built the Dev Container with a frozen lock file, ran dev bootstrap and dev doctor on creation, then built the solution, ran the unit tests, and ran Lab 1 against the API-only stack inside it. The record also holds the native Windows run and the role-matrix check.
+    recorded: '2026-10-10'
+  - requirements: [REQ-DX-002]
+    kind: docs
+    path: docs/tutorials/native-setup.md
+    summary: The native setup guide lists the three prerequisites (Git, Docker, and the .NET SDK), the install steps for Windows, Linux, and macOS, and the doctor output that proves them, and it notes that the macOS path is untested.
+    recorded: '2026-10-10'
+  - requirements: [REQ-DX-005]
+    kind: docs
+    path: docs/runbooks/machine-migration.md
+    summary: The machine-migration runbook moves work to a new machine without copying secrets or state, and records the rehearsal with its limits.
+    recorded: '2026-10-10'
+  - requirements: [REQ-DX-005]
+    kind: docs
+    path: docs/reference/host-support.md
+    summary: The host support matrix names the supported hosts, the resource budgets of the profiles, and the ports that the stack uses, all of them above 1024 and bound to the loopback interface.
+    recorded: '2026-10-10'
+  - requirements: [REQ-IDN-005]
+    kind: docs
+    path: identity/keycloak/realms/catalog-realm.json
+    summary: The catalog realm is one file with environment placeholders, and the Compose stack imports it. The Pester realm tests check the placeholders, and the Testcontainers import arrives in WP1.10.
+    recorded: '2026-10-10'
+  - requirements: [REQ-CON-001, REQ-API-001]
+    kind: contract
+    path: contracts/openapi/catalog/v1/catalog.openapi.yaml
+    summary: The authored OpenAPI 3.1 contract defines the 10 operations, the schemas, Problem Details, the headers, the three scopes, and a valid example for every body, and Spectral and the contract tests hold it.
+    recorded: '2026-10-11'
+  - requirements: [REQ-API-001, REQ-CON-001]
+    kind: docs
+    path: docs/reference/api-contract.md
+    summary: The API contract page lists the operations, the permission matrix, the headers, and the rules for conditional requests, idempotent creates, and pages, and a test compares its matrix with the contract.
+    recorded: '2026-10-11'
+  - requirements: [REQ-API-005]
+    kind: docs
+    path: docs/reference/error-catalog.md
+    summary: The error catalog describes the 17 error types of the API with their status, title, cause, and remedy, and a test fails when its entries and the examples of the contract disagree.
+    recorded: '2026-10-11'
+  - requirements: [REQ-API-002, REQ-API-004]
+    kind: docs
+    path: docs/reference/api-style-guide.md
+    summary: The API style guide sets the versioning and deprecation rules with a 180-day support window and the format of the idempotency key, and tests check the window against the decision record.
+    recorded: '2026-10-11'
+  - requirements: [REQ-QUA-006]
+    kind: manual
+    path: docs/testing/evidence/2026-10-12-domain-mutation-baseline.md
+    summary: Stryker.NET mutated the domain model in the pinned Linux SDK image and scored its 172 tests at 94.62 percent, with 211 mutants killed and 12 survivors that are classified as 7 equivalent and 5 in static initializers. Removing the Product tests lowered the score to 81.61 percent, which shows that the report finds weak tests.
+    recorded: '2026-10-12'
+  - requirements: [REQ-QUA-005]
+    kind: policy
+    path: governance/policies/coverage-thresholds.json
+    summary: The threshold gate in the ci workflow, tools/ci/Test-CoverageThresholds.ps1, reads these thresholds and fails the build under 90 percent of lines or 80 percent of branches for the Domain, under 85 percent of lines or 80 percent of branches for the Application, or under 80 percent of lines for the solution. The run of 2026-11-01 measured 99.63 and 98.41 for the Domain, 100 and 99.52 for the Application, and 99.88 percent of the lines of the solution.
+    recorded: '2026-11-01'
+  - requirements: [REQ-QUA-006]
+    kind: manual
+    path: docs/testing/evidence/2026-11-01-application-mutation-baseline.md
+    summary: Stryker.NET mutated the application layer in the pinned Linux SDK image and scored its 192 tests at 96.92 percent, with 252 mutants killed and 8 survivors that are all equivalent. The first run scored 90.00 percent, and 12 new tests killed the 18 survivors that showed a weak edge.
+    recorded: '2026-11-01'
+  - requirements: [REQ-DOM-004]
+    kind: docs
+    path: docs/reference/domain-model.md
+    summary: The domain model page lists the eight events with their properties, the error codes, the rules, and the lifecycle, and a test parses the page and fails when it disagrees with the events and the error codes of the model.
+    recorded: '2026-10-12'
+  - requirements: [REQ-APP-002, REQ-APP-003]
+    kind: docs
+    path: docs/adr/0032-decorator-pipeline-and-application-results.md
+    summary: ADR-0032 records the outermost-first order of the command and the query decorators and the reason for each position, and the tests of PipelineOrderTests run the production chains and assert the same order.
+    recorded: '2026-11-01'
+  - requirements: [REQ-QUA-001]
+    kind: manual
+    path: docs/testing/evidence/2026-11-02-persistence-linux-run.md
+    summary: The persistence suites ran against a real SQL Server 2022 container that an assembly fixture starts from the digest of compose.yaml, on Windows with Docker Desktop and in the pinned Linux SDK image with the Docker socket mounted. All 1,488 tests passed on both hosts, and the coverage thresholds passed on Linux.
+    recorded: '2026-11-02'
+  - requirements: [REQ-DATA-006]
+    kind: manual
+    path: docs/runbooks/database-migration.md
+    summary: The runbook builds the idempotent script and the migration bundle, and its rehearsal applied InitialCreate with the bundle to a throwaway SQL Server 2022 container, applied nothing on a second run, and found the six tables of the schema. A second rehearsal applied the idempotent script of both migrations twice with sqlcmd -I.
+    recorded: '2026-11-02'
+  - requirements: [REQ-DATA-002, REQ-DATA-003, REQ-DATA-004, REQ-DOM-004]
+    kind: manual
+    path: docs/testing/evidence/2026-11-02-outbox-idempotency-run.md
+    summary: The outbox and idempotency suites ran against a real SQL Server 2022 container on Windows with Docker Desktop and in the pinned Linux SDK image with the Docker socket mounted. All 1,596 tests passed on both hosts, the coverage thresholds passed, no test sleeps, and the record lists what each class proves, including the stop after delivery, the death of a processor, the fence, concurrent processors, and eight concurrent idempotency requests.
+    recorded: '2026-11-02'
+  - requirements: [REQ-DATA-003, REQ-DATA-004]
+    kind: docs
+    path: docs/adr/0035-outbox-processor-design.md
+    summary: ADR-0035 records the lease, the fence, the receipts, the retries and the dead-letter state, the wake-up, the cleanup, and the payload contract of the outbox, and ADR-0036 records the reservation, the replay, the takeover, and the exact comparison of the idempotency store.
+    recorded: '2026-11-02'
+  - requirements: [REQ-DATA-005]
+    kind: manual
+    path: docs/testing/evidence/2026-11-02-credential-rotation-run.md
+    summary: The credential suites ran against a real SQL Server 2022 container in the pinned Linux SDK image with the Docker socket mounted. New connections switch to the new login while the pool is reused, the old login has no session after the grace period, work in flight finishes, the old login can be revoked, and no secret reaches a log, a message, or a data bag. The Windows host blocked the freshly built test assembly, and the record says so.
+    recorded: '2026-11-02'
+  - requirements: [REQ-DATA-005]
+    kind: docs
+    path: docs/adr/0037-credential-rotation-and-pool-clearing.md
+    summary: ADR-0037 records the cached source, the interceptor, the single connection string function, the janitor and the order rotate, switch, clear, revoke, the handling of a bad file, and the rule that no credential value reaches any text.
+    recorded: '2026-11-02'
+  - requirements: [REQ-CACHE-001, REQ-CACHE-003]
+    kind: manual
+    path: docs/testing/evidence/2026-11-03-cache-adapter-run.md
+    summary: The cache adapter ran against a real Valkey 8.1 container that an assembly fixture starts from the digest of compose.yaml, on Windows with Docker Desktop and in the pinned Linux SDK image. The keys follow the scheme of the contract, the application user passes the whole scenario with the rules read from compose.yaml and no denied command, a refusal never reaches Valkey, and no key, value, or log line holds the password.
+    recorded: '2026-11-03'
+  - requirements: [REQ-CACHE-001, REQ-CACHE-002, REQ-CACHE-003]
+    kind: docs
+    path: docs/adr/0038-catalog-cache-adapter-and-valkey-connection.md
+    summary: ADR-0038 records the layers of the adapter and the connection, the keys and the version of the contract, what is kept and what is not, the circuit breakers and the removal that reports that it is incomplete, the metrics, the access control list, and where plan section 8.5 and a real Valkey differ.
+    recorded: '2026-11-03'
+  - requirements: [REQ-CACHE-001, REQ-CACHE-002, REQ-CACHE-003]
+    kind: manual
+    path: docs/testing/evidence/2026-11-03-cache-invalidation-run.md
+    summary: The invalidation path ran with two hosts against one SQL Server 2022 container and one Valkey 8.1 container, on Windows and in the pinned Linux SDK image. A removal on one node drops the entry on the other through the backplane, a lost immediate removal and a Valkey outage are both finished by the outbox, a delivered-again message removes nothing twice, and a Valkey server that stops and returns degrades and recovers without an exception.
+    recorded: '2026-11-03'
+  - requirements: [REQ-CACHE-002, REQ-CACHE-003]
+    kind: docs
+    path: docs/adr/0039-cache-invalidation-by-immediate-dispatch-and-the-outbox.md
+    summary: ADR-0039 records the policy from an event to its tags, the subscriber and its receipt, the dispatcher that delivers in process and then wakes the processor, the retry across an outage, and the staleness that remains.
+    recorded: '2026-11-03'
+  - requirements: [REQ-CACHE-002, REQ-CACHE-003]
+    kind: docs
+    path: docs/explanation/cache-consistency-model.md
+    summary: The consistency model states what the cache promises after a write, how a write removes the stale entries, how long each failure keeps old data alive, and which test or metric shows each claim.
+    recorded: '2026-11-03'
+  - requirements: [REQ-IDN-003, REQ-IDN-002, REQ-ARC-002]
+    kind: manual
+    path: docs/testing/evidence/2026-11-03-http-api-host-run.md
+    summary: The host of the HTTP API ran as the real composition in process, with an identity provider that serves the metadata and keys over HTTP and signs with keys made at run time, and with a SQL Server 2022 container for the probes. It records the token checks, the rotation and the withdrawal of a key, the combinations of scope and role, the limiter, the proxies, and the two ports on real sockets, and which tests ran on Windows and which in the pinned Linux image.
+    recorded: '2026-11-03'
+  - requirements: [REQ-IDN-003, REQ-ARC-002, REQ-API-005, REQ-API-007]
+    kind: docs
+    path: docs/adr/0040-http-api-composition-and-token-validation.md
+    summary: ADR-0040 records the composition root and its one namespace for adapters, the validation of every section of settings, the token checks with the exact issuer and the algorithm allow-list, the keys that rotate and the key that is withdrawn, the policies, the one writer of errors, the limiter, the proxies, the two ports, and the health checks.
+    recorded: '2026-11-03'
+  - requirements: [REQ-ARC-002, REQ-ARC-001, REQ-IDN-001, REQ-IDN-002]
+    kind: docs
+    path: docs/reference/http-api.md
+    summary: The reference page of the host and its endpoints lists the settings and their validators, the order of the middleware, the checks of the token, the policies, the error table, the headers, the limits, the proxies, the probes of the management port, the ten operations, the versions, the conditional requests, the idempotent creates, the pages, and the rules for bodies.
+    recorded: '2026-11-03'
+  - requirements: [REQ-API-001, REQ-API-002, REQ-API-003, REQ-API-004, REQ-API-005, REQ-API-006, REQ-ARC-004]
+    kind: docs
+    path: docs/adr/0041-http-endpoints-versioning-and-conditional-requests.md
+    summary: ADR-0041 records where each part of the translation between HTTP and the use cases lives, the version segment and its reporting, the strict and bounded body reader, the strong tags of the preconditions, the quoted idempotency key, the Link header, the spelling of amounts and instants, and the two gaps of the use cases that were closed instead of the contract.
+    recorded: '2026-11-04'
+  - requirements: [REQ-API-001, REQ-API-002, REQ-API-003, REQ-API-004, REQ-API-005, REQ-API-006, REQ-ARC-004, REQ-DOM-003, REQ-DATA-004, REQ-APP-004, REQ-APP-005]
+    kind: manual
+    path: docs/testing/evidence/2026-11-04-http-api-endpoints-run.md
+    summary: The ten operations ran over HTTP against a real SQL Server 2022 container and a real Valkey 8.1 container started from the digests of compose.yaml, on Windows with Docker Desktop and in the pinned Linux SDK image. It records the headers, the conditional requests, the idempotent creates, the filters, the pages, the strict reading of bodies, the version headers, and the rule that keeps the endpoints thin.
+    recorded: '2026-11-04'
+  - requirements: [REQ-CON-002, REQ-API-001, REQ-API-005, REQ-API-006, REQ-IDN-001, REQ-IDN-002, REQ-IDN-005, REQ-QUA-001]
+    kind: docs
+    path: docs/adr/0042-served-contract-conformance-and-snapshots.md
+    summary: ADR-0042 records how the host generates the served document from its endpoints and the shared components of the authored contract, the oasdiff check in CI, the viewer that exists in Development only, the authorization matrix over every operation, the tests against a real Keycloak, and the snapshots that a helper in the test project compares because Verify 33 asks the owner for a sponsorship declaration.
+    recorded: '2026-11-04'
+  - requirements: [REQ-API-001, REQ-CON-002]
+    kind: docs
+    path: docs/reference/tools/scalar.md
+    summary: The tool page of the dev-only viewer explains what it shows, why only the Development environment registers it, and how to run the tests that prove the viewer and the document.
+    recorded: '2026-11-04'
+  - requirements: [REQ-CON-002, REQ-API-001, REQ-API-005, REQ-API-006, REQ-IDN-001, REQ-IDN-002, REQ-IDN-005, REQ-QUA-001]
+    kind: manual
+    path: docs/testing/evidence/2026-11-04-http-api-conformance-run.md
+    summary: The conformance check, the authorization matrix, the snapshots, and the realm tests ran on Windows with Docker Desktop and in the pinned Linux SDK image, with a real Keycloak 26.8.0 container started from the digest of compose.yaml. It records the structural equality that oasdiff found, the 640 combinations of scope and role, the snapshots, the claims of real tokens, the finding about Verify, and what ran where.
+    recorded: '2026-11-04'
+  - requirements: [REQ-ARC-002, REQ-ARC-001]
+    kind: manual
+    path: docs/testing/evidence/2026-11-04-composition-root-review.md
+    summary: The manual review of every file of src/Catalog.Api at the merge of the third pull request of WP1.10 found that only the Api registers services or resolves them, and no business rule in its endpoints, mapping, HTTP helpers, security, or documentation parts. It lists the method, the rules that hold each claim with their violating fixtures, and two observations that the rules allow.
+    recorded: '2026-11-04'
+  - requirements: [REQ-OBS-001, REQ-OBS-002, REQ-OBS-003, REQ-SEC-006, REQ-CACHE-003]
+    kind: docs
+    path: docs/adr/0043-observability-with-opentelemetry-and-redaction.md
+    summary: ADR-0043 records that only the Api references the OpenTelemetry SDK while the layers use the activity sources and meters of the base class library, the names of the sources and meters, the real use-case telemetry, the gauges and spans of the outbox, the two pinned beta instrumentations, the redaction by classification with the processors in front of the exporters, the settings and the standard OTEL variables, and the limits that the threat model and the risk register carry.
+    recorded: '2026-11-04'
+  - requirements: [REQ-OBS-001, REQ-OBS-002, REQ-OBS-003]
+    kind: docs
+    path: docs/reference/tools/opentelemetry-dotnet.md
+    summary: The tool page of OpenTelemetry for .NET explains what each package does in this repository, why the SDK stays in the Api, why the two instrumentations are pinned betas, and how to send the telemetry of the API to the otel-lgtm container and find a trace by its identifier.
+    recorded: '2026-11-04'
+  - requirements: [REQ-OBS-001, REQ-OBS-002, REQ-OBS-003, REQ-SEC-006, REQ-CACHE-003]
+    kind: manual
+    path: docs/testing/evidence/2026-11-04-observability-run.md
+    summary: The telemetry tests ran on Windows with Docker Desktop and in the pinned Linux SDK image, with in-memory exporters over a real SQL Server 2022 container and a real Valkey 8.1 container started from the digests of compose.yaml. It records the counts, the traces with their parents, the metrics and their labels, the redaction of every signal, the OTLP export to a loopback listener, a host with no collector, a degraded cache, a manual run against the otel-lgtm container, and the findings about spans that a test process records twice and about a margin that failed once.
+    recorded: '2026-11-04'
+  - requirements: [REQ-OBS-002, REQ-CACHE-003]
+    kind: docs
+    path: docs/adr/0044-dashboards-and-alerts-as-code-for-the-compose-stack.md
+    summary: ADR-0044 records where the dashboards and the alert rules of the Compose stack live, how the otel-lgtm container loads them through read-only mounts, the seven rules with their thresholds and windows, why the rules on the circuit breakers look back over three minutes, how a test keeps the files in step with the meters of the code, and how dev compose check asks Grafana whether they loaded.
+    recorded: '2026-11-30'
+  - requirements: [REQ-OBS-002, REQ-CACHE-003, REQ-OBS-001, REQ-OBS-003]
+    kind: docs
+    path: docs/reference/observability.md
+    summary: The reference page of observability describes the pipeline, the settings, the traces, the metric catalog with every name in code and in Prometheus, the logs and their redaction, the two dashboards, the seven alert rules with what to look at first, how to run it against the Compose stack, and how it is tested.
+    recorded: '2026-11-30'
+  - requirements: [REQ-OBS-002, REQ-CACHE-003]
+    kind: manual
+    path: docs/testing/evidence/2026-11-30-dashboards-and-alerts-run.md
+    summary: The Compose stack ran with the provisioned dashboards and alert rules, and the real API ran against it. Grafana 13.2.2 loaded both dashboards and all seven rules, 33 of the 38 queries of the dashboards returned data and the other five count failures that did not happen, and two drills stopped and started Valkey with every request answered. The first drill showed that the rules on the circuit breakers never fired because the gauge flips, and the second showed them firing and clearing after the change to a window of three minutes. It records the live check of the stack passing and failing, the findings, and what ran in the Linux image and what ran on Windows.
+    recorded: '2026-11-30'
+  - requirements: [REQ-CI-002, REQ-SEC-007, REQ-SEC-001]
+    kind: manual
+    path: docs/testing/evidence/2026-12-01-container-rules-run.md
+    summary: The eight container, manifest, and Terraform rules of governance security passed over the real repository with only the two reasoned exceptions of the policy, and a test that removes them fails exactly two rules. The record lists what ran in the Linux SDK image and on Windows, the 2,425 tests of the full suite with coverage, the findings that shaped the policy, and what the run did not show.
+    recorded: '2026-12-01'
+  - requirements: [REQ-CI-002]
+    kind: docs
+    path: docs/adr/0045-container-and-infrastructure-rules-of-the-security-auditor.md
+    summary: ADR-0045 records why the security auditor reads Dockerfiles, Compose files, manifests, and Terraform now although the files that most rules protect are planned, the eight rules, the two exceptions of the policy with their reasons, why a path inside the repository is not a host path, and what the rules do not do.
+    recorded: '2026-12-01'
+  - requirements: [REQ-CI-002]
+    kind: docs
+    path: docs/reference/governance-rules.md
+    summary: The reference page of the auditor rules lists every rule of governance security with its policy section, what each container rule accepts, the exceptions, and how to change a rule or a policy.
+    recorded: '2026-12-01'
+  - requirements: [REQ-DATA-008, REQ-CI-002, REQ-CI-004]
+    kind: manual
+    path: docs/testing/evidence/2026-12-01-blast-radius-rules-run.md
+    summary: The destructive-migration and contract-breaking rules of governance blast-radius judged the two real migrations as expand steps, failed a dropped column that no ADR or runbook records, and passed it with a warning once an ADR named it, in a drill with a real Git range. The record lists the 2,511 tests of the full suite with coverage, the check of the Dev Container path filter against the map, the findings, and what the run did not show.
+    recorded: '2026-12-01'
+  - requirements: [REQ-DATA-008, REQ-CI-002]
+    kind: docs
+    path: docs/adr/0046-content-rules-of-the-blast-radius-evaluator.md
+    summary: ADR-0046 records why the blast-radius evaluator reads the files of a change, how a destructive migration is judged and which record it needs, why the contract rule is a warning, the exit codes, the test-plan document, and the check of the workflow path filters against the map.
+    recorded: '2026-12-01'
+  - requirements: [REQ-AI-002]
+    kind: docs
+    path: docs/governance/ai-skills.md
+    summary: The AI skills record lists the nine repository skills with their phase, their behavior, and their status, says which of them wrap a deterministic CLI and hold no write scope, and states the design rules and the prompt-injection controls that the structure tests of every skill check.
+    recorded: '2026-12-01'
+  - requirements: [REQ-AI-002]
+    kind: docs
+    path: docs/adr/0047-test-plan-evaluator-skill.md
+    summary: ADR-0047 records why the test-plan evaluator runs governance trace only with --check and adds no command, because the form without it overwrites the generated report, and what the skill reads, proposes, and refuses.
+    recorded: '2026-12-01'
+  - requirements: [REQ-AI-002]
+    kind: manual
+    path: docs/testing/evidence/2026-12-01-test-plan-evaluator-run.md
+    summary: The read-only commands of the test-plan evaluator ran over the real repository and left the traceability report byte for byte unchanged, the structure tests of every skill ran over the new skill, and the record lists the findings and what the run did not show.
+    recorded: '2026-12-01'
+  - requirements: [REQ-DOC-004, REQ-DOC-005]
+    kind: docs
+    path: docs/reference/tools/index.md
+    summary: The tool reference lists 14 new Tier B pages (ArchUnitNET, Conventional Commits, the Copilot instructions and skills, Dependabot, Docker Compose, the GitHub CLI, gitleaks, the Governance.Auditor, Microsoft Code Coverage, nuget-license, Pester, PSScriptAnalyzer, and ReportGenerator), each with the four sections of its tier, front matter with last-verified, and commands that are includes or marked illustrative. The documentation auditor reports no warning, and the owed-pages list of the policy names only the four Tier A tools that arrive with the next pull request.
+    recorded: '2026-12-01'
+  - requirements: [REQ-DOC-001, REQ-DOC-005]
+    kind: docs
+    path: docs/explanation/index.md
+    summary: The explanation section lists the ten concept pages of the Phase 1 plan, each with front matter, links to the code, the tests, and the ADRs that support its claims, and Mermaid diagrams with accessible titles and descriptions. The Markdown style, link, spelling, diagram, and documentation audit checks pass on them.
+    recorded: '2026-12-01'
+  - requirements: [REQ-API-008, REQ-DATA-007]
+    kind: manual
+    path: docs/testing/evidence/2026-12-01-labs-and-seed-run.md
+    summary: The end-to-end flow test over two API hosts, the seed tests, and the transcripts of the seed command (12 items created, a second run that replays them, and the refusal of an address that is not this machine) and of Labs 1 to 8 as they ran on a real stack, with what the harness changed on a machine that has no .NET SDK 10.0.401 and what the run did not show.
+    recorded: '2026-12-01'
+  - requirements: [REQ-DATA-007]
+    kind: docs
+    path: docs/adr/0048-seed-through-the-api-and-scripted-labs.md
+    summary: ADR-0048 records why demonstration data is created through the command path of the API by dev seed from a data file, with a key for each item and a guard that refuses an address that is not this machine, and never by a migration, and why each lab is a script of regions that its page includes.
+    recorded: '2026-12-01'
+  - requirements: [REQ-DOC-006]
+    kind: docs
+    path: docs/labs/index.md
+    summary: The lab index links the eight labs of Phase 1, and each lab page has objectives, prerequisites, setup, steps with the expected observation, a break-it exercise, cleanup, self-check questions with answers, and further reading, with its commands included from the script that ran them.
+    recorded: '2026-12-01'
+  - requirements: [REQ-QUA-003]
+    kind: docs
+    path: docs/testing/phase-1-test-plan.md
+    summary: The Phase 1 test plan lists every suite with the requirements that it proves, the negative and failure cases, the manual drills, the environments, and the exit criteria, and it links the generated Phase 1 traceability report as its authority.
+    recorded: '2026-12-12'
+  - requirements: [REQ-QUA-003]
+    kind: docs
+    path: docs/testing/traceability-phase-1.md
+    summary: The Phase 1 report that governance trace --phase 1 rendered at the exit gate shows 123 requirements, 48 in scope and covered, and none in scope without proof, and a check of the same scope compares it with the register, the tests, and the evidence.
+    recorded: '2026-12-12'
+  - requirements: [REQ-QUA-005]
+    kind: docs
+    path: docs/adr/0049-end-the-coverage-exemption-of-the-api-assembly.md
+    summary: ADR-0049 records that the coverage exemption of the API assembly ended because the API tests measure it, that no threshold changed, and that no per-assembly threshold was added.
+    recorded: '2026-12-12'
+  - requirements: [REQ-QUA-005, REQ-DOM-004, REQ-DOM-005]
+    kind: manual
+    path: docs/testing/evidence/2026-12-12-phase-1-test-plan-run.md
+    summary: The full suite ran in the Linux image with coverage (2,522 tests passed), the coverage gate passed with the five rows of the policy and no exemption, the format and license gates passed, and the record lists the requirements whose status changed with the proof of each mode.
+    recorded: '2026-12-12'
+  - requirements: [REQ-CI-002]
+    kind: docs
+    path: docs/adr/0050-settings-as-code-prepared-for-the-maintainer.md
+    summary: ADR-0050 records that the 14 jobs of the ci, docs, and governance workflows are prepared as the required checks of both rulesets, with the names and the integration id read from the live check runs, that the label and the auditor code owner entries are prepared too, and that the maintainer applies them.
+    recorded: '2026-12-12'
+  - requirements: [REQ-DOC-007]
+    kind: docs
+    path: docs/adr/0051-github-pages-publication.md
+    summary: ADR-0051 records the pages workflow that deploys the documentation site from master in the one job that holds the Pages permissions, and the template layer that puts a work-in-progress banner on every page, and it says that the site is live only when the maintainer enables Pages.
+    recorded: '2026-12-12'
+  - requirements: [REQ-DOC-007, REQ-CI-002]
+    kind: manual
+    path: docs/testing/evidence/2026-12-12-settings-pages-and-notes-run.md
+    summary: The required checks were read from the live settings, the github-sync dry run listed one label and 15 Issues, the tests of the rulesets and of the Pages workflow passed, the DocFX build wrote the banner, and git-cliff wrote 41 entries of release notes, with what the run did not show.
+    recorded: '2026-12-12'
+  - requirements: [REQ-GOV-001]
+    kind: docs
+    path: docs/journal/phase-1-retrospective.md
+    summary: The Phase 1 retrospective records what was built, the exit gate item by item with the items that are not met, what went wrong, what the sessions cost with the usage that is still owed, and the decisions that stay open, as the plan asks of every phase.
+    recorded: '2026-12-12'
+  - requirements: [REQ-CI-002, REQ-GOV-007]
+    kind: manual
+    path: docs/testing/evidence/2026-12-12-applied-settings-run.md
+    summary: The 14 required checks, the label, and the closed Issues that the maintainer applied on 2026-12-12 were read back with gh api, the ruleset files and snapshot.json were compared with the live state field by field, a finding about two omitted fields of the pull_request rule was fixed in both files, and a github-sync dry run reported no difference.
+    recorded: '2026-12-12'
+  - requirements: [REQ-CI-002, REQ-GOV-007]
+    kind: policy
+    path: governance/github/snapshot.json
+    summary: The snapshot of the live settings, re-exported on 2026-12-12 after the apply step, shows both rulesets with 14 required checks from the GitHub Actions app, and it equals the live repository, security, Actions, immutable release, and ruleset settings field by field.
+    recorded: '2026-12-12'

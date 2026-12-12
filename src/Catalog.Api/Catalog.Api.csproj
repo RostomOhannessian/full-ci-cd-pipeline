@@ -1,0 +1,47 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <!-- Api is the composition root. It owns all dependency registration and contains no business logic (plan section 8.1, ADR-0040). -->
+
+  <ItemGroup>
+    <ProjectReference Include="..\Catalog.Application\Catalog.Application.csproj" />
+    <ProjectReference Include="..\Catalog.Infrastructure\Catalog.Infrastructure.csproj" />
+    <ProjectReference Include="..\Catalog.CrossCutting\Catalog.CrossCutting.csproj" />
+    <ProjectReference Include="..\Catalog.Contracts\Catalog.Contracts.csproj" />
+  </ItemGroup>
+
+  <!-- JWT bearer authentication (REQ-IDN-003) and the version segment of the path (REQ-API-002, ADR-0041). Both packages are MIT licensed, and the validation settings are in Security/ConfigureJwtBearer.cs. -->
+  <ItemGroup>
+    <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" />
+    <PackageReference Include="Asp.Versioning.Http" />
+  </ItemGroup>
+
+  <!-- Traces, metrics, and logs (WP1.11, ADR-0043). The SDK, the OTLP exporter, and the instrumentation of ASP.NET Core, HttpClient, SqlClient, and the runtime are stable. The instrumentation of EF Core and of
+       StackExchange.Redis has only had beta releases, so both versions are pinned exactly in Directory.Packages.props. The redaction package classifies and erases the values of attributes (REQ-OBS-003). -->
+  <ItemGroup>
+    <PackageReference Include="OpenTelemetry.Extensions.Hosting" />
+    <PackageReference Include="OpenTelemetry.Exporter.OpenTelemetryProtocol" />
+    <PackageReference Include="OpenTelemetry.Instrumentation.AspNetCore" />
+    <PackageReference Include="OpenTelemetry.Instrumentation.Http" />
+    <PackageReference Include="OpenTelemetry.Instrumentation.SqlClient" />
+    <PackageReference Include="OpenTelemetry.Instrumentation.Runtime" />
+    <PackageReference Include="OpenTelemetry.Instrumentation.EntityFrameworkCore" />
+    <PackageReference Include="OpenTelemetry.Instrumentation.StackExchangeRedis" />
+    <PackageReference Include="Microsoft.Extensions.Compliance.Redaction" />
+  </ItemGroup>
+
+  <!-- The served OpenAPI document and its viewer (REQ-CON-002, ADR-0042). Microsoft.OpenApi reads the embedded copy of the authored contract, and Scalar.AspNetCore serves the viewer in the Development environment only.
+       All three packages are MIT licensed. The authored file is embedded, so the host needs no file next to it, and a change to the contract rebuilds the project. -->
+  <ItemGroup>
+    <PackageReference Include="Microsoft.OpenApi" />
+    <PackageReference Include="Microsoft.OpenApi.YamlReader" />
+    <PackageReference Include="Scalar.AspNetCore" />
+    <EmbeddedResource Include="..\..\contracts\openapi\catalog\v1\catalog.openapi.yaml" LogicalName="catalog.openapi.yaml" />
+  </ItemGroup>
+
+  <!-- The integration tests read the internal types of the host, such as the options validators and the claims reader, and the contract tests compare the error table of the API with the catalog. -->
+  <ItemGroup>
+    <InternalsVisibleTo Include="Catalog.Api.Tests" />
+    <InternalsVisibleTo Include="Catalog.Contract.Tests" />
+  </ItemGroup>
+
+</Project>

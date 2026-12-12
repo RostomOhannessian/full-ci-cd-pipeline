@@ -1,5 +1,5 @@
 schema-version: 1
-last-verified: '2026-10-04'
+last-verified: '2026-12-12'
 areas:
   ARC: Architecture and layering
   DOM: Domain model
@@ -39,7 +39,8 @@ requirements:
   - architecture
   - docs
   evidence: ArchUnitNET layer report and project graph
-  status: planned
+  status: verified
+  notes: WP1.1 enforces the reference table and the type rules against fixtures. WP1.6 fills the Domain with the first production types, reads its assembly references from metadata to prove that it references the base class library only, and teaches the static-state rule that a constant is not mutable state. WP1.7, WP1.8, and WP1.10 fill the Application, Infrastructure, CrossCutting, and Api layers, and the same rules judge them, and they pass on the real assemblies, including the Api as the only composition root (ArchitectureRulesTests, AssemblyReferenceTests, ReferenceRulesTests, and the review of the composition root in docs/testing/evidence/2026-11-04-composition-root-review.md). The rule that keeps Catalog.Client from referencing a server project ran only against fixtures, because the project arrives with WP4.1, and it judges the project when it exists (checked 2026-11-04).
 - id: REQ-ARC-002
   title: Api is the only composition root
   statement: Only Catalog.Api may inject IServiceProvider or register dependency wiring, and no business logic may live in the composition root.
@@ -51,7 +52,8 @@ requirements:
   - architecture
   - manual
   evidence: composition-root review
-  status: planned
+  status: verified
+  notes: The first pull request of WP1.10 makes Catalog.Api the composition root. CatalogComposition registers the persistence, the cache, the handlers, and the security, ServiceCollectionFeatureRegistry composes the chains, and the rule api-names-infrastructure-and-cross-cutting-only-in-its-composition-namespace fails on a violating fixture when an endpoint or a handler of the Api names an adapter (ADR-0040, ArchitectureRules). The rule no-service-locator-outside-the-composition-root keeps IServiceProvider out of every other project. The manual review of all 31 files of the Api at the merge of the third pull request found no business rule in the endpoints, the mapping, the HTTP helpers, the security, or the documentation parts, and it records two observations that the rules allow (docs/testing/evidence/2026-11-04-composition-root-review.md, checked 2026-11-04).
 - id: REQ-ARC-003
   title: Application ports are interface-segregated
   statement: Application ports are segregated by capability and include repositories, IUnitOfWork, ICatalogCache, IIdGenerator, ICurrentPrincipal, the outbox dispatcher, and telemetry abstractions so handlers depend only on the interfaces they use.
@@ -66,7 +68,8 @@ requirements:
   - architecture
   - unit
   evidence: port definitions and handler unit tests
-  status: planned
+  status: verified
+  notes: The first pull request of WP1.7 defines the repositories, IUnitOfWork, ICatalogCache, IIdGenerator, ICurrentPrincipal, the outbox dispatcher, and the telemetry port in Catalog.Application, and the rule application-ports-are-segregated fails on a port with more than five operations, with a violating fixture. The handlers use only the ports that they need, and the rules query-handlers-depend-on-no-write-port and command-handlers-depend-on-no-read-store hold that on a violating fixture. WP1.8 implemented the repositories, the unit of work, the idempotency store, the read stores, and the dispatcher, and WP1.9 implemented ICatalogCache and added the cache handler of the outbox (ADR-0032, ADR-0039). The adapters of ICurrentPrincipal and IUseCaseTelemetry belong to WP1.10 and WP1.11, which this requirement does not list (checked 2026-11-03).
 - id: REQ-ARC-004
   title: Endpoints depend on contracts and handler interfaces only
   statement: HTTP endpoints depend only on request and response contracts plus the specific handler interfaces they call, and never on domain entities or infrastructure types.
@@ -78,7 +81,8 @@ requirements:
   - architecture
   - integration
   evidence: endpoint dependency rules and API tests
-  status: planned
+  status: verified
+  notes: The rule api-endpoints-depend-on-contracts-and-handler-interfaces-only fails on a violating fixture when a type of the namespace Catalog.Api.Endpoints depends on the domain model, an adapter of Infrastructure, or a decorator of CrossCutting, and the production run holds it for the ten endpoints. The endpoints read a request through Catalog.Api.Mapping, run the handler through its interface, and write the response through Catalog.Api.Http, so a rule of the catalog has no place in them (ADR-0041). CategoryEndpointTests, ProductEndpointTests, RequestBodyTests, and VersioningTests run the endpoints over HTTP against a real SQL Server and a real Valkey (checked 2026-11-04).
 - id: REQ-ARC-005
   title: Handlers are sealed and state is not global
   statement: Command and query handlers are internal sealed types, and the solution forbids static mutable state outside the composition root.
@@ -89,7 +93,8 @@ requirements:
   verification:
   - architecture
   evidence: ArchUnitNET naming and state rules
-  status: planned
+  status: verified
+  notes: WP1.1 delivers the rules against fixtures, and WP1.7 delivers the first production handlers, which the rules judge. Every class named Handler in Catalog.Application is internal and sealed, no static field or property of the layers outside the composition root is mutable, and each rule fails on a violating fixture (checked 2026-11-01).
 - id: REQ-DOM-001
   title: Catalog aggregates use UUIDv7 identifiers
   statement: Product and category aggregates use ProductId and CategoryId values created through IIdGenerator with Guid.CreateVersion7 as the default implementation so identifiers stay versioned and testable.
@@ -98,11 +103,13 @@ requirements:
   - 2
   delivered-by:
   - WP1.6
+  - WP1.7
   verification:
   - unit
   - property
   evidence: domain entity and property-test results
-  status: planned
+  status: verified
+  notes: WP1.6 delivers ProductId and CategoryId, which accept only a UUID version 7 of the RFC 9562 variant, and aggregates that take an identifier and never make one, with example and property tests over random bytes. WP1.7 delivers the IIdGenerator port and GuidV7IdGenerator, which calls Guid.CreateVersion7 with the time of the injected TimeProvider, with tests that show the identifiers are distinct, version 7, and sorted by the clock (ADR-0029, ADR-0032).
 - id: REQ-DOM-002
   title: Catalog value objects enforce normalization and bounds
   statement: Sku, ProductName, CategoryName, Description, and Money normalize input and enforce the bounds, currency rules, and precision described in section 8.3.
@@ -115,7 +122,7 @@ requirements:
   - unit
   - property
   evidence: value-object tests and CsCheck report
-  status: planned
+  status: verified
 - id: REQ-DOM-003
   title: Discontinued products reject mutable changes
   statement: A discontinued product rejects price and category changes, and HTTP discontinue behavior remains idempotent.
@@ -129,7 +136,8 @@ requirements:
   - unit
   - integration
   evidence: lifecycle tests and API denied-change cases
-  status: planned
+  status: verified
+  notes: WP1.6 delivers the rule in the model. A discontinued product refuses a new price and a new category with ProductDiscontinued and still changes its name and description, discontinuing twice changes nothing, and a model-based property test holds the rule over random sequences of operations. The second pull request of WP1.10 proves it through HTTP. A price change of a discontinued product is 409 product-discontinued, and discontinuing a product that is already discontinued answers 200 with the same representation and the same ETag (ProductEndpointTests, checked 2026-11-04).
 - id: REQ-DOM-004
   title: Domain events are versioned and time-stamped
   statement: Each domain event carries a schemaVersion and an occurredAt value sourced from TimeProvider so outbox payloads stay versioned and deterministic.
@@ -142,7 +150,8 @@ requirements:
   - integration
   - snapshot
   evidence: event snapshots and outbox tests
-  status: planned
+  status: verified
+  notes: WP1.6 delivers eight sealed event records that carry EventType, SchemaVersion 1, and an OccurredAt that comes from the TimeProvider, with a golden list of the properties of each event that fails when a shape changes (the unit mode). WP1.8 delivered the JSON snapshot of each event with a check that every event type has one (OutboxPayloadTests, the snapshot mode), and the outbox and round-trip tests over a real SQL Server (OutboxInterceptorTests and AggregateRoundTripTests, the integration mode, ADR-0035). All three modes are proven (checked 2026-12-12).
 - id: REQ-DOM-005
   title: Category assignment requires an active category
   statement: A product may be assigned only to a category that exists and is active at the time of the command.
@@ -156,7 +165,8 @@ requirements:
   - unit
   - integration
   evidence: category invariant tests
-  status: planned
+  status: verified
+  notes: WP1.6 delivers the rule in the model. A product is created in, or moved to, an active category only, and a product that stays in a category that was discontinued after the assignment can still change, which the contract and ADR-0028 now say. The model takes the Category as an argument, so the compiler stops code that skips the check (the unit mode). WP1.7 loads the category in the use cases, and WP1.8 maps it with a foreign key. Tests over a real SQL Server prove that a category that was stored and then discontinued refuses a new product after it is loaded, and that the foreign key refuses a product whose category was never stored (AggregateRoundTripTests, the integration mode, checked 2026-12-12).
 - id: REQ-APP-001
   title: Use cases use direct CQRS handler interfaces
   statement: Commands and queries execute through explicit ICommandHandler<TCommand, TResult> and IQueryHandler<TQuery, TResult> interfaces with no mediator or runtime type-dispatch layer.
@@ -169,7 +179,8 @@ requirements:
   - unit
   - architecture
   evidence: handler interface tests
-  status: planned
+  status: verified
+  notes: WP1.7 delivers ICommandHandler and IQueryHandler, ten handlers that implement them (five for categories and five for products), and tests that run each use case through the production chain over an in-memory catalog. The rules handlers-implement-a-handler-interface and pipeline-code-uses-no-reflection-or-activator fail on a violating fixture, so no mediator and no runtime dispatch can come in (checked 2026-11-01).
 - id: REQ-APP-002
   title: Command decorators run in the approved order
   statement: 'Command handling applies decorators in this outermost-first order: telemetry and logging, validation, authorization, idempotency when a key is present, transaction and unit of work, then the handler.'
@@ -181,7 +192,8 @@ requirements:
   - architecture
   - docs
   evidence: decorator order tests and ADR
-  status: planned
+  status: verified
+  notes: The second pull request of WP1.7 delivers CommandPipeline, the only place that names the command decorators, and PipelineOrderTests, which runs requests through the production chain over fakes that share one journal and asserts the order and every short circuit. The rule decorators-are-composed-only-by-pipelines fails on a violating fixture, and ADR-0032 records the order and the reason for each position (checked 2026-11-01). WP1.10 proves the status codes through HTTP.
 - id: REQ-APP-003
   title: Query decorators run in the approved order
   statement: 'Query handling applies decorators in this outermost-first order: telemetry, validation, authorization, query caching for marked queries, then the handler.'
@@ -193,7 +205,8 @@ requirements:
   - architecture
   - docs
   evidence: query decorator tests and ADR
-  status: planned
+  status: verified
+  notes: The second pull request of WP1.7 delivers QueryPipeline and the tests of the order, the cache hit, the unmarked query, and the refusals in PipelineOrderTests and TransactionAndCacheDecoratorTests, and ADR-0032 records the order (checked 2026-11-01).
 - id: REQ-APP-004
   title: Application results use typed error cases
   statement: Application use cases return Result<T> values that use the typed errors ValidationFailed, NotFound, Conflict, PreconditionFailed, PreconditionRequired, Forbidden, and IdempotencyKeyReused.
@@ -205,7 +218,8 @@ requirements:
   - unit
   - integration
   evidence: Result<T> tests and Problem Details mapping cases
-  status: planned
+  status: verified
+  notes: The first pull request of WP1.7 delivers Result<T>, the seven typed errors, and ProblemMapping, the one table that maps each error to an entry of the error catalog, with unit tests and an agreement test against the catalog page. The second pull request of WP1.10 serializes the mapping as Problem Details through HTTP. The endpoints answer 400, 404, 409, 412, 422, and 428 with the entry of the catalog for each typed error (CategoryEndpointTests and ProductEndpointTests, ADR-0032, ADR-0041, checked 2026-11-04).
 - id: REQ-APP-005
   title: Validators and use-case authorization run before handlers
   statement: FluentValidation validators and application-layer authorization requirements run before handler logic for every protected command and query.
@@ -220,7 +234,8 @@ requirements:
   - unit
   - integration
   evidence: validator tests and denied-path tests
-  status: planned
+  status: verified
+  notes: The second pull request of WP1.7 delivers the validation and authorization decorators, with tests that show that no handler runs for an invalid request or a caller without the scope and a role, for a command and for a query. The validators of the ten use cases run the factories of the value objects of the model and report every invalid field at once, and the handlers refuse a broken rule when no validator runs. WP1.10 proves the denied paths through HTTP. The endpoint policy refuses a caller without the scope or the role before the body is read (AccessPolicyTests and RequestBodyTests), and an invalid name, SKU, price, or category is a validation error for each field (CategoryEndpointTests and ProductEndpointTests, checked 2026-11-04).
 - id: REQ-APP-006
   title: Feature registration is explicit and deterministic
   statement: Each feature registers its handlers and decorators through explicit extension methods so dependency wiring remains deterministic and reviewable.
@@ -232,7 +247,8 @@ requirements:
   - architecture
   - unit
   evidence: registration extension tests
-  status: planned
+  status: verified
+  notes: WP1.7 delivers IFeatureRegistry and the extension methods AddCategories and AddProducts, which name each handler once in a fixed order, and RegistrationTests record what they register and prove that every request of the Application is registered exactly once. The first pull request of WP1.10 implements the registry over the container in the composition root (ServiceCollectionFeatureRegistry), and CompositionTests resolve each of the ten requests through the chain that the pipelines compose (ADR-0040, checked 2026-11-03).
 - id: REQ-API-001
   title: v1 endpoints expose products and categories
   statement: The v1 API exposes /api/v1/categories, /api/v1/categories/{id}, /api/v1/products, /api/v1/products/{id}, and POST discontinue actions, and product listing supports categoryId, status, q, sort, pageSize of at most 100, and cursor.
@@ -248,7 +264,8 @@ requirements:
   - integration
   - docs
   evidence: OpenAPI contract and endpoint integration tests
-  status: planned
+  status: verified
+  notes: WP1.5 authors the 10 operations with their filters, pages, and scopes in the contract, and contract tests compare them with the permission matrix of the API contract page. The second pull request of WP1.10 serves all ten operations, and CategoryEndpointTests and ProductEndpointTests run them over HTTP against a real SQL Server and a real Valkey, including every filter, the sort orders, the page size, and the pages that follow the Link header (ADR-0041). Implementing them found that the use cases lacked the category status filter and the SKU in the search, and both were added. The third pull request generates the served document from the ten endpoints and the CI run of oasdiff finds it structurally equal to the contract, ServedContractTests list the operations with their scopes, and TransportAgreementTests compare every transport record with its schema (ADR-0042, docs in docs/reference/http-api.md, checked 2026-11-04).
 - id: REQ-API-002
   title: Responses advertise API versions and deprecation
   statement: Versioned responses send api-supported-versions and use the Deprecation header from RFC 9745 plus the Sunset header from RFC 8594 when a version enters its documented support window.
@@ -260,7 +277,8 @@ requirements:
   - contract
   - integration
   evidence: header assertions and API versioning tests
-  status: planned
+  status: in_progress
+  notes: The contract documents api-supported-versions, api-deprecated-versions, Deprecation, and Sunset on every response, tests check their formats, and the style guide sets the 180-day support window. The second pull request of WP1.10 sends api-supported-versions from Asp.Versioning on every response of a versioned route, including a 401, a 403, and a 400 that a middleware or a reader writes, through ApiVersionReportMiddleware (VersioningTests, CategoryEndpointTests, ADR-0041). No version is deprecated yet, so the first deprecation, with Deprecation and Sunset, arrives with WP4.1 (checked 2026-11-04).
 - id: REQ-API-003
   title: Conditional requests enforce strong ETags
   statement: GET supports If-None-Match with 304, and update or discontinue operations require If-Match so a missing header returns 428 and a stale header returns 412.
@@ -272,7 +290,8 @@ requirements:
   - integration
   - contract
   evidence: 412, 428, and 304 API cases
-  status: planned
+  status: verified
+  notes: The contract requires If-Match on every change with the 412 and 428 answers, and If-None-Match with the 304 answer on every read of one item. The linter and the contract tests hold them. The second pull request of WP1.10 proves the API cases for categories and products against a real SQL Server and a real Valkey. A missing If-Match is 428 and changes nothing, a stale one is 412, the current ETag in If-None-Match is 304 with no body, a weak tag, a list, or * is a validation error for the header, a change shows in the next read at once (the cache is invalidated), and discontinuing twice returns the same ETag (CategoryEndpointTests and ProductEndpointTests, ADR-0041, checked 2026-11-04).
 - id: REQ-API-004
   title: POST creates require an Idempotency-Key
   statement: Product-creation POST requests require an Idempotency-Key header, and reusing a key with a different payload returns 422 while concurrent use returns 409.
@@ -285,7 +304,8 @@ requirements:
   - integration
   - contract
   evidence: idempotency replay and conflict cases
-  status: planned
+  status: verified
+  notes: The contract requires the Idempotency-Key header on both creates, with the 400, 409, and 422 answers, and tests check the format of the key. The idempotency store is delivered in WP1.8 (ADR-0036). The second pull request of WP1.10 proves the cases over HTTP for both creates. The same key and body replay the first answer (201 with the same id, Location, and ETag, and one resource), another body is 422, a missing or malformed key is 400 before the body is read, and a key whose first request still runs is 409. The running request is a reservation that the test writes into the real store with the fingerprint that the pipeline would make, because a test cannot hold a request open without a sleep, and the store tests of WP1.8 hold the race itself (CategoryEndpointTests and ProductEndpointTests, ADR-0041, checked 2026-11-04).
 - id: REQ-API-005
   title: Errors use RFC 9457 Problem Details
   statement: Errors are returned as application/problem+json with RFC 9457 Problem Details whose type URIs resolve to the published error catalog and whose payloads include traceId and per-field validation messages when relevant.
@@ -298,7 +318,8 @@ requirements:
   - integration
   - contract
   evidence: Problem Details snapshots
-  status: planned
+  status: verified
+  notes: The contract and the error catalog define 17 error types and agree on each status and title, and a test fails when they disagree. The first pull request of WP1.10 adds the one writer of errors in the API, with a trace identifier, the 8 types that the API owns (ApiAgreementTests compare them with the catalog), and tests of its shape and of the answers for a failed token, a refused scope, an exception, and an unknown route (ProblemDetailsTests). The mapping of application errors to responses is proven over HTTP in the second pull request (the 400, 404, 409, 412, 422, and 428 answers of CategoryEndpointTests and ProductEndpointTests, ADR-0041). The third pull request adds the snapshots of 20 error answers, the 12 that the API makes by itself, the 7 that the use cases raise, and the 429 with its headers, with the trace identifier replaced and no value that a caller sent (SnapshotTests, ADR-0042, checked 2026-11-04).
 - id: REQ-API-006
   title: JSON input is strict and bounded
   statement: The API rejects unknown JSON properties with 400 and enforces the configured body-size and depth limits for request payloads.
@@ -309,7 +330,8 @@ requirements:
   - integration
   - contract
   evidence: 400 input validation cases
-  status: planned
+  status: verified
+  notes: The second pull request of WP1.10 reads every body with JsonBody, which requires application/json (415), counts the bytes that it reads against the limit of 32 KiB whether or not the length is announced (413), parses with a depth limit of 8 (400 malformed-request), and lists every member that the contract does not name with its path and every value of the wrong type (400 validation-failed). RequestBodyTests prove each case on a host with no database, including a body of exactly the limit, one byte more, and a streamed body of twice the limit (ADR-0041). The contract mode is proven in the third pull request, because the request schemas of the served document are the closed schemas of the authored contract, oasdiff finds the served document equal to it in CI, and TransportAgreementTests compare each request record with its schema (ADR-0042, checked 2026-11-04).
 - id: REQ-API-007
   title: Rate limits return 429 and Retry-After
   statement: When a caller exceeds the configured request limits, the API returns 429 and includes a Retry-After header.
@@ -321,7 +343,8 @@ requirements:
   - integration
   - performance
   evidence: rate-limit API tests and rollout metrics
-  status: planned
+  status: in_progress
+  notes: The first pull request of WP1.10 delivers the limiter, a fixed window for each caller (or for each address when the request has no token), with 429, Retry-After, the error body of the catalog, no limit on the management port, and a window that resets when the fake clock moves (RateLimitTests, ADR-0040). The performance proof under load arrives with WP4.4 (checked 2026-11-03).
 - id: REQ-API-008
   title: Representative product flows exercise CQRS cache and events
   statement: The representative product flows prove CQRS handlers, domain events, cache fill and invalidation, and their end-to-end behavior through integration tests and Labs 1 to 3.
@@ -335,7 +358,8 @@ requirements:
   - e2e
   - docs
   evidence: end-to-end flow test and labs 1 to 3
-  status: planned
+  status: verified
+  notes: RepresentativeFlowTests runs the flow over two API hosts with one real SQL Server and one real Valkey, and proves the commit with its outbox rows, the delivery with receipts, the cache fill on the second host, and the removal and refill after a change on the first (the e2e mode). Labs 1 to 3 exist with scripts that ran against a real stack (the docs mode, docs/testing/evidence/2026-12-01-labs-and-seed-run.md). The setup and cleanup actions of Labs 3 to 7 did not run as written on the machine that built them, which had no .NET SDK 10.0.401, and a first learner who runs the labs is the proof of REQ-DOC-006 (checked 2026-12-12).
 - id: REQ-DATA-001
   title: The catalog schema uses concurrency tokens and keyset indexes
   statement: The catalog schema contains Products, Categories, OutboxMessages, OutboxReceipts, IdempotencyRecords, and EF migrations history in the catalog schema, uses rowversion concurrency tokens, keeps a filtered unique index on normalized SKU, and includes the keyset indexes and decimal precision from section 8.4.
@@ -348,7 +372,7 @@ requirements:
   - integration
   - architecture
   evidence: migration snapshot and EF mapping tests
-  status: planned
+  status: verified
 - id: REQ-DATA-002
   title: Each unit of work commits data and outbox rows together
   statement: IUnitOfWork wraps one DbContext transaction, and a SaveChangesInterceptor writes recorded domain events into outbox rows inside the same commit.
@@ -360,7 +384,7 @@ requirements:
   verification:
   - integration
   evidence: transactional outbox tests
-  status: planned
+  status: verified
 - id: REQ-DATA-003
   title: The outbox delivers at least once and records receipts
   statement: The outbox processor delivers messages at least once, leases work with READPAST, UPDLOCK, and ROWLOCK semantics, retries with exponential backoff and jitter, moves exhausted work to dead-letter state, and records a receipt for each idempotent handler execution.
@@ -372,7 +396,8 @@ requirements:
   - integration
   - e2e
   evidence: outbox processor tests and rollout evidence
-  status: planned
+  status: in_progress
+  notes: WP1.8 delivers the processor, the lease, the backoff with jitter, the dead-letter state, and the receipts, proven against SQL Server (ADR-0035). The rollout evidence of WP4.4 is outstanding.
 - id: REQ-DATA-004
   title: Idempotency records persist request fingerprints for 24 hours
   statement: Each idempotency record stores the key, caller sub or azp, request hash, status, and response snapshot in the same transaction as the command effect and expires after 24 hours.
@@ -383,7 +408,8 @@ requirements:
   verification:
   - integration
   evidence: IdempotencyRecords tests
-  status: planned
+  status: verified
+  notes: WP1.8 delivers the IdempotencyRecords store with the fingerprint, the 24-hour expiry, and the completion inside the transaction of the command (ADR-0036). The second pull request of WP1.10 wires it into the API and proves it over HTTP. A replay returns the first result, a different body is refused, and a key whose first request still runs is refused, with the real store, the real pipeline, and a real SQL Server (CategoryEndpointTests and ProductEndpointTests, checked 2026-11-04).
 - id: REQ-DATA-005
   title: Database connections rotate credentials without disabling pooling
   statement: An IDbConnectionInterceptor reads credentials from a cached ICredentialSource on ConnectionOpeningAsync, keeps pooling enabled, and clears pools keyed by the old credential after a grace period when rotation occurs.
@@ -397,7 +423,8 @@ requirements:
   - integration
   - e2e
   evidence: credential rotation transcript
-  status: planned
+  status: in_progress
+  notes: WP1.8 delivers ICredentialSource with a static source and a rotating-file source, the connection interceptor, and pool clearing after a grace period, proven against SQL Server (ADR-0037). The rotation transcript with the real credential broker arrives in WP3.3 and WP3.4.
 - id: REQ-DATA-006
   title: Only the migrator identity applies schema changes
   statement: CI builds an EF migration bundle and an idempotent SQL script for review, a one-shot catalog-migrator job runs the bundle, and application replicas never perform migrations.
@@ -413,7 +440,8 @@ requirements:
   - policy
   - e2e
   evidence: migration bundle run and PreSync job
-  status: planned
+  status: in_progress
+  notes: WP1.8 delivers the initial migration and the second one, the bundle and idempotent script commands with a runbook, and the architecture rule that no production assembly migrates (ADR-0033). The PreSync job arrives in WP3.8 and WP4.4.
 - id: REQ-DATA-007
   title: Seed data is created through the API and never by migrations
   statement: Demonstration seed data is created through the API command path, and the production overlay is never seeded.
@@ -425,7 +453,8 @@ requirements:
   - integration
   - docs
   evidence: seed command transcript
-  status: planned
+  status: verified
+  notes: SeedDataTests sends the demonstration catalog (3 categories and 9 products) to the real API with the requests and keys of dev seed and replays it (the integration mode), MigrationTests shows that a migrated database holds no row and that no migration contains data, and the Pester tests of Dev.Seed.psm1 prove that an address other than this machine is refused. ADR-0048 and the transcript in docs/testing/evidence/2026-12-01-labs-and-seed-run.md are the docs mode. The production overlay does not exist yet, and WP3.8 checks the rule there (checked 2026-12-12).
 - id: REQ-DATA-008
   title: Destructive schema changes use expand and contract
   statement: Drops, renames, narrowing alters, and new NOT NULL columns without defaults take two releases through an expand step and a later contract step, and rollback never rolls back the schema.
@@ -439,7 +468,8 @@ requirements:
   - e2e
   - docs
   evidence: blast-radius report and N-1 job
-  status: planned
+  status: in_progress
+  notes: The ci and docs modes are proven by WP1.12. governance blast-radius reads the Up method of every migration that a change adds or changes, and it fails a drop, a rename, a narrowing alter, a NOT NULL column without a default, and raw SQL that does the same until an ADR or a runbook entry of the change names the migration (DestructiveMigrationTests, ADR-0046, and the migration runbook), and the two real migrations pass as expand steps. The e2e mode is still open. WP4.4 and WP4.6 own it, with the N-1 job that applies the new migrations and starts the previous image against them (checked 2026-12-01).
 - id: REQ-CACHE-001
   title: Catalog caching uses FusionCache over L1 L2 and a backplane
   statement: Catalog caching uses FusionCache behind ICatalogCache with an IMemoryCache L1, an IDistributedCache L2 backed by Valkey through StackExchange.Redis, and a Valkey pub-sub backplane scoped by environment prefix.
@@ -452,7 +482,8 @@ requirements:
   - integration
   - architecture
   evidence: two-host cache tests
-  status: planned
+  status: verified
+  notes: The first pull request of WP1.9 delivers the FusionCache adapter in Catalog.CrossCutting and the Valkey connection in Catalog.Infrastructure (ADR-0038), with the L1 and L2 tests, the keys with the prefix of the environment, the shape of the shared entries, the access control list against a real Valkey, and three architecture rules, each with a violating fixture. The second pull request delivers the two-host proof against one Valkey (CacheAcrossNodesTests and CacheInvalidationConvergenceTests show that a removal on one node drops the entry in the memory of the other through the backplane, and that a node the backplane does not reach keeps its entry until it expires). Both verification modes are proven, and the work merged as pull requests 43 and 44 (checked 2026-11-03).
 - id: REQ-CACHE-002
   title: Writes invalidate product and list caches deterministically
   statement: After a successful write, the writing node synchronously removes affected keys and tags, awaits L2 removal, publishes backplane invalidation, repeats the invalidation through the outbox, guarantees read-your-own-write behavior, and bounds other-reader staleness to the backplane latency or the default 30-second L1 TTL.
@@ -464,7 +495,8 @@ requirements:
   - integration
   - e2e
   evidence: cross-node invalidation tests
-  status: planned
+  status: in_progress
+  notes: The first pull request of WP1.9 proves the removal by tag in the adapter against the in-process and the real shared cache, and the expiration that bounds the staleness. The second pull request delivers the immediate in-process removal and the outbox repeat that share one policy and one subscriber with a receipt (ADR-0039), with tests for the policy against every event of the Domain, the delivery after a commit, read-your-own-write on the writing node, the convergence of two hosts when the immediate removal never happens or Valkey is down, and the receipt that stops a second removal. The e2e proof of the full flow through the API is owed by WP4.4.
 - id: REQ-CACHE-003
   title: Cache degradation keeps readiness green and reports stale risk
   statement: If Valkey is unavailable, caching degrades behind a circuit breaker to L1 plus the database while readiness stays green, and if the backplane is unavailable the system widens staleness to the L1 TTL and reports that condition through metrics and alerts.
@@ -479,7 +511,8 @@ requirements:
   - integration
   - performance
   evidence: Valkey-down chaos test and cache metrics
-  status: planned
+  status: in_progress
+  notes: The first pull request of WP1.9 delivers the circuit breakers, the metrics (the gauges of the two breakers, the counters of reads with a degraded flag, of removals, and of faults), and the proof that a read never fails because of the cache, with a shared cache that fails on every call. The second pull request delivers the Valkey-down test against a real server that stops and starts (CacheOutageTests show that reads and writes degrade to memory and the loader without an exception, that the gauges and the incomplete-removal counter report it, and that the node recovers by itself), a backplane that refuses the message while the shared cache works, and the retry of the outbox across an outage. The readiness check that stays green while the cache degrades is delivered by WP1.10, and HealthTests prove that a degraded cache is reported in a 200 answer and that a dead-letter outbox message makes readiness degraded while the probe stays green (ADR-0040, checked 2026-11-04). The first pull request of WP1.11 exports the gauges and the counters through OpenTelemetry (TelemetryCacheDegradationTests show, with a Valkey that nobody runs, that the requests succeed, that the shared-cache gauge is 1, that the exported counters carry degraded reads and incomplete removals, and that readiness is degraded and not unhealthy), and the second pull request delivers the alert rules as code for the Compose stack, one for each gauge of the cache and one for an incomplete removal, with the rules on the circuit breakers reading a window of three minutes because the breaker flips while Valkey is down (ADR-0043 and ADR-0044, checked 2026-11-30). ObservabilityProvisioningTests fail when a gauge of the cache has no rule or a rule names a series that the code does not export, and `dev compose check` asks Grafana whether each rule loaded and evaluates. Two drills against the Compose stack stopped and started Valkey while the API answered every request, and the evidence record shows the rules firing and clearing (2026-11-30). The backplane rule did not fire when the whole server stopped, because the backplane breaker opens when a publish fails (ADR-0038). The performance proof is owed by WP4.4.
 - id: REQ-SEC-001
   title: GitHub and repository content contain no stored secrets
   statement: The repository and its workflows store no secrets, gitleaks scans the full history and working tree, push protection and secret scanning stay enabled, and the blocking auditor allows only GITHUB_TOKEN and OIDC-based authentication in Actions.
@@ -561,7 +594,8 @@ requirements:
   - scan
   - manual
   evidence: privacy scan and redaction tests
-  status: planned
+  status: in_progress
+  notes: The first pull request of WP1.11 delivers the redaction tests of the telemetry (ADR-0043, checked 2026-11-04). The classifier is tested on 65 cases of names and values, the ones that must be redacted and the ones that must stay readable, and the real host is sent sentinels (a token, a connection string, an email address, the text of a driver exception, and the passwords of the settings) that no log record, span tag, or metric series holds afterwards. The text of an exception never leaves the process. The privacy scan of the repository, the release assets, the issues, and the workflow logs belongs to the publication review (LAUNCH), and the standard output of the host is not part of the pipeline (risk R24).
 - id: REQ-SEC-007
   title: Access rights stay least privilege across delivery and runtime
   statement: Vault policies, Kubernetes RBAC, SQL roles, GitHub App permissions, and workflow tokens grant only the privileges required for their documented tasks.
@@ -593,7 +627,8 @@ requirements:
   - contract
   - integration
   evidence: realm file and JWT assertions
-  status: planned
+  status: in_progress
+  notes: WP1.4 delivers the realm file and proves the scopes, the audience, and the role matrix with Pester tests and with `dev compose check` against a live Keycloak. Keycloak 26.8.0 grants a requested scope to a user without the mapped role, so the realm also emits the user's roles (ADR-0026, risk R21). The first pull request of WP1.10 reads the scope claim and realm_access.roles in the API and requires both (TokenClaimsTests, AccessPolicyTests). The third pull request runs the pinned Keycloak image with the realm file and proves with real tokens of the two service-account clients that the audience is catalog-api, that the scopes and the roles are those of the realm, that a client cannot ask for a scope that it was not given, and that the real API accepts them (KeycloakRealmContractTests, ADR-0042). The platform realm and the cluster proof are owed to WP3.5, so the status stays in progress (checked 2026-11-04).
 - id: REQ-IDN-002
   title: Catalog permissions map scopes to endpoint behavior
   statement: catalog.read grants all GET operations, catalog.write grants product create and update operations, and catalog.admin grants discontinue plus all category write operations.
@@ -608,7 +643,8 @@ requirements:
   - integration
   - contract
   evidence: authorization matrix tests
-  status: planned
+  status: in_progress
+  notes: The first pull request of WP1.7 delivers PermissionPolicy, the one table that maps each access level to its scope and to the roles that grant it, because Keycloak 26.8.0 grants a requested scope to a user without the role (R21, ADR-0026, ADR-0032). An exhaustive test covers all 64 combinations of scopes and roles for each level, and an agreement test compares the scopes with the contract and the roles with the realm file. Each of the ten requests declares its level, and ApplicationAgreementTests compare the level of each with the scope that the contract names for its operation. WP1.10 binds the table to the endpoints, and WP3.5 proves it against the real realm. The first pull request of WP1.10 adds one endpoint policy for each access level that requires the scope and one of the roles from that same table, and a test that checks all 192 combinations of scope and role against an independent oracle (AccessPolicyTests, ADR-0040). The third pull request reads the scope of each operation from the authored contract and sends all 64 combinations of scope and role to each of the ten operations of the real endpoints against a ladder of roles that the test writes apart from the table, and it checks the 401 cases (AuthorizationMatrixTests, ADR-0042). The users of the realm cannot get a token without a login flow (the password grant is off), so the proof against the real users in the cluster is owed to WP3.5, and the status stays in progress (checked 2026-11-04).
 - id: REQ-IDN-003
   title: JWT validation checks issuer audience algorithms and clock skew
   statement: JWT validation enforces exact issuer and audience checks, allows only RS256 and ES256, tolerates no more than 30 seconds of clock skew, and accepts JWKS rotation.
@@ -618,7 +654,8 @@ requirements:
   verification:
   - integration
   evidence: token validation cases
-  status: planned
+  status: verified
+  notes: The first pull request of WP1.10 proves every case against the real composition and an in-process identity provider that serves the metadata and the keys over HTTP and signs with keys made at run time. The issuer and the audience are exact (a token with another issuer, another audience, or none is a 401), the algorithm allow-list is RS256 and ES256 and a token signed with HS256, with the unsigned algorithm, or with a public key used as a secret is refused, a token needs an expiry and the skew is at most 30 seconds (a token that expired 29 seconds ago is accepted and one that expired 31 seconds ago is not), and a key that the issuer adds is accepted after a refresh while a key that it withdraws stops working because the last known good configuration is off (ADR-0040, JwtValidationTests, JwksRotationTests, ConfigurationValidationTests). WP3.5 proves the platform realm, which this requirement does not list (checked 2026-11-03).
 - id: REQ-IDN-004
   title: Platform UIs use the platform realm and remove local admins
   statement: Vault, Grafana, Argo CD, and Kargo use the platform realm for sign-in, and local admin accounts are disabled after bootstrap.
@@ -643,7 +680,8 @@ requirements:
   - integration
   - docs
   evidence: shared realm files and import tests
-  status: planned
+  status: in_progress
+  notes: The catalog realm file under identity/keycloak/realms with ${ENV} placeholders feeds the Compose stack, and a test checks the placeholders and that no secret is a literal. The third pull request of WP1.10 imports the same file into a Keycloak Testcontainer with random secrets for the placeholders (KeycloakRealmContractTests, ADR-0042). The keycloak-config-cli reconciliation is owed to WP3.5, so the status stays in progress (checked 2026-11-04).
 - id: REQ-IDN-006
   title: Workload identity uses bound GitHub OIDC and Kubernetes claims
   statement: Vault JWT auth binds GitHub OIDC tokens to the expected repository, workflow ref, ref, event, and audience claims, and Vault Kubernetes auth binds workloads to the exact namespace and service account pairs that are documented for them.
@@ -669,7 +707,8 @@ requirements:
   - integration
   - snapshot
   evidence: telemetry assertion tests
-  status: planned
+  status: verified
+  notes: TelemetryTraceTests read the spans of the real host over a real SQL Server 2022 and a real Valkey 8.1 in a trace that the test starts with a traceparent header, and show the HTTP server span, the use case, the cache (FusionCache), EF Core, SqlClient, the Redis commands, and the outbox handler with their parents, the trace identifier of an error as the identifier of the trace, the HttpClient spans of the key retrieval, and a snapshot of the shape of a read and of a write. EF Core and StackExchange.Redis are the pinned beta instrumentations, and TelemetryPackageTests fail when either pin moves or stops being a beta (ADR-0043, checked 2026-11-04). The traces of the outbox processor and of the credential rotation are proven by OutboxTelemetryTests and CredentialRotationTests.
 - id: REQ-OBS-002
   title: Metrics expose SLOs cache behavior and outbox health
   statement: Metrics include ASP.NET Core and runtime defaults plus custom series for cache hit, miss, and stale counts, outbox backlog, age, and failures, handler duration, credential rotations, and idempotency replays.
@@ -684,7 +723,8 @@ requirements:
   - integration
   - performance
   evidence: metrics assertions and AnalysisTemplate queries
-  status: planned
+  status: in_progress
+  notes: The first pull request of WP1.11 exports the defaults of ASP.NET Core and of the runtime and the series of the catalog (the duration of each use case, the cache, the outbox backlog, oldest pending age, dead letters, delivery age, and handler duration, the idempotency decisions, and the credential rotations) through OpenTelemetry, and TelemetryMetricsTests read the exported series from the real host, check every label against a documented list, and show that writing many products makes no new series (ADR-0043, checked 2026-11-04). The dashboards and the alert rules as code for the Compose stack are delivered by the second pull request, which adds two dashboards (the API, and the cache and the outbox) and seven Grafana-managed rules that read the series of the code, provisioned from observability/grafana through read-only mounts (ADR-0044, checked 2026-11-30). ObservabilityProvisioningTests read the instruments of the code, translate their names as Prometheus stores them, and fail on a series or a label that does not exist, on a placeholder, and on a gauge without a rule, with fixtures that prove each rule can fail. Every query of the dashboards was run against the Prometheus of the otel-lgtm image, and the evidence record lists the ones that have no series before the first failure. The AnalysisTemplate queries are WP3.7 and the canary analysis and the performance proof of the SLOs are WP4.4.
 - id: REQ-OBS-003
   title: Logs are structured JSON and redacted by classification
   statement: Logs are exported as structured JSON through OpenTelemetry and redacted with Microsoft.Extensions.Compliance.Redaction classifications so tokens, secrets, and personal data never appear.
@@ -697,7 +737,8 @@ requirements:
   - integration
   - snapshot
   evidence: redacted log snapshots
-  status: planned
+  status: verified
+  notes: TelemetryLogTests send the real host templates with sentinels and read the records that an in-memory exporter receives after the redaction of the host, as a template and a dictionary of the values, with a token, a connection string, an email address, and the names of secrets replaced by a marker, the text of an exception removed, and the trace identifier of the request in the record. A snapshot holds the shape of the redacted log of a fault. The export itself is proven by TelemetryOptionsTests, which start the host against a listener on the loopback address and read the OTLP bodies (ADR-0043, checked 2026-11-04).
 - id: REQ-OBS-004
   title: The collector validates a fixed OTLP processing pipeline
   statement: The OpenTelemetry Collector receives OTLP, processes data through memory_limiter, k8sattributes, attribute redaction, and batch processors, exports to Prometheus, Tempo, and Loki for the full profile, and validates the configuration with otelcol validate.
@@ -737,7 +778,8 @@ requirements:
   - integration
   - ci
   evidence: Testcontainers CI reports
-  status: planned
+  status: in_progress
+  notes: The persistence and cache suites of WP1.8 and WP1.9 run against real SQL Server and Valkey containers, the API suites of WP1.10 add the same two and a real Keycloak container from the digests of compose.yaml (ADR-0034, ADR-0042), and the Linux run and the hosted CI run all of them. The provider-verification tests are owed to WP4.2, so the status stays in progress (checked 2026-11-04).
 - id: REQ-QUA-002
   title: The suite matrix blocks changes at the right depth
   statement: The suite matrix in section 10.1 runs the required unit, architecture, snapshot, integration, contract, policy, IaC, performance, script, docs, onboarding, and drill checks on the paths and events they are designed to gate.
@@ -771,7 +813,8 @@ requirements:
   - ci
   - docs
   evidence: traceability report
-  status: planned
+  status: in_progress
+  notes: The ci and docs modes are proven for Phase 1. The governance workflow runs trace --check on every pull request, which fails when an in-scope requirement has no test and no evidence, and docs/testing/traceability-phase-1.md is the report of the Phase 1 exit gate, rendered with trace --phase 1 (ADR-0022, checked 2026-12-12). WP4.8 owes the same run over the whole register at the final audit.
 - id: REQ-QUA-004
   title: Tests remain deterministic across hosts and reruns
   statement: Tests use FakeTimeProvider, injected identifiers, invariant-culture execution, logged property-test seeds, digest-pinned container images, declared assembly parallelism, and synthetic builders so failures can be replayed on another machine.
@@ -786,7 +829,8 @@ requirements:
   - integration
   - ci
   evidence: test fixtures and replayable seeds
-  status: planned
+  status: in_progress
+  notes: WP1.1 declares the assembly parallelism and the invariant culture. WP1.6 adds FakeTimeProvider, identifiers built from a counter, synthetic builders, and CsCheck property tests whose failing seed is printed and replays the failure through CsCheck_Seed, and a test shows that one scenario gives the same events on every run. The container images of the integration tests are pinned by digest in WP1.8 (ADR-0034), and the flaky-test policy arrives in WP4.8.
 - id: REQ-QUA-005
   title: Coverage stays above the initial thresholds
   statement: Line coverage stays at or above 90 percent for Domain, 85 percent for Application, and 80 percent across the solution excluding generated code and migrations, and branch coverage stays at or above 80 percent for Domain and Application.
@@ -798,7 +842,8 @@ requirements:
   verification:
   - ci
   evidence: coverage summary
-  status: planned
+  status: verified
+  notes: WP1.1 delivers the threshold gate, which fails a build under 90 percent of lines or 80 percent of branches for the Domain. WP1.6 fills the Domain, and its tests cover 99.6 percent of its lines and 98.4 percent of its branches (checked 2026-10-12). The Application thresholds apply from WP1.7, and its tests cover 100 percent of its lines and 99.5 percent of its branches, with 99.9 percent of the lines of the solution (checked 2026-11-01).
 - id: REQ-QUA-006
   title: Mutation testing reports and later gates domain test strength
   statement: Domain mutation score is reported from Phase 1 and must reach at least 70 percent before it becomes a blocking gate once the Microsoft.Testing.Platform runner is generally available.
@@ -812,7 +857,8 @@ requirements:
   - ci
   - manual
   evidence: Stryker report
-  status: planned
+  status: in_progress
+  notes: WP1.0 ran the spike. WP1.6 pins Stryker.NET 5.0.0, runs it in the pinned Linux SDK image through the mutation service of tools/lint/compose.yaml, and scores the Domain at 94.62 percent, with every survivor accounted for in the evidence record. WP1.7 runs the same service with the argument application and scores the Application at 96.92 percent after the first run scored 90.00 percent, with every survivor accounted for in a second evidence record (checked 2026-11-01). The gate arrives in WP4.8, once the Microsoft.Testing.Platform runner is generally available.
 - id: REQ-QUA-007
   title: Flaky tests are quarantined and CI meets feedback budgets
   statement: Flaky tests have zero tolerance, quarantines expire after 7 days, blanket retries are forbidden, a typical work-package pull request gets feedback within 15 minutes, and a full master build completes within 30 minutes.
@@ -852,7 +898,8 @@ requirements:
   - ci
   - script
   evidence: required security and blast-radius checks
-  status: planned
+  status: verified
+  notes: The ci and script modes are proven. The governance workflow runs governance security, with the eight container, manifest, and Terraform rules of WP1.12, and governance blast-radius, with the destructive-migration and contract-breaking rules, on every pull request to master and to the phase branches with a read-only token. A violation exits 1 and a tool error exits 2 (GovernanceWorkflowTests, ContainerRuleTests, and DestructiveMigrationTests). The word required is proven too. On 2026-12-12 the maintainer applied the 14 required checks to both rulesets, and the GitHub API reports them as the effective rules of master and of the phase branches, with Governance auditors among them, while RulesetRequiredCheckTests keep the ruleset files in step with the jobs of the workflows (ADR-0050, checked 2026-12-12).
 - id: REQ-CI-003
   title: Reusable workflows build once and publish only from trusted refs
   statement: Reusable _build-test, _trusted-image, _scan, and _verify workflows build once per commit, and publish, sign, and attest only from master or version tags through the protected publish or release environments.
@@ -893,7 +940,8 @@ requirements:
   - ci
   - docs
   evidence: docs and devcontainer workflow runs
-  status: planned
+  status: in_progress
+  notes: The docs workflow (WP1.3) and the devcontainer workflow (WP1.4) exist, and Pester tests check the triggers (pull requests that touch the Dev Container, every week, and by hand). The release trigger arrives with the release workflow in WP2.2 and WP2.7.
 - id: REQ-SUP-001
   title: The production image is built by a multi-stage Dockerfile
   statement: The production image is built through a multi-stage Dockerfile with digest-pinned SDK and runtime bases, deterministic publish settings, a chiseled non-root runtime, no shell or build tools, and a read-only-filesystem-compatible startup path.
@@ -1274,7 +1322,8 @@ requirements:
   - contract
   - docs
   evidence: catalog.openapi.yaml
-  status: planned
+  status: verified
+  notes: WP1.5 delivers the whole requirement, because it is the only work package that delivers it. The authored OpenAPI 3.1 document defines the operations, the schemas, Problem Details, the headers, the scopes, and an example for every body, the Spectral ruleset holds it, and contract tests compare it with the documents that describe it.
 - id: REQ-CON-002
   title: Served and authored contracts stay structurally equal
   statement: The build generates the served OpenAPI JSON document and blocks on oasdiff unless it is structurally equal to the authored contract after ignoring descriptions, examples, and summaries.
@@ -1286,7 +1335,8 @@ requirements:
   - contract
   - snapshot
   evidence: oasdiff conformance output
-  status: planned
+  status: verified
+  notes: WP1.5 delivers the comparison, which runs oasdiff and ignores descriptions, examples, and summaries, and tests that show wording changes passing and seven kinds of structural change failing. WP1.10 generates the served document from the endpoints and the shared components of the authored contract, ServedContractTests write it, and the ci workflow runs the comparison on it and blocks. The run finds the two documents structurally equal. The snapshot of the generated paths is committed and compared on every run (ServedPathsSnapshotTests), and Verify is not used because its build gate asks the owner for a sponsorship declaration (ADR-0042, checked 2026-11-04).
 - id: REQ-CON-003
   title: Breaking v1 contract changes are blocked before merge
   statement: From WP4.1 onward, every pull request compares the candidate v1 contract to the last released contract and blocks any breaking change.
@@ -1351,7 +1401,8 @@ requirements:
   - docs
   - manual
   evidence: docs tree and navigation
-  status: planned
+  status: in_progress
+  notes: The docs tree follows the Diataxis sections (tutorials, how-to guides, reference, explanation) with the runbooks, labs, ADRs, and plans beside them, and the site navigation names each section (docs/toc.yml, checked 2026-12-12). The manual mode, a reader who finds a page by the navigation, and the final structure belong to WP4.7.
 - id: REQ-DOC-002
   title: The tool inventory records every adopted and evaluated tool
   statement: The tool inventory records every tool, library, action, chart, image, and service with its ID, tier, version source, license, lifecycle state, introduced phase, documentation links, ADR link when relevant, authoritative sources, and last-verified date.
@@ -1366,7 +1417,7 @@ requirements:
   - docs
   - ci
   evidence: inventory audit report
-  status: planned
+  status: in_progress
 - id: REQ-DOC-003
   title: The documentation auditor rejects undocumented tool usage
   statement: Documentation.Auditor fails the build when discovered tool usage lacks an inventory entry, lacks the required documentation page, or lacks the required license note for a non-permissive tool.
@@ -1379,7 +1430,7 @@ requirements:
   - docs
   - ci
   evidence: Documentation.Auditor output
-  status: planned
+  status: verified
 - id: REQ-DOC-004
   title: Tool pages include the required sections for their tier
   statement: Every Tier A or B tool page includes Overview, Decision rationale, Setup tutorial, and Further research, and Tier A pages also include How this project uses it, Validation and troubleshooting, Security and operations, and a linked lab.
@@ -1396,7 +1447,8 @@ requirements:
   - docs
   - ci
   evidence: tool-page section audit
-  status: planned
+  status: in_progress
+  notes: The documentation auditor checks the required sections of every tool page by tier, and the inventory holds no tool without a page (checked 2026-12-12). WP1.3 and WP1.13 delivered the pages of every tool that Phase 1 adopted, and the pages of the tools of Phases 2 to 4 arrive with WP2.7, WP3.10, and WP4.7.
 - id: REQ-DOC-005
   title: Docs pages use tested includes freshness metadata and valid diagrams
   statement: Docs pages use tested code or command includes unless a block is marked illustrative, declare the required front matter fields including last-verified, are flagged for review after 180 days, and use Mermaid diagrams with accessible titles and descriptions.
@@ -1411,7 +1463,8 @@ requirements:
   - docs
   - ci
   evidence: DocFX, Mermaid, and freshness reports
-  status: planned
+  status: verified
+  notes: The documentation auditor enforces the illustrative-block policy, the front matter, and the freshness rule, and the docs workflow validates every Mermaid diagram and builds the site with warnings as errors on every pull request. The audit reports no warning and no note, and the DocFX build reports none (checked 2026-12-12).
 - id: REQ-DOC-006
   title: Labs and learning paths use the standard teaching structure
   statement: Every lab includes objectives, prerequisites, setup, expected observations, a break-it exercise, cleanup, self-check questions with answers, and further reading, and the seven learning paths are completed by the phases that own them.
@@ -1429,7 +1482,8 @@ requirements:
   - docs
   - manual
   evidence: lab pages and learning-path checklist
-  status: planned
+  status: in_progress
+  notes: Labs 1 to 8 follow the standard structure and run from scripts that their pages include, and the scripts ran against a real stack (docs/testing/evidence/2026-12-01-labs-and-seed-run.md). The manual mode is open, because no learner has run them yet, and the labs of Phases 2 to 4 and the learning paths arrive with WP2.7, WP3.10, WP4.7, and WP4.8.
 - id: REQ-DOC-007
   title: The public docs experience includes README Pages and portfolio assets
   statement: The public documentation experience includes a README with Mermaid architecture and boundary diagrams that connect the API, SQL Server, CI, and GitOps, a Docs site on GitHub Pages with a WIP banner before v1.0, and portfolio walkthrough and demo assets for the launch.
@@ -1446,7 +1500,8 @@ requirements:
   - docs
   - manual
   evidence: README, Pages site, and walkthrough
-  status: planned
+  status: in_progress
+  notes: The README with its Mermaid diagrams exists since WP0.3. The pages workflow builds the site and deploys it from master in the one job that holds the Pages permissions, and a template layer adds the work-in-progress banner to every page (PagesWorkflowTests, ADR-0051, checked 2026-12-12). Pages is live only when the maintainer enables it in the repository settings and the workflow has run on master, so the docs mode is proven for the workflow and not for the live site, and the manual mode needs the site. The portfolio walkthrough and the demo script are assets of the launch (WP4.7 and LAUNCH), and they do not exist yet.
 - id: REQ-DX-001
   title: The primary development environment is a pinned Dev Container
   statement: The primary development environment is a Dev Container with a digest-pinned base image, a committed feature lockfile, docker-in-docker support, and postCreateCommand execution of dev doctor.
@@ -1459,7 +1514,8 @@ requirements:
   - docs
   - ci
   evidence: devcontainers/ci run
-  status: planned
+  status: verified
+  notes: The Dev Container has a digest-pinned base image, a committed feature lock file, docker-in-docker, and a postCreateCommand that runs dev doctor, all checked by Pester tests and by the documentation auditor. It was built and run end to end from a fresh clone on a developer machine (evidence record of 2026-10-10), and the hosted devcontainers/ci run of the WP1.4 pull request passed in 3 minutes 28 seconds (run 38093435177).
 - id: REQ-DX-002
   title: Native setup stays limited to Git Docker and .NET 10
   statement: The native setup for Windows, Linux, and macOS requires only Git, Docker, and the .NET 10 SDK, restores PowerShell 7 as a local .NET tool, and exposes thin dev and dev.cmd shims that invoke scripts/dev.ps1.
@@ -1473,7 +1529,8 @@ requirements:
   - script
   - manual
   evidence: doctor output and native setup guide
-  status: planned
+  status: in_progress
+  notes: The native setup guide, the shims, and the PowerShell local tool exist, and the author ran the native path on Windows and the shim path in a Linux Dev Container. Nobody has run it on macOS yet, so the host support matrix marks that path as untested.
 - id: REQ-DX-003
   title: The dev command is the single local entry point
   statement: The dev command is the single local entry point for setup, build and test, docs, compose, platform, Terraform, data and demos, and housekeeping tasks, and its behavior is covered by Pester and PSScriptAnalyzer.
@@ -1485,7 +1542,8 @@ requirements:
   - script
   - ci
   evidence: Pester suite for dev.ps1
-  status: planned
+  status: in_progress
+  notes: The Pester suite and PSScriptAnalyzer cover every module, and the ci workflow runs both on every pull request. The platform, Terraform, data, and demo commands arrive with WP3.8 and the work packages that own them, and the command prints which work package delivers a command that does not exist yet.
 - id: REQ-DX-004
   title: Resource profiles define budgets and host support boundaries
   statement: The api profile targets about 4 to 5 GB RAM and 2 or more vCPU, lite targets about 10 GB RAM and 4 or more vCPU on a 16 GB host, full targets about 16 to 18 GB RAM and 8 vCPU on a 32 GB host, ci stays within 4 vCPU and 16 GB, and Apple Silicon and Windows on Arm fall back to the documented x86-64 paths when SQL Server container support is unavailable.
@@ -1513,7 +1571,8 @@ requirements:
   - script
   - manual
   evidence: doctor checks, port mapping config, and machine-migration runbook
-  status: planned
+  status: in_progress
+  notes: The Compose stack binds only high loopback ports, a test enforces that, doctor checks the ports, and the machine-migration runbook says that secrets never move between machines. Ports 8080 and 8443, the localtest.me fallback, the local CA, and the registry caches belong to the platform in WP3.1 and WP3.10.
 - id: REQ-GOV-001
   title: Planning and progress artifacts live in the repository
   statement: The repository keeps the implementation plan, phase plans, status source, status page, requirements register, traceability report, risk register, research records, and retrospectives under version control so work can continue on another machine.
@@ -1541,7 +1600,7 @@ requirements:
   - script
   - ci
   evidence: status render output and drift check
-  status: planned
+  status: verified
 - id: REQ-GOV-003
   title: The resume protocol works from a fresh clone on another machine
   statement: A fresh clone can resume work by reading STATUS.md, checking out the active branch, running dev doctor, and continuing with the next action, and the end-of-session protocol updates status, regenerates STATUS.md, commits, and keeps the draft pull request current.
@@ -1557,7 +1616,8 @@ requirements:
   - manual
   - docs
   evidence: fresh-clone resume transcript
-  status: planned
+  status: in_progress
+  notes: The status page is generated and a fresh clone resumes from it (see the evidence records). The dev doctor step arrived with WP1.4 and ran in a fresh clone and in a Dev Container (record of 2026-10-10). The status moves to verified when a person other than the author follows the protocol on a second machine, which the Phase 1 retrospective asks for.
 - id: REQ-GOV-004
   title: Definition of Ready and Done govern every work package
   statement: Every work package requires an issue with scope, non-goals, acceptance criteria, requirement IDs, planned test cases, documentation deliverables, size, and dependencies before it starts, and must satisfy all nine Done criteria before it merges.
@@ -1569,7 +1629,7 @@ requirements:
   - docs
   - manual
   evidence: CONTRIBUTING and pull-request template
-  status: planned
+  status: verified
 - id: REQ-GOV-005
   title: Every significant decision becomes an ADR with recorded evidence
   statement: Every decision that changes architecture, a trust boundary, a dependency policy, a tool, or a process is recorded as an ADR in docs/adr, and the four brief ADRs are proposed in Phase 0 and accepted by WP1.8, WP2.5, WP3.3, and WP4.3.
@@ -1618,6 +1678,7 @@ requirements:
   - docs
   evidence: rulesets, CODEOWNERS, and governance settings
   status: in_progress
+  notes: The rulesets, the code owner review, and the solo-maintainer bypass are applied and read back from the GitHub API, with the 14 required checks applied on 2026-12-12 (the settings record and its evidence record). The CODEOWNERS entries for the two auditors and their test projects are prepared and take effect when the file reaches master with the phase pull request, so the requirement stays in progress until a pull request after that merge shows GitHub asking for the review of an auditor path (ADR-0050, checked 2026-12-12).
 - id: REQ-AI-001
   title: Repository instructions travel with the codebase
   statement: AGENTS.md, .github/copilot-instructions.md, path-specific instruction files, and REVIEW.md travel with the repository and define the mission, doctrine, prohibited actions, review checks, and status-update protocol for AI-assisted work.
@@ -1647,7 +1708,8 @@ requirements:
   - script
   - ci
   evidence: skill fixtures and governance tests
-  status: planned
+  status: verified
+  notes: All seven skills of the statement exist, and SkillTests read every skill folder and fail when one lacks a section for the purpose, the inputs, the tools, the read and write scope, the outputs, the failure behavior, or the prompt-injection controls (docs). The four auditor skills, the session boundary advisor, and the usage recorder run only commands that the CLI has, and fixtures compare their output with reviewed files (script). The governance and ci workflows run these tests on every pull request (ci). The test-plan evaluator runs trace only with --check (ADR-0047, checked 2026-12-01).
 - id: REQ-AI-003
   title: External skills require recorded review pinning and approval
   statement: No external skill is installed unless its publisher and license were reviewed, its exact commit was pinned, its content and tool use were read, its overlap with repository skills was assessed, and separate user approval was recorded.
@@ -1659,3 +1721,29 @@ requirements:
   - manual
   evidence: ai-skills review record
   status: verified
+- id: REQ-AI-004
+  title: Session boundaries are advised by a deterministic check
+  statement: Each session starts and ends with a deterministic check that reads the status file and the Git state and says whether the next task belongs in a fresh session or in the current one, names the handoff gaps that must close first, and prints the kickoff prompt. The rules are data in a policy file, a fresh session is the default at every work-package and phase boundary, and a bug fix is test-first on a fix branch, so every change, including the smallest, is made in an AI-paired session with the same Definition of Done.
+  source: planning-request
+  delivered-by:
+  - WP1.14
+  verification:
+  - unit
+  - script
+  - docs
+  evidence: session-policy tests, the skill fixture, and the session-boundary-advisor skill
+  status: verified
+  notes: WP1.14 delivers the whole requirement, and WP1.15 does not change it. The command, the policy file with its schema, the skill with two golden fixtures, and the tests that check every rule on facts that match and facts that do not exist, and AGENTS.md and /session-handoff call the check. The check is advice, so CI does not run it, and that every session really starts and ends with it is a practice that the resume and end-of-session protocols require and that each later handoff shows. ADR-0030 records the decision.
+- id: REQ-AI-005
+  title: AI usage is recorded for every session and estimated for the work that remains
+  statement: A ledger records for each session, work package, model, and reasoning effort the AI units, calls, tokens, peak context, model time, user turns, compactions, sub-agent share, and size of the change, with the history of earlier sessions back-filled from the session store. A deterministic command validates the ledger, renders a report by phase, work package, model, and effort, and estimates a range for each planned work package from the completed ones, so the AI credits of future phases can be estimated.
+  source: planning-request
+  delivered-by:
+  - WP1.15
+  verification:
+  - unit
+  - script
+  - docs
+  evidence: ledger validation tests, the generated usage report, and the ai-usage-recorder skill
+  status: verified
+  notes: WP1.15 delivers the whole requirement. The ledger docs/project/ai-usage.yaml has a JSON Schema that rejects any key that could hold text, and `governance usage validate` checks the rules that the schema cannot express (the phase and work package exist, windows are ordered and do not overlap, parts do not exceed totals, no slice is recorded twice, delivery has a work package, and every completed work package of a phase that has started has usage or a written waiver). `usage render` writes AI-USAGE.md by phase, work package, model, and effort, and `usage estimate` gives a range for each work package that remains from the completed ones, by size, with its method and its caveats. The skill /ai-usage-recorder holds the canonical session-store queries, and /session-handoff runs it. The history of Phase 0 (at phase level) and of WP1.0 to WP1.6 and WP1.14 is back-filled from the local session store on 2026-10-12, The estimate rests on nine completed work packages (eight back-filled on 2026-10-12, five of them windowed because their sessions held more than one, and WP1.15, which recorded its own session), so it is a planning aid and not a forecast. That every session records its usage is a practice that the end-of-session protocol requires, and CI fails when a completed work package has no record. When the local session store has no rows for a session (it had none after 2026-10-12), the skill reads the cloud store and records a derived usage row, which carries the prices that its AIU was computed with, an unknown effort, and no reasoning tokens, and which `usage validate` checks by computing the AIU again (tests tagged REQ-AI-005 cover each of those rules, the report and the estimate with derived usage, and the skill). ADR-0031 records the decisions, and the AIU is not converted to money.

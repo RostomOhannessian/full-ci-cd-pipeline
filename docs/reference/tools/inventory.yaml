@@ -26,7 +26,7 @@ entries:
     category: ai-agent
     tier: B
     lifecycle: adopt
-    usage: planned
+    usage: in-use
     introduced: phase-0
     purpose: Carries repository-wide and path-specific instructions that keep AI help aligned with project rules.
     license: service
@@ -36,12 +36,14 @@ entries:
       - https://docs.github.com/en/copilot/concepts/prompting/response-customization
       - https://docs.github.com/en/copilot/tutorials/customization-library/prompt-files
     adrs: []
+    notes: The repository-wide file is .github/copilot-instructions.md, and the path-scoped files are under .github/instructions (WP0.5).
+    detect: ["file:.github/copilot-instructions.md"]
   - id: copilot-skills
     name: GitHub Copilot custom skills
     category: ai-agent
     tier: B
     lifecycle: adopt
-    usage: planned
+    usage: in-use
     introduced: phase-1
     purpose: Packages repeatable repository tasks as reusable skills for auditors, documentation, and review flows.
     license: service
@@ -50,7 +52,9 @@ entries:
     sources:
       - https://docs.github.com/en/copilot/how-tos/copilot-sdk/features/skills
       - https://docs.github.com/en/copilot/tutorials/customization-library/prompt-files
-    adrs: []
+    adrs: ["0021", "0023", "0030", "0031", "0047"]
+    notes: Nine repository skills exist under .github/skills. WP0.5 added adr-assistant, tool-doc-author, and session-handoff, WP1.2 added advanced-security-auditor and blast-radius-evaluator, which wrap the governance CLI, WP1.3 added documentation-auditor, which wraps the documentation CLI, WP1.12 added test-plan-evaluator, which wraps governance trace in its read-only form (--check) and governance blast-radius and adds no command, WP1.14 added session-boundary-advisor, which wraps governance session and is also run by session-handoff, and WP1.15 added ai-usage-recorder, which reads the local session store (and, only when that has no rows for the session, the cloud store, as derived usage), appends the records of its own session to the AI usage ledger, and runs governance usage. The CLI-backed skills hold no write scope except the usage recorder, which writes only the ledger, and they have fixtures or checks that the tests run.
+    detect: ["file:.github/skills/*/SKILL.md"]
 
   # API contracts
   - id: kiota
@@ -75,19 +79,20 @@ entries:
     category: api-contract
     tier: C
     lifecycle: adopt
-    usage: planned
+    usage: in-use
     introduced: phase-1
-    purpose: Supplies the OpenAPI object model that the ASP.NET Core toolchain and conformance checks build on.
+    purpose: Supplies the OpenAPI object model that the ASP.NET Core toolchain and the contract tests build on.
     license: MIT
-    license-source: https://www.nuget.org/packages/Microsoft.OpenApi/3.10.2/license
-    version: "3.10.2"
+    license-source: https://www.nuget.org/packages/Microsoft.OpenApi/2.12.2/license
+    version: "2.12.2"
     repo: https://github.com/Microsoft/OpenAPI.NET
     sources:
       - https://github.com/Microsoft/OpenAPI.NET
       - https://www.nuget.org/packages/Microsoft.OpenApi
-      - https://github.com/Microsoft/OpenAPI.NET/releases/tag/v3.10.2
-    adrs: ["0017"]
-    notes: The latest package release is 3.10.2, but the plan pins the 2.x line because ASP.NET Core 10 uses it internally.
+      - https://github.com/Microsoft/OpenAPI.NET/releases/tag/v2.12.2
+    adrs: ["0017", "0027", "0042"]
+    notes: The latest package release is 3.10.2 (checked 2026-10-11), and the repository pins 2.12.2, because Microsoft.AspNetCore.OpenApi 10.0.12 depends on Microsoft.OpenApi from 2.12.0 and below 3.0.0, and the conformance check compares documents that this library wrote. The contract test project and, from WP1.10 (2026-11-04), Catalog.Api reference it with Microsoft.OpenApi.YamlReader, and the API reads its embedded copy of the authored contract with it to generate the served document. The library writes 3.1.1 for a document that declares 3.1.0, so the generator takes the declared version from the file.
+    detect: ["nuget:Microsoft.OpenApi"]
   - id: nswag
     name: NSwag
     category: api-contract
@@ -111,7 +116,7 @@ entries:
     category: api-contract
     tier: B
     lifecycle: adopt
-    usage: planned
+    usage: in-use
     introduced: phase-1
     purpose: Enforces API conformance and later blocks breaking contract changes between releases.
     license: Apache-2.0
@@ -122,40 +127,66 @@ entries:
       - https://github.com/oasdiff/oasdiff
       - https://github.com/oasdiff/oasdiff/releases/tag/v1.33.0
       - https://www.oasdiff.com/
-    adrs: ["0017"]
-  - id: openapi-linter
-    name: OpenAPI linter (decision deferred)
+    adrs: ["0017", "0027", "0042"]
+    notes: WP1.5 runs it as the digest-pinned tufin/oasdiff:v1.33.0 container of the contract-conformance service in tools/lint/compose.yaml. tools/ci/Test-ContractConformance.ps1 compares a served document with the authored contract and ignores descriptions, examples, and summaries, and its tests show that a changed constraint, a missing response, a renamed header, and a renamed endpoint all fail (checked 2026-10-11). WP1.10 generates the served document from the endpoints of the running host, and the ci job Build and test runs the script on it and blocks (2026-11-04, ADR-0042). WP4.1 adds the breaking-change comparison with the last released contract.
+    detect: ["image:tufin/oasdiff"]
+  - id: spectral
+    name: Spectral
     category: api-contract
     tier: B
-    lifecycle: assess
-    usage: planned
+    lifecycle: adopt
+    usage: in-use
     introduced: phase-1
-    purpose: Will lint the authored OpenAPI document once Phase 1 chooses a concrete linter.
-    license: n/a
-    license-source: https://docs.github.com/en/copilot/concepts/prompting/response-customization
-    version: n/a
+    purpose: Lints the authored OpenAPI contract with the repository's own rules, and fails a pull request that breaks one.
+    license: Apache-2.0
+    license-source: https://github.com/stoplightio/spectral/blob/develop/LICENSE
+    version: "6.17.0"
+    repo: https://github.com/stoplightio/spectral
     sources:
-      - https://www.openapis.org/
-      - https://learn.microsoft.com/en-us/aspnet/core/fundamentals/openapi/aspnetcore-openapi?view=aspnetcore-10.0
-    adrs: ["0017"]
-    notes: Placeholder canonical ID for a deferred choice among Redocly CLI, Spectral, or vacuum; no product is selected yet.
+      - https://github.com/stoplightio/spectral
+      - https://github.com/stoplightio/spectral/releases/tag/v6.17.0
+      - https://docs.stoplight.io/docs/spectral/9ffa04e052cc1-spectral-cli
+      - https://docs.stoplight.io/docs/spectral/e5b9616d6d50c-rulesets
+    adrs: ["0017", "0027"]
+    notes: WP1.5 runs it as the digest-pinned stoplight/spectral:6.17.0 container of the contract-lint service in tools/lint/compose.yaml, with the ruleset in contracts/openapi/spectral.yaml. Redocly CLI and vacuum were compared on the same contract and rules, and ADR-0027 records why Spectral won (checked 2026-10-11).
+    detect: ["image:stoplight/spectral"]
+  - id: microsoft-openapi-yamlreader
+    name: Microsoft.OpenApi.YamlReader
+    category: api-contract
+    tier: C
+    lifecycle: adopt
+    usage: in-use
+    introduced: phase-1
+    purpose: Reads the authored YAML contract into the OpenAPI object model for the contract tests.
+    license: MIT
+    license-source: https://www.nuget.org/packages/Microsoft.OpenApi.YamlReader/2.12.2/license
+    version: "2.12.2"
+    repo: https://github.com/Microsoft/OpenAPI.NET
+    sources:
+      - https://github.com/Microsoft/OpenAPI.NET
+      - https://www.nuget.org/packages/Microsoft.OpenApi.YamlReader/2.12.2
+    adrs: ["0017", "0027"]
+    notes: It pulls in SharpYaml 2.1.5 (MIT, checked 2026-10-11) as a transitive package. Only the contract test project references it, and no production project does.
+    detect: ["nuget:Microsoft.OpenApi.YamlReader"]
   - id: scalar
     name: Scalar
     category: api-contract
     tier: B
     lifecycle: adopt
-    usage: planned
+    usage: in-use
     introduced: phase-1
-    purpose: Hosts the dev-only API reference UI for the authored contract.
+    purpose: Hosts the dev-only API reference UI for the document that the running host generates.
     license: MIT
-    license-source: https://github.com/scalar/scalar
-    version: "release-2026-10-02-0962afc"
+    license-source: https://www.nuget.org/packages/Scalar.AspNetCore/2.18.7/license
+    version: "2.18.7"
     repo: https://github.com/scalar/scalar
     sources:
+      - https://www.nuget.org/packages/Scalar.AspNetCore
       - https://github.com/scalar/scalar
-      - https://github.com/scalar/scalar/releases/tag/release-2026-10-02-0962afc
       - https://guides.scalar.com/scalar/scalar-api-references/integrations/net-aspnet-core
-    adrs: ["0017"]
+    adrs: ["0017", "0042"]
+    notes: Catalog.Api references the NuGet package Scalar.AspNetCore 2.18.7 (MIT, no dependency on net10.0 besides the shared framework, checked 2026-11-04). Only the Development environment registers the viewer and the document, and a test proves that a Production host answers 404 for both. The viewer has a content policy of its own, and the strict policy of the API stays on every other response.
+    detect: ["nuget:Scalar.AspNetCore"]
 
   # CI services
   - id: github-actions
@@ -163,7 +194,7 @@ entries:
     category: ci-service
     tier: A
     lifecycle: adopt
-    usage: planned
+    usage: in-use
     introduced: phase-1
     purpose: Runs the repository's build, test, scan, release, and verification workflows.
     license: service
@@ -174,6 +205,8 @@ entries:
       - https://docs.github.com/en/actions/how-tos/deploy/configure-and-manage-deployments/manage-environments
       - https://docs.github.com/en/get-started/learning-about-github/githubs-plans
     adrs: ["0013"]
+    notes: Four workflows run today, all on pull requests to master and phase branches with a read-only default token, SHA-pinned actions, and explicit timeouts. They are docs (WP0.6 as docs-quality, and WP1.3), ci (WP1.1), governance (WP1.2), and devcontainer (WP1.4, which also runs weekly), and docs also runs nightly for external links. The governance workflow runs the status, traceability, security, and blast-radius checks, and its outputs are not consumed yet. Job selection arrives with WP2.2. One entry covers every GitHub-owned action, and each third-party action has its own entry. The first is devcontainers/ci (WP1.4).
+    detect: ["action:actions/*"]
   # Containers
   - id: docker-buildkit
     name: BuildKit
@@ -216,7 +249,7 @@ entries:
     category: data-store
     tier: A
     lifecycle: adopt
-    usage: planned
+    usage: in-use
     introduced: phase-1
     purpose: Stores the catalog, Keycloak, idempotency, and outbox data used by the sample system.
     license: proprietary, free developer edition for non-production use
@@ -226,25 +259,28 @@ entries:
       - https://www.microsoft.com/en-us/sql-server/sql-server-downloads
       - https://learn.microsoft.com/en-us/sql/linux/containers/deploy
       - https://go.microsoft.com/fwlink/?linkid=866658
-    adrs: ["0012", "0018", "0019"]
-    notes: The project uses SQL Server 2022 container images for teaching and testing and pins the exact digest at implementation time.
+    adrs: ["0012", "0018", "0019", "0026", "0033", "0034"]
+    notes: compose.yaml (WP1.4) runs the 2022-latest image at digest sha256:4402d880dd4c34bfa7d8705e56a86cd6c88da80a1f6bbbe741f999e76264a090, which reported server 16.0.4295.3 (RTM-CU27, Developer edition, x64) on 2026-10-10. Starting the container sets ACCEPT_EULA=Y, which accepts Microsoft's terms for the Developer edition, and those terms allow development and test use and not production use. The project uses the image for teaching and testing, links no SQL Server code, and does not redistribute the image. Microsoft documents SQL Server container images as supported only on x86-64 Linux hosts, with Rosetta 2, Prism, and QEMU not tested or supported (checked 2026-10-06). Measure memory from the container cgroup, because SQL Server's own memory views overstate it inside a container. With MSSQL_MEMORY_LIMIT_MB set to 2048, the idle stack measured about 1.1 GiB for this container (docker stats, 2026-10-10).
+    detect: ["image:mcr.microsoft.com/mssql/server"]
   - id: valkey
     name: Valkey
     category: data-store
     tier: A
     lifecycle: adopt
-    usage: planned
+    usage: in-use
     introduced: phase-1
     purpose: Supplies the distributed cache, backplane, and selected ephemeral coordination data.
     license: BSD-3-Clause
     license-source: https://github.com/valkey-io/valkey
-    version: "9.1.2"
+    version: "8.1"
     repo: https://github.com/valkey-io/valkey
     sources:
       - https://github.com/valkey-io/valkey
-      - https://github.com/valkey-io/valkey/releases/tag/9.1.2
+      - https://github.com/valkey-io/valkey/releases/tag/8.1.10
       - https://valkey.io/download/
-    adrs: ["0016"]
+    adrs: ["0016", "0026", "0038"]
+    notes: compose.yaml (WP1.4) pins the 8.1 long-term-support line at digest sha256:640c5e62cea04b6d6f2084232651d0cc70362d31f4f805e7be94dbed6855e8f2 (server 8.1.10 in spike 1.b, checked 2026-10-06), and 9.1.2 is the current line. Spike 1.b (2026-10-06) ran the same two-host cache tests against both lines with identical results, so either works as the L2 and backplane. The Testcontainers .NET project has no Valkey module, so the tests of WP1.9 start the pinned image from compose.yaml with the generic container builder (checked 2026-11-03). The application user of the stack names the keys v2:catalog:dev:* and the channel catalog:dev.Backplane:v2 and 14 commands, which ValkeyAclTests verified against a real server without a denial in the ACL log (ADR-0038, checked 2026-11-03).
+    detect: ["image:valkey/valkey"]
 
   # Developer environment
   - id: aspire
@@ -262,7 +298,7 @@ entries:
     sources:
       - https://github.com/dotnet/aspire
       - https://github.com/dotnet/aspire/releases/tag/v13.6.0
-      - https://learn.microsoft.com/en-us/dotnet/aspire/whats-new/dotnet-aspire-13
+      - https://learn.microsoft.com/en-us/dotnet/aspire/get-started/aspire-overview
     adrs: ["0019"]
     notes: Held because Docker Compose already covers the API-only path and the full platform path still needs Kubernetes, so Aspire adds overlap without solving the core teaching goal.
   - id: codespaces
@@ -279,13 +315,14 @@ entries:
     sources:
       - https://docs.github.com/en/billing/concepts/product-billing/github-codespaces
       - https://docs.github.com/en/codespaces/overview
-    adrs: ["0019"]
+    adrs: ["0019", "0025"]
+    notes: The Dev Container carries hostRequirements for 4 cores and 16 GB (WP1.4), which is the smallest machine that plan section 12 names for the api profile. Nobody has opened it in Codespaces yet, so the usage stays planned until a maintainer does, and the page is written then. The devcontainer workflow proves the same Dev Container on a hosted runner.
   - id: dev-containers
     name: Dev Container specification
     category: dev-environment
     tier: B
     lifecycle: adopt
-    usage: planned
+    usage: in-use
     introduced: phase-1
     purpose: Defines the reproducible local development environment used by the repo and its Codespaces image.
     license: CC-BY-4.0
@@ -295,15 +332,17 @@ entries:
     sources:
       - https://github.com/devcontainers/spec
       - https://containers.dev/
-    adrs: ["0019"]
+    adrs: ["0019", "0025"]
+    notes: A specification, not software. Its license covers the specification text only. The Dev Container is in .devcontainer (WP1.4), and it is built with the Dev Containers CLI 0.89.0 (MIT, checked 2026-10-10), which the devcontainers/ci action runs in CI and which generated the feature lock file.
+    detect: ["file:.devcontainer/devcontainer.json"]
   - id: docker-compose
     name: Docker Compose
     category: dev-environment
     tier: B
     lifecycle: adopt
-    usage: planned
-    introduced: phase-1
-    purpose: Starts the API-only stack for onboarding, local smoke tests, and identity bootstrap.
+    usage: in-use
+    introduced: phase-0
+    purpose: Runs the repository's pinned lint containers, and starts the API-only stack for onboarding, local smoke tests, and identity bootstrap.
     license: Apache-2.0
     license-source: https://github.com/docker/compose
     version: "v5.6.0"
@@ -312,15 +351,17 @@ entries:
       - https://github.com/docker/compose
       - https://github.com/docker/compose/releases/tag/v5.6.0
       - https://docs.docker.com/compose/
-    adrs: ["0019"]
+    adrs: ["0019", "0026"]
+    notes: tools/lint/compose.yaml defines the documentation and secret-scan checks (WP0.6 and WP1.3), and compose.yaml at the root defines the API-only stack (WP1.4). The stack uses inline configs, which need Compose 2.23 or newer, and dev doctor checks for it. On 2026-10-10 the Dev Container ran Compose 2.40.3 and Docker Desktop ran 5.5.1. On 2026-12-12 Docker Desktop ran v5.8.1, which is the latest release (published 2026-11-27, checked 2026-12-12), and the Dev Container job downloads the latest docker-compose when it runs, so the version that runs moves without a change to the repository (the job failed twice on 2026-12-01 with a transient checksum error on 5.8.1). The version field of this entry is the release that the entry was verified against, and it is not a pin.
+    detect: ["file:**/compose*.y*ml"]
   - id: mise
     name: mise
     category: dev-environment
-    tier: B
-    lifecycle: assess
-    usage: planned
-    introduced: phase-1
-    purpose: Is one candidate for the verified developer tool installer mentioned in the Phase 1 environment plan.
+    tier: n/a
+    lifecycle: hold
+    usage: evaluated-only
+    introduced: n/a
+    purpose: Was evaluated as the verified developer tool installer for the Phase 1 environment before ADR-0024 chose a custom installer.
     license: MIT
     license-source: https://github.com/jdx/mise
     version: "v2026.10.2"
@@ -329,14 +370,14 @@ entries:
       - https://github.com/jdx/mise
       - https://github.com/jdx/mise/releases/tag/v2026.10.2
       - https://mise.jdx.dev/
-    adrs: []
-    notes: The repository has not yet decided between mise and a custom verified installer, so this remains an assessed option.
+    adrs: ["0024"]
+    notes: Held, not rejected for its quality. mise would be a fourth native prerequisite beside Git, Docker, and the .NET SDK, which REQ-DX-002 forbids, and the installer needs only PowerShell, which the repository already restores as a local tool. ADR-0024 lists the revisit triggers, and the first is a need for many binary tools on every platform, which Phase 3 may bring.
   - id: powershell
     name: PowerShell
     category: dev-environment
     tier: B
     lifecycle: adopt
-    usage: planned
+    usage: in-use
     introduced: phase-1
     purpose: Drives the local developer scripts, doctor checks, and governance automation used across the repo.
     license: MIT
@@ -347,7 +388,135 @@ entries:
       - https://github.com/PowerShell/PowerShell
       - https://github.com/PowerShell/PowerShell/releases/tag/v7.6.6
       - https://learn.microsoft.com/en-us/powershell/
-    adrs: ["0019"]
+    adrs: ["0019", "0025"]
+    notes: PowerShell 7.6.6 is a local .NET tool in .config/dotnet-tools.json (WP1.4), restored from nuget.org with the required repository signature, so the native prerequisites stay Git, Docker, and the .NET SDK. The dev and dev.cmd shims start it as dotnet pwsh.
+    detect: ["dotnet-tool:powershell"]
+  - id: dev-command
+    name: The dev command
+    category: dev-environment
+    tier: B
+    lifecycle: adopt
+    usage: in-use
+    introduced: phase-1
+    purpose: Is the single local entry point for setup, build and test, documentation, and the API-only stack, and installs the pinned script tools after checking their checksums.
+    license: Apache-2.0
+    license-source: https://github.com/RostomOhannessian/full-ci-cd-pipeline/blob/master/LICENSE
+    version: n/a
+    repo: https://github.com/RostomOhannessian/full-ci-cd-pipeline
+    sources:
+      - https://github.com/RostomOhannessian/full-ci-cd-pipeline/tree/master/scripts
+    adrs: ["0024", "0025"]
+    notes: First-party code in scripts, written in PowerShell with Pester tests and PSScriptAnalyzer (WP1.4). It includes the verified installer for tools/versions.yaml, which ADR-0024 chose over mise. The commands for the platform and Terraform arrive in Phase 3.
+    detect: ["file:scripts/dev.ps1"]
+  - id: devcontainer-feature-docker-in-docker
+    name: Docker-in-Docker Dev Container feature
+    category: dev-environment
+    tier: C
+    lifecycle: adopt
+    usage: in-use
+    introduced: phase-1
+    purpose: Runs a Docker daemon inside the Dev Container, so Compose, kind, and Testcontainers work without sharing the host's Docker socket.
+    license: MIT
+    license-source: https://github.com/devcontainers/features/blob/main/LICENSE
+    version: "4.1.3"
+    repo: https://github.com/devcontainers/features
+    sources:
+      - https://github.com/devcontainers/features/tree/main/src/docker-in-docker
+      - https://containers.dev/features
+    adrs: ["0025"]
+    notes: Major version 4 is pinned in .devcontainer/devcontainer.json, and the lock file pins 4.1.3 by digest (checked 2026-10-10). The feature runs the container privileged, which is the cost of an isolated daemon, and ADR-0025 and the threat model record it.
+    detect: ["feature:ghcr.io/devcontainers/features/docker-in-docker"]
+  - id: devcontainer-feature-github-cli
+    name: GitHub CLI Dev Container feature
+    category: dev-environment
+    tier: C
+    lifecycle: adopt
+    usage: in-use
+    introduced: phase-1
+    purpose: Installs the GitHub CLI in the Dev Container, for the maintainer's pull request and Issue work.
+    license: MIT
+    license-source: https://github.com/devcontainers/features/blob/main/LICENSE
+    version: "1.1.3"
+    repo: https://github.com/devcontainers/features
+    sources:
+      - https://github.com/devcontainers/features/tree/main/src/github-cli
+      - https://containers.dev/features
+    adrs: ["0025"]
+    notes: Major version 1 is pinned in .devcontainer/devcontainer.json, and the lock file pins 1.1.3 by digest (checked 2026-10-10). The feature installs the latest GitHub CLI release unless a version is set, and the tool itself is the github-cli entry.
+    detect: ["feature:ghcr.io/devcontainers/features/github-cli"]
+  - id: dotnet-devcontainer-image
+    name: Microsoft .NET Dev Container image
+    category: container
+    tier: C
+    lifecycle: adopt
+    usage: in-use
+    introduced: phase-1
+    purpose: Is the base of the Dev Container, with the .NET SDK, Git, PowerShell, and a non-root user.
+    license: MIT
+    license-source: https://github.com/devcontainers/images/blob/main/LICENSE
+    version: "10.0"
+    repo: https://github.com/devcontainers/images
+    sources:
+      - https://github.com/devcontainers/images/tree/main/src/dotnet
+      - https://mcr.microsoft.com/en-us/artifact/mar/devcontainers/dotnet
+    adrs: ["0025"]
+    notes: .devcontainer/Dockerfile pins mcr.microsoft.com/devcontainers/dotnet 10.0 at digest sha256:694076b55f447d4b9f5b49bc6616c2e904d63e1a61e43680b2bbea46011b6783, which carried SDK 10.0.401 on Ubuntu 24.04 on 2026-10-10. The image contains software under other licenses, as every Linux distribution image does, and the repository links none of it.
+    detect: ["image:mcr.microsoft.com/devcontainers/dotnet"]
+  - id: dotnet-sdk-image
+    name: Microsoft .NET SDK image
+    category: container
+    tier: C
+    lifecycle: adopt
+    usage: in-use
+    introduced: phase-1
+    purpose: Runs the mutation tests in Linux, where Stryker.NET can start, with the SDK that global.json pins.
+    license: MIT
+    license-source: https://github.com/dotnet/dotnet-docker/blob/main/LICENSE
+    version: "10.0.401"
+    repo: https://github.com/dotnet/dotnet-docker
+    sources:
+      - https://github.com/dotnet/dotnet-docker
+      - https://mcr.microsoft.com/en-us/artifact/mar/dotnet/sdk
+      - https://hub.docker.com/r/microsoft/dotnet-sdk
+    adrs: ["0018", "0029"]
+    notes: tools/lint/compose.yaml pins mcr.microsoft.com/dotnet/sdk 10.0.401 at digest sha256:e70cdb7f80b0348f5cb85f19a8f670fca061f033d57eed12fa003d58b0e06317, the image that spike 1.c ran Stryker.NET in. The image contains software under other licenses, as every Linux distribution image does, and the repository links none of it. The mutation and the linux-tests services use it (WP1.8 added the second), and the mutation service needs the network to restore packages.
+    detect: ["image:mcr.microsoft.com/dotnet/sdk"]
+  - id: devcontainers-ci
+    name: devcontainers/ci
+    category: ci-service
+    tier: C
+    lifecycle: adopt
+    usage: in-use
+    introduced: phase-1
+    purpose: Builds the Dev Container on a hosted runner and runs the onboarding commands in it.
+    license: MIT
+    license-source: https://github.com/devcontainers/ci/blob/main/LICENSE
+    version: "v0.3.1900000450"
+    repo: https://github.com/devcontainers/ci
+    sources:
+      - https://github.com/devcontainers/ci
+      - https://github.com/devcontainers/ci/releases/tag/v0.3.1900000450
+      - https://github.com/devcontainers/ci/blob/main/docs/github-action.md
+    adrs: ["0025"]
+    notes: A third-party action, pinned by commit SHA 513af61f4de4f75d37e4438f184ba4358f0fc1ca in .github/workflows/devcontainer.yml (release v0.3.1900000450, published 2026-06-01, checked 2026-10-10), with push set to never and a read-only token. It is maintained under the devcontainers organization, which GitHub lists as a verified creator (checked 2026-10-10), so the repository's Actions allow-list for verified creators admits it without a settings change. ADR-0025 records why it was chosen over calling the Dev Containers CLI directly.
+    detect: ["action:devcontainers/ci"]
+  - id: github-cli
+    name: GitHub CLI
+    category: dev-environment
+    tier: B
+    lifecycle: adopt
+    usage: in-use
+    introduced: phase-0
+    purpose: Gives the maintainer a signed-in command line for GitHub, and carries the requests of governance github-sync.
+    license: MIT
+    license-source: https://github.com/cli/cli/blob/trunk/LICENSE
+    version: "2.102.0"
+    repo: https://github.com/cli/cli
+    sources:
+      - https://github.com/cli/cli
+      - https://cli.github.com/manual/gh_api
+    adrs: ["0021"]
+    notes: The version is the one that ran the WP1.2 evidence on 2026-10-08. github-sync passes arguments to gh as a list and sends bodies through standard input, so the tool stores no token. It needs gh api --paginate --slurp, which gh 2.48 and later provide, and --apply refuses to run in GitHub Actions.
 
   # Documentation tools
   - id: cspell
@@ -355,7 +524,7 @@ entries:
     category: docs-tool
     tier: B
     lifecycle: adopt
-    usage: planned
+    usage: in-use
     introduced: phase-1
     purpose: Catches spelling drift in docs, prompts, and configuration files before publication.
     license: MIT
@@ -367,12 +536,14 @@ entries:
       - https://github.com/streetsidesoftware/cspell/releases/tag/v10.3.6
       - https://cspell.org/
     adrs: ["0005"]
+    notes: Runs from the digest-pinned ghcr.io/streetsidesoftware/cspell image in tools/lint/compose.yaml (WP1.3). The configuration is cspell.json, and the project dictionary is .cspell/project-words.txt.
+    detect: ["image:ghcr.io/streetsidesoftware/cspell"]
   - id: docfx
     name: DocFX
     category: docs-tool
     tier: A
     lifecycle: adopt
-    usage: planned
+    usage: in-use
     introduced: phase-1
     purpose: Builds the public documentation site and API reference for the teaching repository.
     license: MIT
@@ -384,12 +555,31 @@ entries:
       - https://github.com/dotnet/docfx/releases/tag/v2.81.0
       - https://dotnet.github.io/docfx/
     adrs: ["0005"]
+    notes: Installed as a local tool from .config/dotnet-tools.json (WP1.3). docfx.json builds the site with the modern template and treats warnings as errors, and the API reference comes from the XML documentation of the projects under src. The pages workflow publishes the same build from master under a work-in-progress banner that a template layer adds (WP1.13, ADR-0051), once the maintainer enables Pages.
+    detect: ["dotnet-tool:docfx"]
+  - id: documentation-auditor
+    name: Documentation.Auditor
+    category: docs-tool
+    tier: B
+    lifecycle: adopt
+    usage: in-use
+    introduced: phase-1
+    purpose: Checks the tool inventory against the tools the repository uses, the tool pages against their tier, and every Markdown page for front matter, freshness, tested commands, includes, and diagrams.
+    license: Apache-2.0
+    license-source: https://github.com/RostomOhannessian/full-ci-cd-pipeline/blob/master/LICENSE
+    version: n/a
+    repo: https://github.com/RostomOhannessian/full-ci-cd-pipeline
+    sources:
+      - https://github.com/RostomOhannessian/full-ci-cd-pipeline/tree/master/tools
+    adrs: ["0004", "0005", "0023"]
+    notes: First-party code in tools/Documentation.Auditor, built as the documentation command from the repository's own source, so a pull request that changes it is audited by the changed tool. It compiles a few shared source files from tools/Governance.Auditor, so a change to one of them changes both tools. The policy it enforces is governance/policies/documentation-policy.yaml, and the inventory schema is docs/reference/tools/inventory.schema.json. The docs workflow runs it on every pull request, and the documentation-auditor skill wraps it.
+    detect: ["file:tools/Documentation.Auditor/Documentation.Auditor.csproj"]
   - id: git-cliff
     name: git-cliff
     category: docs-tool
     tier: B
     lifecycle: adopt
-    usage: planned
+    usage: in-use
     introduced: phase-1
     purpose: Generates the human-readable changelog and release notes from reviewed history.
     license: Apache-2.0
@@ -400,14 +590,16 @@ entries:
       - https://github.com/orhun/git-cliff
       - https://github.com/orhun/git-cliff/releases/tag/v2.14.2
       - https://git-cliff.org/
-    adrs: ["0005"]
+    adrs: ["0052"]
+    notes: Runs from the digest-pinned ghcr.io/orhun/git-cliff/git-cliff image through the release-notes service of tools/lint/compose.yaml, with cliff.toml and no network, and writes docs/releases/v0.1.0.md (WP1.13, ADR-0052). Release v2.14.2 is Apache-2.0, not archived, and has a .sha512 and a .sig file for each archive (checked 2026-12-12).
+    detect: ["image:ghcr.io/orhun/git-cliff/git-cliff"]
   - id: lychee
     name: lychee
     category: docs-tool
     tier: B
     lifecycle: adopt
-    usage: planned
-    introduced: phase-1
+    usage: in-use
+    introduced: phase-0
     purpose: Verifies internal and external links across the documentation set.
     license: Apache-2.0
     license-source: https://github.com/lycheeverse/lychee
@@ -418,13 +610,15 @@ entries:
       - https://github.com/lycheeverse/lychee/releases/tag/lychee-v0.24.2
       - https://lychee.cli.rs/
     adrs: ["0005"]
+    notes: Runs from the digest-pinned lycheeverse/lychee image in tools/lint/compose.yaml. lychee.toml checks internal links and anchors offline on every pull request (WP0.6), and lychee-external.toml checks external links in the nightly workflow (WP1.3).
+    detect: ["image:lycheeverse/lychee"]
   - id: markdownlint-cli2
     name: markdownlint-cli2
     category: docs-tool
     tier: B
     lifecycle: adopt
-    usage: planned
-    introduced: phase-1
+    usage: in-use
+    introduced: phase-0
     purpose: Enforces the repository's Markdown house style and heading structure.
     license: MIT
     license-source: https://github.com/DavidAnson/markdownlint-cli2
@@ -435,12 +629,14 @@ entries:
       - https://www.npmjs.com/package/markdownlint-cli2
       - https://github.com/DavidAnson/markdownlint-cli2/blob/main/README.md
     adrs: ["0005"]
+    notes: Runs from the digest-pinned davidanson/markdownlint-cli2 image in tools/lint/compose.yaml (WP0.6). The rules are in .markdownlint-cli2.jsonc.
+    detect: ["image:davidanson/markdownlint-cli2"]
   - id: mermaid-cli
     name: Mermaid CLI
     category: docs-tool
     tier: B
     lifecycle: adopt
-    usage: planned
+    usage: in-use
     introduced: phase-1
     purpose: Renders diagrams in CI so documentation pages and artifacts can embed checked visuals.
     license: MIT
@@ -452,22 +648,27 @@ entries:
       - https://github.com/mermaid-js/mermaid-cli/releases/tag/12.0.0
       - https://www.npmjs.com/package/@mermaid-js/mermaid-cli
     adrs: ["0005"]
+    notes: Runs from the digest-pinned ghcr.io/mermaid-js/mermaid-cli/mermaid-cli image through tools/lint/check-diagrams.sh (WP1.3). It renders every diagram and fails on a syntax error, and the Documentation.Auditor checks the accessible title and description that mermaid-cli does not require.
+    detect: ["image:ghcr.io/mermaid-js/mermaid-cli/mermaid-cli"]
   # .NET libraries
   - id: asp-versioning
     name: Asp.Versioning
     category: dotnet-library
     tier: C
     lifecycle: adopt
-    usage: planned
+    usage: in-use
     introduced: phase-1
     purpose: Implements explicit API version routing and OpenAPI grouping for the catalog API.
     license: MIT
     license-source: https://www.nuget.org/packages/Asp.Versioning.Http/10.2.3/license
     version: "10.2.3"
+    repo: https://github.com/dotnet/aspnet-api-versioning
     sources:
       - https://www.nuget.org/packages/Asp.Versioning.Http
       - https://dotnet.github.io/aspnet-api-versioning
-    adrs: ["0017"]
+    adrs: ["0017", "0041"]
+    notes: Catalog.Api uses Asp.Versioning.Http for the version segment of the path and for the api-supported-versions header, from WP1.10 (checked 2026-11-04). Its one dependency on net10.0 is Asp.Versioning.Abstractions 10.2.1, which is MIT licensed too. It reports the versions when an endpoint runs, so ApiVersionReportMiddleware reports them on the answers that a middleware writes before the endpoint, such as a 401. The OpenAPI grouping package Asp.Versioning.Mvc.ApiExplorer is not used, because the served document is built to match the authored contract (WP1.10, third pull request).
+    detect: ["nuget:Asp.Versioning.Http"]
   - id: automapper
     name: AutoMapper
     category: dotnet-library
@@ -489,24 +690,26 @@ entries:
     category: dotnet-library
     tier: A
     lifecycle: adopt
-    usage: planned
+    usage: in-use
     introduced: phase-1
     purpose: Maps aggregates to SQL Server and hosts migrations, idempotency, and outbox persistence.
     license: MIT
-    license-source: https://github.com/dotnet/efcore
-    version: "v10.0.12"
+    license-source: https://www.nuget.org/packages/Microsoft.EntityFrameworkCore.SqlServer/10.0.14/license
+    version: "10.0.14"
     repo: https://github.com/dotnet/efcore
     sources:
       - https://github.com/dotnet/efcore
-      - https://github.com/dotnet/efcore/releases/tag/v10.0.12
+      - https://github.com/dotnet/efcore/releases/tag/v10.0.14
       - https://learn.microsoft.com/en-us/ef/core/
-    adrs: ["0012", "0018"]
+    adrs: ["0012", "0018", "0033"]
+    notes: WP1.8 uses the SQL Server provider and the design-time package 10.0.14 (checked 2026-11-02), with the dotnet-ef local tool at the same version for migrations, the bundle, and the idempotent script. The provider depends on Microsoft.Data.SqlClient 6.1.7, and the solution pins 7.1.1 (see the sqlclient entry). EF Core 10.0.14 cannot bind a constructor parameter to a complex property, so the price of a product is set after the constructor runs (ADR-0033). The design-time package never reaches a consumer of the project (PrivateAssets all).
+    detect: ["nuget:Microsoft.EntityFrameworkCore.SqlServer", "nuget:Microsoft.EntityFrameworkCore.Design", "dotnet-tool:dotnet-ef"]
   - id: fluentvalidation
     name: FluentValidation
     category: dotnet-library
     tier: C
     lifecycle: adopt
-    usage: planned
+    usage: in-use
     introduced: phase-1
     purpose: Centralizes command and request validation in the application layer.
     license: Apache-2.0
@@ -515,13 +718,15 @@ entries:
     sources:
       - https://www.nuget.org/packages/FluentValidation
       - https://fluentvalidation.net/
-    adrs: ["0018"]
+    adrs: ["0018", "0032"]
+    notes: The validation decorator of Catalog.CrossCutting uses it from WP1.7 (checked 2026-11-01). It is Apache-2.0 and has no dependency on net8.0 or later. Version 12.2.0 was released on 2026-10-10, and the repository keeps the planned 12.1.1 until Dependabot proposes the update. Plan section 11.2 also names FluentValidation as a library that may get a tier A or B page, and this inventory keeps tier C until the maintainer decides.
+    detect: ["nuget:FluentValidation"]
   - id: fusioncache
     name: FusionCache
     category: dotnet-library
     tier: A
-    lifecycle: trial
-    usage: planned
+    lifecycle: adopt
+    usage: in-use
     introduced: phase-1
     purpose: Provides the L1, L2, and backplane caching behavior behind the catalog cache port.
     license: MIT
@@ -532,8 +737,9 @@ entries:
       - https://github.com/ZiggyCreatures/FusionCache
       - https://www.nuget.org/packages/ZiggyCreatures.FusionCache
       - https://raw.githubusercontent.com/ZiggyCreatures/FusionCache/main/docs/MicrosoftHybridCache.md
-    adrs: ["0016"]
-    notes: Trial because Valkey compatibility of the Redis backplane is an inference from the protocol, not a certified combination. WP1.0 proves it with a spike and WP1.9 with two-host tests.
+    adrs: ["0016", "0038", "0039"]
+    notes: Adopted when the close-out of WP1.9 accepted ADR-0016 (2026-11-03), after it had been on trial since WP1.9 began. The family is four packages at 2.9.0, the newest release (checked 2026-11-03), all MIT licensed in their nuspec files. ZiggyCreatures.FusionCache and its System.Text.Json serializer are in Catalog.CrossCutting, and the Redis backplane is in Catalog.Infrastructure. Valkey compatibility of the Redis backplane is not certified upstream, but spike 1.b (2026-10-06) proved it functionally against Valkey 8.1.10 and 9.1.2, and WP1.9 ran two nodes and two hosts against the pinned Valkey with the ACL user of the stack (ADR-0038, ADR-0039). The circuit breaker durations default to zero, which turns them off, so the settings of the cache validate that they are positive. L2 keys carry a v2 prefix and the backplane channel is named from BackplaneChannelPrefix. FusionCache computes the expiration of an entry and the timestamp of a tag removal from the wall clock, so no fake clock reaches them, and the clocks of the nodes must agree. RemoveByTagAsync writes a marker and does not delete the entries. With a circuit breaker open, a call is skipped without an exception, so the adapter reads the breaker events to tell a removal that is complete from one that is not. The backplane breaker opens when a publish fails and not when the shared cache fails.
+    detect: ["nuget:ZiggyCreatures.FusionCache*"]
   - id: hybridcache
     name: Microsoft HybridCache
     category: dotnet-library
@@ -588,25 +794,43 @@ entries:
     category: dotnet-library
     tier: B
     lifecycle: adopt
-    usage: planned
+    usage: in-use
     introduced: phase-1
-    purpose: Emits traces, metrics, and logs from the API and its supporting jobs.
+    purpose: Emits traces, metrics, and logs from the API, with the SDK in the composition root and the export over OTLP.
     license: Apache-2.0
     license-source: https://github.com/open-telemetry/opentelemetry-dotnet
-    version: "core-1.19.1"
+    version: "core-1.20.1"
     repo: https://github.com/open-telemetry/opentelemetry-dotnet
     sources:
       - https://github.com/open-telemetry/opentelemetry-dotnet
-      - https://github.com/open-telemetry/opentelemetry-dotnet/releases/tag/core-1.19.1
+      - https://github.com/open-telemetry/opentelemetry-dotnet/releases/tag/core-1.20.1
+      - https://www.nuget.org/packages/OpenTelemetry/1.20.1
       - https://opentelemetry.io/docs/languages/dotnet/
-    adrs: []
-    notes: The core SDK and the ASP.NET Core and SqlClient instrumentations are stable. The EF Core (1.19.1-beta.1) and StackExchange.Redis (1.19.0-beta.1) instrumentation packages have never had a stable release, so pin them exactly and review them on every upgrade.
+    adrs: ["0043"]
+    notes: Only Catalog.Api references the SDK, from WP1.11, and the tests of the API reference the in-memory exporter (ADR-0043). 1.20.1 is the newest stable release of the SDK, the OTLP exporter, the hosting package, and the instrumentation of ASP.NET Core, HttpClient, SqlClient, and the runtime, published 2026-10-20 and 2026-10-21 (checked 2026-11-04). A 1.21.0 release candidate exists (2026-10-28), and the repository stays on the stable line. The instrumentation of EF Core and of StackExchange.Redis has never had a stable release, and both are pinned exactly at 1.20.1-beta.1, so a person reads their release notes on every upgrade, and TelemetryPackageTests fail when either pin is a range, is a stable version, or is not on the release of the SDK. OpenTelemetry.Exporter.InMemory 1.20.1 is used by the tests only. Every package of the family that the repository references is Apache-2.0 licensed in its nuspec (checked 2026-11-04).
+    detect: ["nuget:OpenTelemetry*"]
+  - id: sqlclient-sni-runtime
+    name: Microsoft.Data.SqlClient.SNI.runtime
+    category: dotnet-library
+    tier: C
+    lifecycle: adopt
+    usage: in-use
+    introduced: phase-1
+    purpose: Holds the native Windows networking library that Microsoft.Data.SqlClient depends on, so the driver runs on a Windows host.
+    license: Microsoft Software License Terms
+    license-source: https://www.nuget.org/packages/Microsoft.Data.SqlClient.SNI.runtime/7.1.0/license
+    version: "7.1.0"
+    sources:
+      - https://www.nuget.org/packages/Microsoft.Data.SqlClient.SNI.runtime/7.1.0
+      - https://aka.ms/sqlclientproject
+    adrs: ["0004", "0020"]
+    notes: The package is the one native part of the SQL Server driver. It was the only package that the gate could not map to an allowed license when WP1.8 added SqlClient (checked 2026-11-03). It holds native Windows libraries only (runtimes/win-x64, win-x86, and win-arm64) under Microsoft Software License Terms, which are not OSI-approved. The terms allow use to develop and test applications, and distribution of the object code only inside an application with protective terms for distributors and users and an indemnity for Microsoft (checked 2026-11-03 in the package's LICENSE.txt). It is acceptable here only because no shipped artifact contains it. The Phase 2 images are Linux-only, and a publish for a Linux runtime identifier does not copy it (checked 2026-11-03 on a real publish). ADR-0004 records the exception for this exact package and version, the conditions that end it, and which checks are enforced today and which are planned. WP1.8 adds the dependency, as a transitive package of SqlClient (checked 2026-11-03).
   - id: sqlclient
     name: Microsoft.Data.SqlClient
     category: dotnet-library
     tier: C
     lifecycle: adopt
-    usage: planned
+    usage: in-use
     introduced: phase-1
     purpose: Connects the API, migrator, and tests to SQL Server.
     license: MIT
@@ -615,7 +839,204 @@ entries:
     sources:
       - https://www.nuget.org/packages/Microsoft.Data.SqlClient
       - https://aka.ms/sqlclientproject
-    adrs: ["0018"]
+    adrs: ["0018", "0033"]
+    notes: Spikes 1.d and 1.e (2026-10-06) ran 7.1.1 with EF Core 10.0.12 without warnings, and WP1.8 runs it with 10.0.14 (checked 2026-11-02). A connection interceptor can set the connection string with a rotated credential before each open while pooling stays on, and SqlConnection.ClearPool on a connection built from the old credential's string clears the old pool. The pool key is the full connection string, so build the string with one shared helper. The loaded assembly reports version 7.0.0.0 for package 7.1.1. It does not support the invariant globalization mode, so the test project of the persistence layer turns that mode off. Version 7.1.1 depends on System.Security.Cryptography.Pkcs 9.0.18, which has two advisories (GHSA-2fmv-rv2c-59x7 and GHSA-846f-f764-76mx, patched in 9.0.21 and 10.0.13), so Directory.Packages.props pins that transitive package to 10.0.14 (ADR-0020, ADR-0033). The package also depends on Microsoft.Data.SqlClient.SNI.runtime 7.1.0, a native Windows library under Microsoft Software License Terms. The license exception for it is the amendment of 2026-11-03 to ADR-0004, and the entry sqlclient-sni-runtime records it (checked 2026-11-03). WP1.8 verified the credential rotation of spike 1.e against a real server. The new connections switch while the pool is reused, `SqlConnection.ClearPool` on the string of the old credential ends the sessions of the old login, a connection in use is not interrupted, and a failed migration attempt by one identity can leave the EF Core migration lock in a pooled session (ADR-0037, checked 2026-11-02).
+    detect: ["nuget:Microsoft.Data.SqlClient"]
+  - id: system-security-cryptography-pkcs
+    name: System.Security.Cryptography.Pkcs
+    category: dotnet-library
+    tier: C
+    lifecycle: adopt
+    usage: in-use
+    introduced: phase-1
+    purpose: Holds a transitive dependency of SqlClient at a patched version, so the restore passes the vulnerability audit.
+    license: MIT
+    license-source: https://www.nuget.org/packages/System.Security.Cryptography.Pkcs/10.0.14/license
+    version: "10.0.14"
+    sources:
+      - https://www.nuget.org/packages/System.Security.Cryptography.Pkcs
+      - https://github.com/advisories/GHSA-846f-f764-76mx
+      - https://github.com/advisories/GHSA-2fmv-rv2c-59x7
+    adrs: ["0020", "0033"]
+    notes: The repository never calls this package. Microsoft.Data.SqlClient 7.1.1 depends on version 9.0.18, which has two advisories (GHSA-2fmv-rv2c-59x7, moderate, and GHSA-846f-f764-76mx, high, patched in 9.0.21 and 10.0.13), and NuGet audit fails the restore on them. Directory.Packages.props pins it to 10.0.14, the version that matches the runtime of the solution, through central transitive pinning (ADR-0020). Remove the pin when a SqlClient release depends on a patched version (checked 2026-11-02).
+    detect: ["nuget:System.Security.Cryptography.Pkcs"]
+  - id: microsoft-extensions-hosting-abstractions
+    name: Microsoft.Extensions.Hosting.Abstractions
+    category: dotnet-library
+    tier: C
+    lifecycle: adopt
+    usage: in-use
+    introduced: phase-1
+    purpose: Provides the BackgroundService base class that runs the outbox processor and its cleanup inside the host.
+    license: MIT
+    license-source: https://www.nuget.org/packages/Microsoft.Extensions.Hosting.Abstractions/10.0.14/license
+    version: "10.0.14"
+    sources:
+      - https://www.nuget.org/packages/Microsoft.Extensions.Hosting.Abstractions
+      - https://learn.microsoft.com/dotnet/core/extensions/workers
+    adrs: ["0035"]
+    notes: The package holds only the abstractions of the generic host, so Catalog.Infrastructure does not depend on the host itself. The version matches EF Core 10.0.14 and the runtime of the solution (checked 2026-11-02).
+    detect: ["nuget:Microsoft.Extensions.Hosting.Abstractions"]
+  - id: stackexchange-redis
+    name: StackExchange.Redis
+    category: dotnet-library
+    tier: C
+    lifecycle: adopt
+    usage: in-use
+    introduced: phase-1
+    purpose: Opens the connections to Valkey for the shared cache and for the backplane, over the Redis protocol.
+    license: MIT
+    license-source: https://www.nuget.org/packages/StackExchange.Redis/2.10.1/license
+    version: "2.10.1"
+    repo: https://github.com/StackExchange/StackExchange.Redis
+    sources:
+      - https://www.nuget.org/packages/StackExchange.Redis
+      - https://stackexchange.github.io/StackExchange.Redis/Configuration
+    adrs: ["0016", "0038"]
+    notes: The version is the one that spike 1.b ran and that the FusionCache backplane package 2.9.0 asks for. A 3.x line exists (3.4.31, checked 2026-11-03), and the repository stays on 2.x until the backplane package supports it. ConfigurationOptions.ToString() includes the password in this version, and only ToString(includePassword false) omits it, so no code prints the options (ADR-0038). The handshake reads the cluster topology and the settings of the server, reads a key to choose between two masters, and subscribes to a channel for a change of master. The connection of WP1.9 switches all four off, so the ACL of the application user names none of them (checked 2026-11-03).
+    detect: ["nuget:StackExchange.Redis"]
+  - id: microsoft-bcl-cryptography
+    name: Microsoft.Bcl.Cryptography
+    category: dotnet-library
+    tier: C
+    lifecycle: adopt
+    usage: in-use
+    introduced: phase-1
+    purpose: Supplies the cryptography types that the token validation of the API needs on top of the shared framework. The solution does not call it, and it arrives through Microsoft.IdentityModel.Tokens.
+    license: MIT
+    license-source: https://www.nuget.org/packages/Microsoft.Bcl.Cryptography/10.0.16/license
+    version: "10.0.16"
+    repo: https://github.com/dotnet/runtime
+    sources:
+      - https://www.nuget.org/packages/Microsoft.Bcl.Cryptography/10.0.16
+      - https://github.com/advisories/GHSA-jhxf-6qff-p2jg
+    adrs: ["0020"]
+    notes: No project names the package. It is a transitive package, and Directory.Packages.props pins it to 10.0.16 because the advisory GHSA-jhxf-6qff-p2jg (CVE-2026-128145, published 2026-12-10, high severity) covers 10.0.0 to 10.0.15, and Microsoft.IdentityModel.Tokens 8.19.2 asked for 10.0.2. The pin is the version that the lock files resolve, and the NuGet audit with warnings as errors is what found the advisory (checked 2026-12-12). Remove the pin when the packages that need the library ask for 10.0.16 or newer.
+    detect: ["nuget:Microsoft.Bcl.Cryptography"]
+  - id: microsoft-extensions-caching-stackexchangeredis
+    name: Microsoft.Extensions.Caching.StackExchangeRedis
+    category: dotnet-library
+    tier: C
+    lifecycle: adopt
+    usage: in-use
+    introduced: phase-1
+    purpose: Implements IDistributedCache over Valkey, which is the shared cache (L2) that the FusionCache adapter reads and writes.
+    license: MIT
+    license-source: https://www.nuget.org/packages/Microsoft.Extensions.Caching.StackExchangeRedis/10.0.14/license
+    version: "10.0.14"
+    sources:
+      - https://www.nuget.org/packages/Microsoft.Extensions.Caching.StackExchangeRedis
+      - https://learn.microsoft.com/aspnet/core/performance/caching/distributed
+    adrs: ["0016", "0038"]
+    notes: It stores an entry as a hash with the fields absexp, sldexp, and data, and it uses the commands hmset, hmget, expire, and unlink, which is the part of the ACL of the application user that comes from the distributed cache (checked 2026-11-03). It asks for StackExchange.Redis 2.7.27, and the central pin to 2.10.1 wins. Version 10.0.14 matches the other Microsoft.Extensions packages of the solution.
+    detect: ["nuget:Microsoft.Extensions.Caching.StackExchangeRedis"]
+  - id: microsoft-aspnetcore-authentication-jwtbearer
+    name: Microsoft.AspNetCore.Authentication.JwtBearer
+    category: dotnet-library
+    tier: C
+    lifecycle: adopt
+    usage: in-use
+    introduced: phase-1
+    purpose: Validates the bearer token of every request of the catalog API against the issuer, the audience, the signing keys of the identity provider, and the lifetime.
+    license: MIT
+    license-source: https://www.nuget.org/packages/Microsoft.AspNetCore.Authentication.JwtBearer/10.0.14/license
+    version: "10.0.14"
+    repo: https://github.com/dotnet/aspnetcore
+    sources:
+      - https://www.nuget.org/packages/Microsoft.AspNetCore.Authentication.JwtBearer
+      - https://learn.microsoft.com/aspnet/core/security/authentication/jwt-authn
+    adrs: ["0026", "0040"]
+    notes: Catalog.Api configures it in Security/ConfigureJwtBearer.cs from WP1.10 (checked 2026-11-03). It depends on Microsoft.IdentityModel.Protocols.OpenIdConnect 8.19.2 (MIT), which reads the metadata and the keys. The defaults that the API changes are the exact issuer (the handler also accepts the issuer that the metadata names), the algorithm allow-list RS256 and ES256, and the last known good configuration (off, because it keeps a withdrawn key for an hour). The token handler reads the system clock and has no TimeProvider, so the tests build tokens from the clock of the machine with a margin of one second.
+    detect: ["nuget:Microsoft.AspNetCore.Authentication.JwtBearer"]
+  - id: microsoft-extensions-diagnostics-healthchecks-abstractions
+    name: Microsoft.Extensions.Diagnostics.HealthChecks.Abstractions
+    category: dotnet-library
+    tier: C
+    lifecycle: adopt
+    usage: in-use
+    introduced: phase-1
+    purpose: Defines IHealthCheck, so Catalog.Infrastructure and Catalog.CrossCutting implement the checks of the readiness probe without a reference to ASP.NET Core.
+    license: MIT
+    license-source: https://www.nuget.org/packages/Microsoft.Extensions.Diagnostics.HealthChecks.Abstractions/10.0.14/license
+    version: "10.0.14"
+    sources:
+      - https://www.nuget.org/packages/Microsoft.Extensions.Diagnostics.HealthChecks.Abstractions
+      - https://learn.microsoft.com/aspnet/core/host-and-deploy/health-checks
+    adrs: ["0040"]
+    notes: The package holds only the abstractions, and the Api registers the checks and serves the endpoints from the shared framework of ASP.NET Core (checked 2026-11-03). The version matches the other Microsoft.Extensions packages of the solution.
+    detect: ["nuget:Microsoft.Extensions.Diagnostics.HealthChecks.Abstractions"]
+  - id: microsoft-extensions-compliance-redaction
+    name: Microsoft.Extensions.Compliance.Redaction
+    category: dotnet-library
+    tier: C
+    lifecycle: adopt
+    usage: in-use
+    introduced: phase-1
+    purpose: Replaces the value of a classified attribute with a marker, so a token, a credential, or personal data never leaves the process in a span tag or a log record.
+    license: MIT
+    license-source: https://www.nuget.org/packages/Microsoft.Extensions.Compliance.Redaction/10.11.0/license
+    version: "10.11.0"
+    repo: https://github.com/dotnet/extensions
+    sources:
+      - https://www.nuget.org/packages/Microsoft.Extensions.Compliance.Redaction/10.11.0
+      - https://learn.microsoft.com/en-us/dotnet/core/extensions/data-redaction
+    adrs: ["0043"]
+    notes: Catalog.Api uses it from WP1.11 (checked 2026-11-04). The package classifies and replaces values and does not decide what is sensitive, so TelemetryClassifier in Catalog.Api decides, and MarkerRedactor replaces a value with a fixed marker (ADR-0043). It depends on Microsoft.Extensions.Compliance.Abstractions 10.11.0, which holds DataClassification, Redactor, and IRedactorProvider, and on Microsoft.Extensions.Options.ConfigurationExtensions 10.0.13 on net10.0. Version 10.11.0 and the abstractions package are MIT licensed and were published 2026-10-14 (checked 2026-11-04). Microsoft.Extensions.Telemetry and Microsoft.Gen.Logging, which classify at the call site, were evaluated and not adopted, because they cover only the calls that someone annotated and cannot reach what a framework or a driver logs (ADR-0043).
+    detect: ["nuget:Microsoft.Extensions.Compliance.*"]
+  - id: microsoft-aspnetcore-mvc-testing
+    name: Microsoft.AspNetCore.Mvc.Testing
+    category: dotnet-library
+    tier: C
+    lifecycle: adopt
+    usage: in-use
+    introduced: phase-1
+    purpose: Starts the composition root of the API in process for the integration tests, with the test server of ASP.NET Core.
+    license: MIT
+    license-source: https://www.nuget.org/packages/Microsoft.AspNetCore.Mvc.Testing/10.0.14/license
+    version: "10.0.14"
+    repo: https://github.com/dotnet/aspnetcore
+    sources:
+      - https://www.nuget.org/packages/Microsoft.AspNetCore.Mvc.Testing
+      - https://learn.microsoft.com/aspnet/core/test/integration-tests
+    adrs: ["0034", "0040"]
+    notes: Only tests/Catalog.Api.Tests references it, and no production project does (checked 2026-11-03). It brings Microsoft.AspNetCore.TestHost, Microsoft.Extensions.DependencyModel, and Microsoft.Extensions.Hosting, all MIT. The tests build the host from the same registrations as Program, and PactNet needs a real socket in Phase 4, which UseKestrel gives (spike 1.a).
+    detect: ["nuget:Microsoft.AspNetCore.Mvc.Testing"]
+  - id: system-commandline
+    name: System.CommandLine
+    category: dotnet-library
+    tier: C
+    lifecycle: adopt
+    usage: in-use
+    introduced: phase-1
+    purpose: Parses the arguments of the governance command line and prints its help.
+    license: MIT
+    license-source: https://www.nuget.org/packages/System.CommandLine/2.0.12/license
+    version: "2.0.12"
+    repo: https://github.com/dotnet/command-line-api
+    sources:
+      - https://www.nuget.org/packages/System.CommandLine/2.0.12
+      - https://github.com/dotnet/command-line-api
+    adrs: ["0021"]
+    notes: Checked 2026-10-08 on nuget.org. The package is a stable 2.0 release under the MIT license, and it has no dependencies on net8.0 and later. A 3.0 release candidate exists, and the pin stays on 2.0.x until the 3.0 line is stable. It is used by tools/Governance.Auditor and tools/Documentation.Auditor.
+    detect: ["nuget:System.CommandLine"]
+  - id: yamldotnet
+    name: YamlDotNet
+    category: dotnet-library
+    tier: C
+    lifecycle: adopt
+    usage: in-use
+    introduced: phase-1
+    purpose: Reads the repository's YAML documents (status, requirements, evidence, policies, and workflows) into a tree that the governance tool validates.
+    license: MIT
+    license-source: https://www.nuget.org/packages/YamlDotNet/18.1.0/license
+    version: "18.1.0"
+    repo: https://github.com/aaubry/YamlDotNet
+    sources:
+      - https://www.nuget.org/packages/YamlDotNet/18.1.0
+      - https://github.com/aaubry/YamlDotNet
+    adrs: ["0021", "0044"]
+    notes: Checked 2026-10-08 on nuget.org. The package is MIT licensed and has no dependencies on net10.0. The tool refuses YAML anchors and aliases, because the representation model resolves an alias to the node it names, which would let a nested alias multiply a file from a pull request. It is used by tools/Governance.Auditor and tools/Documentation.Auditor, and from WP1.11 by tests/Catalog.Api.Tests, which read the alert rules of observability/grafana (ADR-0044).
+    detect: ["nuget:YamlDotNet"]
 
   # .NET runtime
   - id: aspnet-core
@@ -640,7 +1061,7 @@ entries:
     category: dotnet-runtime
     tier: A
     lifecycle: adopt
-    usage: planned
+    usage: in-use
     introduced: phase-1
     purpose: Supplies the compiler, test runner integration, package restore, and CLI used throughout the repo.
     license: MIT
@@ -650,7 +1071,9 @@ entries:
       - https://raw.githubusercontent.com/dotnet/core/main/release-notes/10.0/releases.json
       - https://learn.microsoft.com/en-us/dotnet/core/tools/global-json
       - https://dotnet.microsoft.com/en-us/platform/support/policy/dotnet-core
-    adrs: ["0018"]
+    adrs: ["0018", "0020"]
+    notes: global.json pins 10.0.401 with latestPatch and selects the Microsoft.Testing.Platform runner. The SDK also supplies dotnet format, the Roslyn analyzers (AnalysisLevel latest-recommended), and the NuGet client that enforces Central Package Management, lock files, package source mapping, and required repository signatures. The ubuntu-24.04 runner image 20260927.320.1 carries SDK 10.0.401 (checked 2026-10-08), and CI also runs actions/setup-dotnet against global.json. Spike 1.c found that a Windows host with Smart App Control can refuse to load small unsigned assemblies built locally, so the architecture tests read assemblies from disk and never load them.
+    detect: ["file:global.json"]
   # GitHub services
   - id: ghcr
     name: GitHub Container Registry
@@ -728,6 +1151,7 @@ entries:
       - https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages
       - https://docs.github.com/en/get-started/learning-about-github/githubs-plans
     adrs: ["0005"]
+    notes: The workflow .github/workflows/pages.yml builds the site and deploys it from master under a work-in-progress banner (WP1.13, ADR-0051). The entry stays planned until the maintainer enables Pages in the repository settings and the first run on master has deployed, and then it moves to in-use with its tool page (checked 2026-12-12).
   - id: github-rulesets
     name: GitHub rulesets
     category: github-service
@@ -926,7 +1350,7 @@ entries:
     category: identity
     tier: A
     lifecycle: adopt
-    usage: planned
+    usage: in-use
     introduced: phase-1
     purpose: Issues OAuth 2.0 and OIDC tokens for the API and platform sign-in flows.
     license: Apache-2.0
@@ -937,7 +1361,9 @@ entries:
       - https://github.com/keycloak/keycloak
       - https://github.com/keycloak/keycloak/releases/tag/26.8.0
       - https://www.keycloak.org/server/db
-    adrs: ["0008", "0009"]
+    adrs: ["0008", "0009", "0026"]
+    notes: compose.yaml (WP1.4) runs quay.io/keycloak/keycloak 26.8.0 at digest sha256:27b3230fbabb8c9ff3c66c864cf09dcd8a41aca82e5100679d109ef0eeb05741 in development mode with an in-memory database, and imports identity/keycloak/realms/catalog-realm.json on every start. On 2026-10-10 the stack showed that Keycloak 26.8.0 does not withhold a requested client scope from a user who lacks the role that the scope maps to (a reader that asked for catalog.admin received it in the scope claim), while the realm_access.roles claim holds only the roles that the user has and the requested scopes cover. ADR-0026 records the finding, and the API must authorize on the role claim as well as the scope. WP1.10 (2026-11-04) starts the same image from the digest of compose.yaml in the API tests, with the generic Testcontainers builder and the realm file, and proves with real tokens of the two service-account clients that the audience, the scopes, and the roles are what the API needs and that a client cannot ask for a scope that it was not given (ADR-0042).
+    detect: ["image:quay.io/keycloak/keycloak"]
   - id: keycloak-config-cli
     name: keycloak-config-cli
     category: identity
@@ -1259,7 +1685,7 @@ entries:
     category: observability
     tier: B
     lifecycle: adopt
-    usage: planned
+    usage: in-use
     introduced: phase-1
     purpose: Supplies the lightweight local observability stack for the Compose quick-start profile.
     license: Apache-2.0
@@ -1269,9 +1695,10 @@ entries:
     sources:
       - https://github.com/grafana/docker-otel-lgtm
       - https://github.com/grafana/docker-otel-lgtm/releases/tag/v0.35.0
-      - https://grafana.com/docs/opentelemetry/collector/opentelemetry-collector/quickstart/
-    adrs: ["0004"]
-    notes: The image bundles Grafana, Loki, Tempo, and Prometheus, so it includes AGPL-3.0 components. It is used for local development only and is not redistributed, so ADR-0004 treats it as tool-only.
+      - https://grafana.com/docs/opentelemetry/docker-lgtm/
+    adrs: ["0004", "0026", "0043", "0044"]
+    notes: The image bundles Grafana, Loki, Tempo, Pyroscope, and Prometheus, so it includes AGPL-3.0 components (GitHub reports Pyroscope as AGPL-3.0, checked 2026-10-10). It is used for local development only and is not redistributed, so ADR-0004 treats it as tool-only. compose.yaml (WP1.4) runs grafana/otel-lgtm 0.35.0 at digest sha256:2de1094c593c671cbfca878a28ffcd7e46ff5e32f2ce966c0cf33003f6cf4266, bound to 127.0.0.1, and the container used about 0.5 GiB at idle on 2026-10-10 (docker stats). Its Grafana reported version 13.2.2. Version 0.36.0 was published on 2026-10-09, and Dependabot proposes the update. From WP1.11 Compose mounts three read-only paths of observability/grafana into it, which provision two dashboards and seven alert rules through the provisioning folders of the image (checked 2026-11-30, ADR-0044). The rules and the panels read the names that the Prometheus of the image stores after the translation of the OTLP names, so an update of the image needs `./dev compose check` and a look at the names of the series first.
+    detect: ["image:grafana/otel-lgtm"]
   - id: prometheus
     name: Prometheus
     category: observability
@@ -1475,8 +1902,8 @@ entries:
     category: security-tool
     tier: B
     lifecycle: adopt
-    usage: planned
-    introduced: phase-1
+    usage: in-use
+    introduced: phase-0
     purpose: Scans commits and working trees for leaked secrets before publication or release.
     license: MIT
     license-source: https://github.com/gitleaks/gitleaks
@@ -1487,6 +1914,25 @@ entries:
       - https://github.com/gitleaks/gitleaks/releases/tag/v8.30.1
       - https://gitleaks.io/
     adrs: ["0013"]
+    notes: Runs from the digest-pinned ghcr.io/gitleaks/gitleaks image in tools/lint/compose.yaml, over the full history and over the working tree (WP0.6). The repository's own secret patterns in the security auditor complement it.
+    detect: ["image:ghcr.io/gitleaks/gitleaks"]
+  - id: governance-auditor
+    name: Governance.Auditor
+    category: security-tool
+    tier: B
+    lifecycle: adopt
+    usage: in-use
+    introduced: phase-1
+    purpose: Runs the repository's deterministic governance checks, which are status validation and rendering, requirements traceability, TRX test summaries, GitHub sync, the security auditor, the blast-radius evaluator, the session boundary check, and the AI usage ledger validation, report, and estimate.
+    license: Apache-2.0
+    license-source: https://github.com/RostomOhannessian/full-ci-cd-pipeline/blob/master/LICENSE
+    version: n/a
+    repo: https://github.com/RostomOhannessian/full-ci-cd-pipeline
+    sources:
+      - https://github.com/RostomOhannessian/full-ci-cd-pipeline/tree/master/tools
+    adrs: ["0021", "0022", "0030", "0031", "0045", "0046"]
+    notes: First-party code in tools/Governance.Auditor, built as the governance command from the repository's own source, so a pull request that changes it is audited by the changed tool. The blast-radius map flags such a change for a close human read, and the threat model records the residual risk. The policies it enforces are governance/policies/security-policy.yaml, governance/policies/blast-radius-map.yaml, and, from WP1.14, governance/policies/session-policy.yaml, and it reads the license, forbidden-package, and coverage policy files from WP1.1. From WP1.15 it validates docs/project/ai-usage.yaml against its schema, renders docs/project/AI-USAGE.md, and estimates the AI units of the remaining work, and it never reads the session store, which only the ai-usage-recorder skill does. From WP1.12 the security auditor also reads Dockerfiles, Compose files, Kubernetes manifests, and Terraform from the globs of the containers section of its policy (ADR-0045), and the files that most of those rules protect are planned for WP2.1, WP3.1, WP3.6, and WP3.8. From WP1.12 the blast-radius evaluator also reads the files of a change at both ends, to find a destructive migration (an error until an ADR or a runbook entry names it) and a possible breaking change of the contract (a warning), and the lists it uses are in the content-rules section of its map (ADR-0046).
+    detect: ["file:tools/Governance.Auditor/Governance.Auditor.csproj"]
   - id: tfsec
     name: tfsec
     category: security-tool
@@ -1564,7 +2010,7 @@ entries:
     category: standard
     tier: B
     lifecycle: adopt
-    usage: planned
+    usage: in-use
     introduced: phase-0
     purpose: Standardizes PR titles and changelog-relevant commit messages across the repository.
     license: MIT
@@ -1574,7 +2020,8 @@ entries:
     sources:
       - https://www.conventionalcommits.org/en/v1.0.0/
       - https://github.com/conventional-commits/conventionalcommits.org
-    adrs: []
+    adrs: ["0003"]
+    notes: The ci workflow checks every pull request title against the ten types in CONTRIBUTING.md and a limit of 72 characters, with a short script instead of a third-party action (WP1.1).
   - id: cyclonedx
     name: CycloneDX
     category: standard
@@ -1614,18 +2061,20 @@ entries:
     category: standard
     tier: A
     lifecycle: adopt
-    usage: planned
+    usage: in-use
     introduced: phase-1
     purpose: Defines the contract-first HTTP API that the repository authors, tests, and versions.
     license: Apache-2.0
     license-source: https://github.com/OAI/OpenAPI-Specification
-    version: n/a
+    version: "3.1.0"
     repo: https://github.com/OAI/OpenAPI-Specification
     sources:
       - https://github.com/OAI/OpenAPI-Specification
-      - https://spec.openapis.org/oas/latest.html
+      - https://spec.openapis.org/oas/v3.1.0.html
       - https://learn.microsoft.com/en-us/aspnet/core/fundamentals/openapi/aspnetcore-openapi?view=aspnetcore-10.0
-    adrs: ["0017"]
+    adrs: ["0017", "0027", "0028"]
+    notes: The contract in contracts/openapi/catalog/v1 is written as OpenAPI 3.1.0, because Spectral, oasdiff, Microsoft.OpenApi 2.x, and the planned Kiota client all read 3.1 (checked 2026-10-11). Authoring a later minor version is a decision for its own ADR.
+    detect: ["file:contracts/openapi/**/*.openapi.yaml"]
   - id: openvex
     name: OpenVEX
     category: standard
@@ -1720,7 +2169,7 @@ entries:
     category: supply-chain
     tier: B
     lifecycle: adopt
-    usage: planned
+    usage: in-use
     introduced: phase-1
     purpose: Opens update pull requests for supported ecosystems from a first-party GitHub service.
     license: service
@@ -1729,7 +2178,9 @@ entries:
     sources:
       - https://docs.github.com/en/code-security/how-tos/secure-your-supply-chain/secure-your-dependencies/configure-version-updates
       - https://docs.github.com/en/code-security/dependabot
-    adrs: ["0013"]
+    adrs: ["0020"]
+    notes: WP1.1 adds the nuget ecosystem and the docker, devcontainers, and docker-compose ecosystems for manifests that arrive in WP1.4 and Phase 2. Dependabot reads its configuration from the default branch, so the new entries take effect when Phase 1 merges. Open upstream issue dependabot-core 13950 (read 2026-10-08) says Dependabot can leave a downstream packages.lock.json stale when Central Package Management and project references combine, which fails locked restore with NU1004 until "dotnet restore --force-evaluate" regenerates the lock files.
+    detect: ["file:.github/dependabot.yml"]
   - id: dependency-review
     name: Dependency review
     category: supply-chain
@@ -1750,7 +2201,7 @@ entries:
     category: supply-chain
     tier: B
     lifecycle: adopt
-    usage: planned
+    usage: in-use
     introduced: phase-1
     purpose: Enforces the repository's linked-dependency license allowlist in CI.
     license: Apache-2.0
@@ -1760,7 +2211,9 @@ entries:
     sources:
       - https://github.com/sensslen/nuget-license
       - https://www.nuget.org/packages/nuget-license
-    adrs: ["0004"]
+    adrs: ["0004", "0020"]
+    notes: Installed as a local tool from .config/dotnet-tools.json. It reads the restore output, so it runs after the restore, and it has no forbidden-package option, so the forbidden list in governance/policies/forbidden-packages.json is checked by the architecture tests from the lock files. The allow-list is governance/policies/license-policy.json, and each exception is an exact-version override in governance/policies/license-overrides.json that states its kind (ADR-0004). The tool-only exception is Microsoft.Testing.Extensions.CodeCoverage 18.11.2, and the Windows native runtime exception is Microsoft.Data.SqlClient.SNI.runtime 7.1.0 (amended 2026-11-03). Checked 2026-10-08, the gate covered 28 direct and transitive packages and needed exactly the first override. The extra properties of an override (Kind, Scope, and Reason) are ignored by the tool and read by the architecture tests and the security auditor (checked 2026-11-03 with 4.0.18).
+    detect: ["dotnet-tool:nuget-license"]
   - id: renovate
     name: Renovate
     category: supply-chain
@@ -1854,7 +2307,7 @@ entries:
     category: test-framework
     tier: A
     lifecycle: adopt
-    usage: planned
+    usage: in-use
     introduced: phase-1
     purpose: Provides the repo's native .NET 10 test runner and reporting integration.
     license: MIT
@@ -1864,12 +2317,14 @@ entries:
       - https://www.nuget.org/packages/Microsoft.Testing.Platform
       - https://learn.microsoft.com/en-us/dotnet/core/testing/unit-testing-with-dotnet-test
     adrs: ["0018"]
+    notes: Spike 1.c (2026-10-06) switched MTP on with a global.json test runner setting under SDK 10.0.401, and xUnit v3 4.0.1 then ran through dotnet test with the project passed as --project. xunit.v3 4.0.1 depends on the MTP v2 runner package.
+    detect: ["nuget:Microsoft.Testing.Extensions.TrxReport"]
   - id: xunit-v3
     name: xUnit v3
     category: test-framework
     tier: A
     lifecycle: adopt
-    usage: planned
+    usage: in-use
     introduced: phase-1
     purpose: Runs the unit and integration test suites for the application and its auditors.
     license: Apache-2.0
@@ -1881,6 +2336,8 @@ entries:
       - https://github.com/xunit/xunit
       - https://xunit.net/docs/getting-started/v3/getting-started
     adrs: ["0018"]
+    notes: In 4.0.1 the CollectionBehavior properties for parallelism are errors, so each test project declares parallelism in xunit.runner.json (WP1.1, checked 2026-10-08), and a test fails when a test project lacks the file. WP1.1 found no concrete ParallelizationAttribute (checked 2026-10-08), and the page of WP1.13 names Xunit.v3.ParallelizationAttribute, which the Linux image compiled on 2026-12-01, so the file stays the convention and the attribute is an option.
+    detect: ["nuget:xunit.v3"]
 
   # Test tools
   - id: archunitnet
@@ -1888,7 +2345,7 @@ entries:
     category: test-tool
     tier: B
     lifecycle: adopt
-    usage: planned
+    usage: in-use
     introduced: phase-1
     purpose: Enforces Clean Architecture boundaries as executable architecture rules.
     license: Apache-2.0
@@ -1899,12 +2356,14 @@ entries:
       - https://www.nuget.org/packages/TngTech.ArchUnitNET.xUnitV3
       - https://github.com/TNG/ArchUnitNET
     adrs: ["0018"]
+    notes: WP1.1 (2026-10-08, version 0.13.4) found four behaviors that shape how rules are written. A condition followed by "or" starts a new rule instead of widening the predicate, so a set of allowed dependencies is built as a set of types. Types outside the loaded assemblies, such as the BCL, are never in that set, so "only depend on" rules match the namespace of the dependency instead. Results are cached by rule description, which made two negative controls pass in Release and fail in Debug, so the cache is switched off. A rule that matches no type fails unless WithoutRequiringPositiveResults is used, so each rule runs strictly against conforming fixtures and leniently against empty production layers.
+    detect: ["nuget:TngTech.ArchUnitNET.xUnitV3"]
   - id: awesomeassertions
     name: AwesomeAssertions
     category: test-tool
     tier: B
     lifecycle: adopt
-    usage: planned
+    usage: in-use
     introduced: phase-1
     purpose: Supplies fluent assertion helpers without the new FluentAssertions commercial terms.
     license: Apache-2.0
@@ -1914,7 +2373,9 @@ entries:
     sources:
       - https://www.nuget.org/packages/AwesomeAssertions
       - https://github.com/AwesomeAssertions/AwesomeAssertions
-    adrs: ["0004", "0018"]
+    adrs: ["0004", "0018", "0029"]
+    notes: The domain tests use it from WP1.6 (checked 2026-10-12). The 9.x line is the fork of FluentAssertions 7 under Apache-2.0, and its namespace is AwesomeAssertions. It has no dependency on net10.0 beyond the framework itself, and the architecture tests keep it out of production projects.
+    detect: ["nuget:AwesomeAssertions"]
   - id: chainsaw
     name: Chainsaw
     category: test-tool
@@ -1955,7 +2416,7 @@ entries:
     category: test-tool
     tier: B
     lifecycle: adopt
-    usage: planned
+    usage: in-use
     introduced: phase-1
     purpose: Supplies the property-based tests used for value objects and invariants.
     license: Apache-2.0
@@ -1965,7 +2426,9 @@ entries:
     sources:
       - https://www.nuget.org/packages/CsCheck
       - https://github.com/AnthonyLloyd/CsCheck
-    adrs: ["0018"]
+    adrs: ["0018", "0029"]
+    notes: The domain tests use it from WP1.6 (checked 2026-10-12). CsCheck starts every run from a random seed and names the seed of a failing case in its message, and setting CsCheck_Seed replays that case first, so a failure from CI can be debugged locally. A fixed seed replays only the first iteration, so the tests do not pin one.
+    detect: ["nuget:CsCheck"]
   - id: fluentassertions
     name: FluentAssertions
     category: test-tool
@@ -2000,12 +2463,31 @@ entries:
       - https://grafana.com/docs/k6/latest/
     adrs: ["0004", "0018"]
     notes: k6 is accepted as a tool-only AGPL dependency under ADR-0004 and is not linked into the distributed application.
+  - id: microsoft-extensions-timeprovider-testing
+    name: Microsoft.Extensions.TimeProvider.Testing
+    category: test-tool
+    tier: C
+    lifecycle: adopt
+    usage: in-use
+    introduced: phase-1
+    purpose: Supplies FakeTimeProvider, so tests control the clock and every time stamp is deterministic.
+    license: MIT
+    license-source: https://www.nuget.org/packages/Microsoft.Extensions.TimeProvider.Testing/10.10.0/license
+    version: "10.10.0"
+    repo: https://github.com/dotnet/extensions
+    sources:
+      - https://www.nuget.org/packages/Microsoft.Extensions.TimeProvider.Testing
+      - https://github.com/dotnet/extensions
+      - https://learn.microsoft.com/dotnet/core/extensions/timeprovider
+    adrs: ["0018", "0029"]
+    notes: The domain tests use it from WP1.6 (checked 2026-10-12). The model takes the time from a TimeProvider argument, and a test passes a FakeTimeProvider that starts at a fixed instant, so no test reads the system clock (plan section 10.3). It stays on the 10.x line with the framework. Only test projects reference it.
+    detect: ["nuget:Microsoft.Extensions.TimeProvider.Testing"]
   - id: ms-code-coverage
     name: Microsoft Code Coverage
     category: test-tool
     tier: B
     lifecycle: adopt
-    usage: planned
+    usage: in-use
     introduced: phase-1
     purpose: Produces coverage data in the native Microsoft.Testing.Platform test path.
     license: Microsoft .NET Library License
@@ -2016,7 +2498,8 @@ entries:
       - https://www.nuget.org/packages/Microsoft.Testing.Extensions.CodeCoverage
       - https://github.com/microsoft/codecoverage
     adrs: ["0004", "0018"]
-    notes: This extension is closed-source but free to use and was chosen because coverlet does not support Microsoft.Testing.Platform v2.
+    notes: Accepted as a tool-only, non-OSI dependency under ADR-0004, because it is used at test time and is not linked into shipped binaries. The package ships its terms as License.txt (Microsoft Software License Terms for the Microsoft .NET Library) and the project describes it as closed source. It is free to use and was chosen because coverlet does not support Microsoft.Testing.Platform v2. Spike 1.c (2026-10-06) ran 18.11.2 with xUnit v3 and produced Cobertura output that ReportGenerator parsed. Version 18.12.0 also exists, and WP1.1 stays on 18.11.2, which spike 1.c exercised, and leaves 18.12.0 to a Dependabot pull request. The license gate pins the exception to this exact version, so a bump fails the gate until the new terms are read. The extension measures only assemblies that a test loads, and the architecture tests never load production assemblies, so they alone give an empty Cobertura file, and the coverage of the solution comes from the unit and integration tests (97.44 percent of the lines, checked 2026-12-01). Raw coverage files embed local paths, so never commit them.
+    detect: ["nuget:Microsoft.Testing.Extensions.CodeCoverage"]
   - id: netarchtest
     name: NetArchTest.eNhancedEdition
     category: test-tool
@@ -2099,30 +2582,32 @@ entries:
       - https://github.com/pact-foundation/pact-net
       - https://docs.pact.io/implementation_guides/net
     adrs: ["0017", "0018"]
-    notes: Trial because PactNet 5.0.1 is dormant, provider verification needs a real socket via UseKestrel, and it is not supported on Alpine or other musl-based images.
+    notes: Trial because PactNet 5.0.1 is dormant, provider verification needs a real socket via UseKestrel, and it is not supported on Alpine or other musl-based images. Spike 1.a (2026-10-06) verified a Kestrel-hosted provider on .NET 10 and Windows x64. The package ships native libraries for win-x64, linux-x64, linux-arm64, osx-x64, and osx-arm64 only, so there is no win-arm64 build. Use UseKestrel(0) for a dynamic port, because the no-argument overload binds port 5000.
   - id: pester
     name: Pester
     category: test-tool
     tier: B
     lifecycle: adopt
-    usage: planned
+    usage: in-use
     introduced: phase-1
     purpose: Tests the repository's PowerShell setup and developer scripts.
     license: Apache-2.0
     license-source: https://raw.githubusercontent.com/pester/Pester/master/LICENSE
-    version: "6.2.0"
+    version: "5.9.0"
     repo: https://github.com/pester/Pester
     sources:
       - https://github.com/pester/Pester
-      - https://github.com/pester/Pester/releases/tag/6.2.0
+      - https://github.com/pester/Pester/releases/tag/5.9.0
       - https://pester.dev/
-    adrs: ["0018"]
+    adrs: ["0018", "0024"]
+    notes: Pinned at 5.9.0 in tools/versions.yaml (WP1.4), with the SHA-256 of the package that the PowerShell Gallery serves (its SHA-512 matched the Gallery's published hash on 2026-10-10). The tests are written against Pester 5, and 5.9.0 is the version that the ubuntu-24.04 runner image ships. Pester 6.2.0 is the current release (published 2026-09-09, checked 2026-10-10). Moving to it is a later, reviewed change, because 6 is a new major version and this work package has no reason to migrate every test.
+    detect: ["psmodule:Pester"]
   - id: psscriptanalyzer
     name: PSScriptAnalyzer
     category: test-tool
     tier: B
     lifecycle: adopt
-    usage: planned
+    usage: in-use
     introduced: phase-1
     purpose: Lints PowerShell scripts and keeps the developer tooling path consistent across hosts.
     license: MIT
@@ -2133,13 +2618,15 @@ entries:
       - https://github.com/PowerShell/PSScriptAnalyzer
       - https://github.com/PowerShell/PSScriptAnalyzer/releases/tag/1.25.0
       - https://learn.microsoft.com/en-us/powershell/utility-modules/psscriptanalyzer/overview
-    adrs: ["0018"]
+    adrs: ["0018", "0024"]
+    notes: Pinned at 1.25.0 in tools/versions.yaml (WP1.4), with the SHA-256 of the package that the PowerShell Gallery serves (its SHA-512 matched the Gallery's published hash on 2026-10-10). It runs over scripts and tools/ci with warnings and errors blocking, through scripts/Invoke-ScriptTests.ps1.
+    detect: ["psmodule:PSScriptAnalyzer"]
   - id: reportgenerator
     name: ReportGenerator
     category: test-tool
     tier: B
     lifecycle: adopt
-    usage: planned
+    usage: in-use
     introduced: phase-1
     purpose: Renders coverage reports from the native test artifacts into readable CI and docs outputs.
     license: Apache-2.0
@@ -2150,6 +2637,8 @@ entries:
       - https://www.nuget.org/packages/dotnet-reportgenerator-globaltool
       - https://github.com/danielpalme/ReportGenerator
     adrs: ["0018"]
+    notes: Installed as a local tool from .config/dotnet-tools.json. CI turns the Cobertura file into a Markdown job summary. The coverage thresholds are checked separately by tools/ci/Test-CoverageThresholds.ps1, because ReportGenerator reports coverage and does not gate on it.
+    detect: ["dotnet-tool:dotnet-reportgenerator-globaltool"]
   - id: schemathesis
     name: Schemathesis
     category: test-tool
@@ -2172,10 +2661,10 @@ entries:
     category: test-tool
     tier: B
     lifecycle: trial
-    usage: planned
+    usage: in-use
     introduced: phase-1
     purpose: Measures mutation resistance for the core domain and application logic.
-    license: MIT
+    license: Apache-2.0
     license-source: https://www.nuget.org/packages/dotnet-stryker/5.0.0/license
     version: "5.0.0"
     repo: https://github.com/stryker-mutator/stryker-net
@@ -2183,14 +2672,15 @@ entries:
       - https://www.nuget.org/packages/dotnet-stryker
       - https://github.com/stryker-mutator/stryker-net
       - https://stryker-mutator.io/docs/stryker-net/introduction/
-    adrs: ["0018"]
-    notes: Trial because the Microsoft.Testing.Platform runner is still preview, so the plan reports mutation score but does not gate merges on it yet.
+    adrs: ["0018", "0029"]
+    notes: Trial because the Microsoft.Testing.Platform runner is still preview, so the plan reports mutation score but does not gate merges on it yet. The license was corrected from MIT to Apache-2.0 after reading the package LICENSE file on 2026-10-06. Spike 1.c ran the MTP runner successfully in a Linux container, but the tool cannot start on a Windows host that enforces Smart App Control because many of its DLLs are unsigned. WP1.6 pinned it in the tool manifest and runs it through the mutation service of tools/lint/compose.yaml, which scored the domain model at 94.62 percent (checked 2026-10-12). Run restore first, and use the JSON report for numbers.
+    detect: ["dotnet-tool:dotnet-stryker"]
   - id: testcontainers-dotnet
     name: Testcontainers for .NET
     category: test-tool
     tier: A
     lifecycle: adopt
-    usage: planned
+    usage: in-use
     introduced: phase-1
     purpose: Brings up SQL Server, Valkey, and Keycloak dependencies for repeatable integration tests.
     license: MIT
@@ -2201,15 +2691,17 @@ entries:
       - https://www.nuget.org/packages/Testcontainers
       - https://github.com/testcontainers/testcontainers-dotnet
       - https://dotnet.testcontainers.org/
-    adrs: ["0018"]
+    adrs: ["0018", "0034"]
+    notes: Spike 1.d (2026-10-06) started a digest-pinned SQL Server 2022 image in about 6 seconds from a shared xUnit v3 assembly fixture on Windows x86-64, and WP1.8 runs the same pattern for the persistence suites on Windows and in the Linux SDK image (checked 2026-11-02). Pin images by digest and always set a generated password, because the SQL Server builder's default password is a well-known constant and its parameterless constructor is obsolete. The builder sets ACCEPT_EULA to Y on the user's behalf. The reaper container (Ryuk) is pinned by digest in the fixture, and it runs without the privileged flag on Docker Desktop. The Keycloak fixture of the API tests (WP1.10) uses the generic ContainerBuilder of this package and not the separate Testcontainers.Keycloak package, so no package was added (ADR-0042). It mounts the Docker socket, and so does the linux-tests service of tools/lint/compose.yaml, which is a reviewed exception for a developer machine (ADR-0034, docs/security/threat-model.md). Version 4.16.0 exists (checked 2026-11-01), and the repository keeps the 4.15.0 that the spike ran until Dependabot proposes the update.
+    detect: ["nuget:Testcontainers.MsSql"]
   - id: verify
     name: Verify
     category: test-tool
-    tier: B
-    lifecycle: adopt
-    usage: planned
-    introduced: phase-1
-    purpose: Stores snapshot baselines for generated contracts and other deterministic artifacts.
+    tier: n/a
+    lifecycle: hold
+    usage: evaluated-only
+    introduced: n/a
+    purpose: Was evaluated as the snapshot library for the error bodies and the generated paths of the API tests.
     license: MIT
     license-source: https://www.nuget.org/packages/Verify.XunitV3/33.2.0/license
     version: "33.2.0"
@@ -2217,4 +2709,5 @@ entries:
     sources:
       - https://www.nuget.org/packages/Verify.XunitV3
       - https://github.com/VerifyTests/Verify
-    adrs: ["0018"]
+    adrs: ["0018", "0042"]
+    notes: Held on 2026-11-04 (WP1.10). The package is MIT licensed, but from 33.0.0 its build fails (SponsorCheck SC021) unless the owner declares a GitHub sponsorship or a time-limited exemption of at most 12 months, which is a maintenance-fee model next to the ban on commercial terms in ADR-0004, and the owner chose not to declare one. The releases up to 32.0.1 have no such check but ask for xunit.v3.extensibility.core 3.2.2, where the repository uses xunit.v3 4.0.1. The API tests compare their snapshots with a helper in the test project (ADR-0042), and Dependabot must not propose Verify until the check is gone or the owner decides to declare an exemption.

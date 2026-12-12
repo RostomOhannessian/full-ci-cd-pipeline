@@ -1,6 +1,6 @@
 # Secure Product Catalog Platform
 
-[![docs-quality](https://github.com/RostomOhannessian/full-ci-cd-pipeline/actions/workflows/docs-quality.yml/badge.svg)](https://github.com/RostomOhannessian/full-ci-cd-pipeline/actions/workflows/docs-quality.yml)
+[![docs](https://github.com/RostomOhannessian/full-ci-cd-pipeline/actions/workflows/docs.yml/badge.svg)](https://github.com/RostomOhannessian/full-ci-cd-pipeline/actions/workflows/docs.yml)
 [![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
 
 > **Work in progress.** This repository is in Phase 0: the plan, the decisions, and the documentation foundation are here, and the application starts in Phase 1.
@@ -23,7 +23,7 @@ The repository has three equal purposes:
 | Shift-left supply chain | Tests, static analysis, dependency review, image scanning, SBOMs, provenance, and keyless signing, all verified again at admission | CodeQL, Trivy, Syft, GitHub attestations, Cosign, Kyverno |
 | GitOps | Declarative desired state under `k8s/`, one signed digest promoted through dev, staging, and prod with canary analysis and rehearsed rollback | Argo CD, Argo Rollouts, Kargo |
 | Contract-first integration | An authored, versioned OpenAPI contract, consumer-driven Pact tests, breaking-change gates | OpenAPI, oasdiff, PactNet, Schemathesis |
-| Audit-driven governance | Deterministic auditors, blast-radius evaluation, ADRs, and AI skills that wrap the auditors | Governance.Auditor, `/advanced-security-auditor`, `/blast-radius-evaluator` |
+| Audit-driven governance | Deterministic auditors, blast-radius evaluation, ADRs, and AI skills that wrap the auditors | Governance.Auditor, `/advanced-security-auditor`, `/blast-radius-evaluator`, `/test-plan-evaluator` |
 | Platform as code | A reproducible local cluster with network segmentation public to private to data, and runtime policy | Terraform, kind, Envoy Gateway, Kyverno, Chainsaw |
 
 The full tool list, with versions, licenses, and the phase that introduces each tool, is in [the tool inventory](docs/reference/tools/index.md).
@@ -32,6 +32,8 @@ The full tool list, with versions, licenses, and the phase that introduces each 
 
 ```mermaid
 flowchart TB
+  accTitle: Platform architecture from pull request to running workload
+  accDescr: A pull request passes the CI gates, and one trusted workflow builds the image and signs and attests it. Kargo opens promotion pull requests, Argo CD applies what Git says to the local kind cluster, and Kyverno admits only verified images. Clients reach the API through Envoy Gateway, and the API uses SQL Server, Valkey, Keycloak tokens, and Vault credentials.
   subgraph SRC["Source and CI (GitHub)"]
     DEV[Developer] -->|pull request| MAIN["master, protected by rulesets"]
     MAIN --> CI["CI: tests with Testcontainers, CodeQL, dependency review, auditors"]
@@ -67,6 +69,8 @@ Read the diagram from the left. A pull request passes the CI gates, and one trus
 
 ```mermaid
 flowchart LR
+  accTitle: Clean Architecture project references
+  accDescr: The Catalog.Api composition root references Application, Infrastructure, CrossCutting, and Contracts. Infrastructure and CrossCutting each reference Application, and Application references only Domain.
   Api["Catalog.Api<br/>composition root"] --> Application
   Api --> Infrastructure
   Api --> CrossCutting
@@ -99,6 +103,7 @@ Architecture tests (ArchUnitNET) fail the build when a dependency points the wro
 | [3: Zero-trust platform](docs/plans/phases/phase-3-zero-trust-platform.md) | A local Kubernetes platform where every hop is authenticated, encrypted, authorized, segmented, and policy-checked. | `v0.3.0` | Planned |
 | [4: Contracts and GitOps](docs/plans/phases/phase-4-contracts-gitops.md) | Consumer-verified contracts and fully declarative delivery with rehearsed rollback. | `v0.4.0` | Planned |
 | [v1.0 launch](docs/plans/phases/launch-v1.md) | A polished, versioned portfolio release. | `v1.0.0` | Planned |
+| [Optional extensions](docs/plans/phases/optional-extensions.md) | A nightly mutation report job and a web UI on top of the API, each started only by a plan amendment. | None | Not scheduled |
 
 The complete plan, with the reasoning behind every choice, is [the implementation plan](docs/plans/implementation-plan.md).
 
@@ -112,7 +117,17 @@ The complete plan, with the reasoning behind every choice, is [the implementatio
 
 ### What runs today
 
-Phase 0 has no application code. The documentation quality gate runs the same way in CI and on your machine. It needs Git and Docker:
+Phase 1 has started, and the application layers are still nearly empty. The developer environment runs, so you can bring up the API-only stack, which holds SQL Server, Valkey, Keycloak, and the telemetry stack, and check it. You need Docker and the .NET SDK 10.0.401, or the Dev Container. The Dev Container route and the native route are in [the quick start lab](docs/labs/quick-start-api-stack.md) and [the native setup guide](docs/tutorials/native-setup.md):
+
+```text
+./dev doctor
+./dev bootstrap
+./dev compose up
+./dev compose check
+./dev compose down
+```
+
+On Windows, `./dev` in PowerShell and `.\dev` in cmd.exe both run `dev.cmd`. The documentation quality gate runs the same way in CI and on your machine. It needs Git and Docker:
 
 ```text
 docker compose -f tools/lint/compose.yaml run --rm markdownlint
@@ -120,7 +135,7 @@ docker compose -f tools/lint/compose.yaml run --rm links
 docker compose -f tools/lint/compose.yaml run --rm secrets-worktree
 ```
 
-The one-command quick start for the API arrives with the developer environment in Phase 1, and the full local platform arrives in Phase 3. This section will be replaced by a tested tutorial then.
+The API itself arrives with WP1.10, and the full local platform arrives in Phase 3. [AGENTS.md](AGENTS.md) lists every command that runs today.
 
 ## Documentation map
 
@@ -130,6 +145,9 @@ The one-command quick start for the API arrives with the developer environment i
 | Understand a concept | [Explanations](docs/explanation/index.md) |
 | Operate or recover something | [Runbooks](docs/runbooks/index.md) |
 | Look up a tool | [Tool inventory](docs/reference/tools/index.md) |
+| Look up an API operation, scope, header, or error | [API contract](docs/reference/api-contract.md), [API style guide](docs/reference/api-style-guide.md), and [error catalog](docs/reference/error-catalog.md) |
+| Look up a business rule, a value object, or a domain event | [Domain model](docs/reference/domain-model.md) |
+| Look up a use-case result, an application error, a permission, or a port | [Application layer](docs/reference/application-layer.md) |
 | Understand how AI is used here | [AI skills and instructions](docs/governance/ai-skills.md) and [AGENTS.md](AGENTS.md) |
 
 ## Contributing

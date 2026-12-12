@@ -7,6 +7,7 @@
   { "name": "security", "color": "e11d21", "description": "Security finding or hardening; report vulnerabilities privately first" },
   { "name": "privacy", "color": "f9d0c4", "description": "Privacy exposure or data-handling concern" },
   { "name": "flaky", "color": "e99695", "description": "Quarantined flaky test; the quarantine expires after 7 days" },
+  { "name": "migration:contract-phase", "color": "d93f0b", "description": "A destructive migration in its contract phase; needs an ADR or runbook entry and code owner review" },
   { "name": "triage", "color": "ededed", "description": "Needs maintainer triage" },
   { "name": "blocked", "color": "000000", "description": "Blocked by a dependency or a decision" },
   { "name": "dependencies", "color": "0366d6", "description": "Dependency update" },

@@ -1,0 +1,104 @@
+# Policy for `governance security`. The rules live in tools/Governance.Auditor, and this file holds what they enforce, so a change
+# to a pattern, an allow-list, or an exception is a reviewed change to this file (CODEOWNERS covers governance/).
+# Every exception names the workflow, the job, and the reason. Do not weaken an entry to get a build through.
+schema-version: 1
+description: Settings for the security auditor, from plan section 9, ADR-0004, ADR-0006, and ADR-0020.
+
+# Text that has the shape of a credential. A match is reported by rule, file, and line, and the value is never printed.
+# These complement gitleaks (history scan) and GitHub push protection. They are deliberately precise, so a finding is worth acting on.
+secret-patterns:
+  - id: github-token
+    description: a GitHub personal access, OAuth, app, or fine-grained token
+    pattern: '\b(?:gh[pousr]_[A-Za-z0-9]{36,255}|github_pat_[A-Za-z0-9_]{22,255})\b'
+  - id: aws-access-key-id
+    description: an AWS access key ID
+    pattern: '\b(?:AKIA|ASIA|AGPA|AIDA|AROA)[0-9A-Z]{16}\b'
+  - id: private-key-block
+    description: the start of a private key
+    pattern: '-----BEGIN (?:[A-Z0-9]+ )*PRIVATE KEY(?: BLOCK)?-----'
+  - id: slack-token
+    description: a Slack token
+    pattern: '\bxox[abposr]-[A-Za-z0-9-]{10,}'
+  - id: nuget-api-key
+    description: a NuGet API key
+    pattern: '\boy2[a-z2-7]{43}\b'
+  - id: json-web-token
+    description: a signed JSON Web Token
+    pattern: '\beyJ[A-Za-z0-9_-]{10,}\.eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}'
+  - id: url-credentials
+    description: a user name and password inside a URL
+    pattern: '\b(?:https?|ftps?|ssh|git|postgres(?:ql)?|mysql|mariadb|mongodb(?:\+srv)?|rediss?|amqps?|mssql|sqlserver)://[^/\s:@$<{]+:[^/\s:@$<{]+@[^/\s]+'
+
+# Files that the secret-pattern rule skips. Keep this list empty unless a file must hold example credentials, and say why in a comment.
+secret-scan:
+  exclude-paths: []
+
+workflows:
+  # The only secret a workflow may read. Cloud and broker access comes from OIDC (plan section 8.8).
+  allowed-secrets:
+    - GITHUB_TOKEN
+  # A write scope belongs to one job. Each entry needs { workflow, job, permission, reason }.
+  allowed-write-permissions:
+    - workflow: pages.yml
+      job: deploy
+      permission: pages
+      reason: The deploy job publishes the documentation site to GitHub Pages, which needs pages write access. It runs only from master, after the build job, behind the github-pages environment (ADR-0051).
+    - workflow: pages.yml
+      job: deploy
+      permission: id-token
+      reason: The Pages deployment action proves the origin of the artifact with a GitHub OIDC token, which needs id-token write access. The job holds no secret and no other write scope (ADR-0051).
+  # A workflow that uses pull_request_target must never run pull request code. Each entry needs { workflow, reason }. None exist yet.
+  allowed-pull-request-target: []
+
+licenses:
+  # An allow-list entry that starts with one of these is rejected (ADR-0004: linked dependencies are permissive or weak copyleft).
+  denied-license-prefixes:
+    - GPL
+    - AGPL
+    - SSPL
+    - BUSL
+    - Elastic
+    - OSMFEULA
+    - Commons-Clause
+    - CC-BY-NC
+    - PolyForm
+  # License references that the allow-list may name. Each entry is the license of one override in license-overrides.json: the tool-only
+  # Microsoft license, and the license of the one native Windows runtime below.
+  allowed-license-references:
+    - LicenseRef-Microsoft-DotNet-Library-ToolOnly
+    - LicenseRef-Microsoft-SqlClient-SNI-WindowsRuntime
+  # The native runtimes of the Windows host that an override of the kind windows-native-runtime may cover, by exact package and version
+  # (ADR-0004, amendment of 2026-11-03). Unlike a tool-only exception, the package may be resolved by a production project, because no
+  # shipped artifact contains its Windows assets. Adding an entry or changing a version needs a new decision in ADR-0004.
+  allowed-windows-native-runtimes:
+    - id: Microsoft.Data.SqlClient.SNI.runtime
+      version: "7.1.0"
+      license: LicenseRef-Microsoft-SqlClient-SNI-WindowsRuntime
+
+commit-identity:
+  # Author, committer, and co-author emails must match one of these (ADR-0006): a GitHub noreply address, a bot, or the web interface.
+  allowed-email-patterns:
+    - '^(?:[0-9]+\+)?[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?(?:\[bot\])?@users\.noreply\.github\.com$'
+    - '^noreply@github\.com$'
+
+# The container, manifest, and infrastructure rules (ADR-0045). They read the files that these globs name, so a rule that finds none passes:
+# the manifests of k8s/ and the Terraform of infra/ are planned for WP3.1 and WP3.8, and the API image for WP2.1, and the rules are proven on fixtures until then.
+containers:
+  dockerfiles: ['**/Dockerfile', '**/Dockerfile.*', '**/*.Dockerfile', '**/Containerfile']
+  compose-files: ['**/compose.yaml', '**/compose.yml', '**/compose.*.yaml', '**/compose.*.yml', '**/docker-compose.yaml', '**/docker-compose.yml', '**/docker-compose.*.yaml', '**/docker-compose.*.yml']
+  manifests: ['k8s/**/*.yaml', 'k8s/**/*.yml']
+  terraform: ['infra/**/*.tf', 'infra/**/*.tfvars']
+  # A stack is a directory that Terraform runs in, and it commits its provider lock file (.github/instructions/terraform.instructions.md).
+  terraform-stacks: ['infra/terraform/stacks/*']
+  # A name that holds a secret. A literal value under such a name is a finding, and a reference to a variable, a file, or a secret store is not.
+  secret-names: ['password', 'passwd', 'secret', 'token', 'api[_-]?key', 'private[_-]?key', 'credential', 'connection[_-]?string']
+  # A Dockerfile whose final stage sets no non-root user. Each entry needs { path, reason }.
+  allowed-root-users:
+    - path: .devcontainer/Dockerfile
+      reason: The Dev Container is a developer tool and no environment runs it as a service. Its base image provides the non-root user vscode, and the container runs the tools as that user (ADR-0025).
+  # A bind mount of a path outside the repository, or of the Docker socket. A relative path that stays inside the repository is not a host path. Each entry needs { path, service, source, reason }.
+  allowed-host-mounts:
+    - path: tools/lint/compose.yaml
+      service: linux-tests
+      source: /var/run/docker.sock
+      reason: Testcontainers starts SQL Server through the socket for the whole test suite. The service is for a developer machine only, and ADR-0034 and the threat model review the exception.

@@ -1,0 +1,16 @@
+# Grafana file provisioning for the dashboards of the catalog API (WP1.11, ADR-0044). Compose mounts this file and the folder `../dashboards` read-only into the
+# otel-lgtm container, and Grafana loads every JSON file of the folder at the start and again every 30 seconds. A dashboard is changed in the file and in a pull
+# request, never in the Grafana editor: `allowUiUpdates: false` makes the editor refuse to save, and `disableDeletion: true` keeps a dashboard from being removed.
+apiVersion: 1
+
+providers:
+  - name: catalog
+    orgId: 1
+    type: file
+    folder: Catalog
+    disableDeletion: true
+    allowUiUpdates: false
+    updateIntervalSeconds: 30
+    options:
+      path: /otel-lgtm/grafana/conf/provisioning/dashboards/catalog
+      foldersFromFilesStructure: false

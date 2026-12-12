@@ -1,0 +1,14 @@
+# A fixture for the /advanced-security-auditor skill. The tests copy it into a temporary repository as infra/terraform/stacks/kind/main.tf.
+terraform {
+  required_providers {
+    kubernetes = ">= 3.0"
+  }
+}
+
+variable "admin_password" {
+  type = string
+}
+
+module "network" {
+  source = "git::https://example.com/org/modules.git//network?ref=main"
+}
