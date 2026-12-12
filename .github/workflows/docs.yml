@@ -183,7 +183,7 @@ jobs:
       - name: Build the site with warnings as errors
         run: pwsh -NoProfile -File tools/ci/Invoke-DocFx.ps1 -Command build
       # </docfx-build>
-      # The site is a preview of this change. It is kept for a week and is not published. Publishing to GitHub Pages arrives at the Phase 1 exit.
+      # The site is a preview of this change. It is kept for a week and is not published here. The pages workflow publishes the site from master (ADR-0051).
       - name: Keep the site as a preview
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

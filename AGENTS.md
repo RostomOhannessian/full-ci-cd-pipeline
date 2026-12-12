@@ -63,10 +63,12 @@ These steps come from plan section 6.
 | `docs/governance/ai-skills.md` | How AI instructions and skills are governed | Maintainer | exists |
 | `docs/explanation/` | Concept pages. Session boundaries and AI-paired delivery exists, and the rest are planned in WP1.13 and later | Maintainer | exists (WP1.14) |
 | `docs/governance/github-settings.md` | The GitHub settings, why each was chosen, and the evidence that it is applied | Maintainer | exists |
-| `.github/workflows/docs.yml`, `.github/workflows/ci.yml`, `.github/workflows/governance.yml` | The CI gates: the documentation checks (Markdown, links, spelling, diagrams, the DocFX site, the documentation auditor, and secret scans), the .NET build, tests, coverage, format, and license gate, and the governance auditors | Maintainer | exists |
+| `.github/workflows/docs.yml`, `.github/workflows/ci.yml`, `.github/workflows/governance.yml` | The CI gates: the documentation checks (Markdown, links, spelling, diagrams, the DocFX site, the documentation auditor, and secret scans), the .NET build, tests, coverage, format, and license gate, and the governance auditors. The 14 jobs that run on every pull request are prepared as required checks in `governance/github/rulesets` (ADR-0050) | Maintainer | exists |
+| `.github/workflows/pages.yml`, `docs/_template/` | The GitHub Pages workflow, which builds the site and deploys it from `master` in the one job that holds `pages: write` and `id-token: write`, and the template layer that adds the work-in-progress banner. Pages is live only when the maintainer enables it (ADR-0051) | Maintainer | exists (WP1.13) |
+| `cliff.toml`, `docs/releases/` | The git-cliff configuration and the generated release notes, written by the `release-notes` service of `tools/lint/compose.yaml` (ADR-0052, `docs/runbooks/release-notes.md`) | Maintainer | exists (WP1.13) |
 | `tools/lint/compose.yaml` | Lint container definitions used locally and in CI, and the `mutation` service that measures the strength of the domain tests | Maintainer | exists |
 | `.github/copilot-instructions.md`, `.github/instructions/`, `.github/skills/` | Repository-wide rules, path-scoped rules, and repository skills | Maintainer | exists |
-| `governance/github/` | Rulesets, labels, and milestones as code, plus a snapshot of the live settings | Maintainer | exists |
+| `governance/github/` | Rulesets, labels, and milestones as code, plus a snapshot of the live settings. The required checks, the label `migration:contract-phase`, and the auditor entries of CODEOWNERS are prepared files that the maintainer applies (ADR-0050) | Maintainer | exists |
 | `governance/policies/` | The license allow-list and its two kinds of exception (tool-only, and one native Windows runtime), the forbidden-package list, the coverage thresholds, the security policy, the blast-radius map, and the session policy with its schema | Maintainer | exists (WP1.1, WP1.2, WP1.14) |
 | `ProductCatalog.slnx`, `global.json`, `Directory.Build.props`, `Directory.Packages.props`, `NuGet.config`, `.config/dotnet-tools.json` | The solution, the SDK pin, shared build settings, central package versions, NuGet trust settings, and local tools | Maintainer | exists (WP1.1) |
 | `src/` | Six server projects under Clean Architecture boundaries. `Catalog.Domain` holds the domain model (WP1.6), which references the base class library only, and the application, persistence, and API layers hold almost no code until WP1.7, WP1.8, and WP1.10 | Maintainer | exists (WP1.1, WP1.6) |
@@ -156,6 +158,13 @@ because Stryker.NET cannot start on a Windows host that enforces Smart App Contr
 ```text
 docker compose -f tools/lint/compose.yaml run --rm mutation
 docker compose -f tools/lint/compose.yaml run --rm mutation application
+```
+
+The release notes of a release are generated from the Conventional Commits of a range of the history with git-cliff, in a container with no network. The defaults are the notes of `v0.1.0`, and the runbook says how to read them and how to correct a message
+([ADR-0052](docs/adr/0052-release-notes-with-git-cliff.md), [the runbook](docs/runbooks/release-notes.md)):
+
+```text
+docker compose -f tools/lint/compose.yaml run --rm release-notes
 ```
 
 The documentation auditor and the documentation site build need the .NET SDK

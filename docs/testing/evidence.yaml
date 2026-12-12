@@ -364,3 +364,18 @@ entries:
     path: docs/testing/evidence/2026-12-12-phase-1-test-plan-run.md
     summary: The full suite ran in the Linux image with coverage (2,522 tests passed), the coverage gate passed with the five rows of the policy and no exemption, the format and license gates passed, and the record lists the requirements whose status changed with the proof of each mode.
     recorded: '2026-12-12'
+  - requirements: [REQ-CI-002]
+    kind: docs
+    path: docs/adr/0050-settings-as-code-prepared-for-the-maintainer.md
+    summary: ADR-0050 records that the 14 jobs of the ci, docs, and governance workflows are prepared as the required checks of both rulesets, with the names and the integration id read from the live check runs, that the label and the auditor code owner entries are prepared too, and that the maintainer applies them.
+    recorded: '2026-12-12'
+  - requirements: [REQ-DOC-007]
+    kind: docs
+    path: docs/adr/0051-github-pages-publication.md
+    summary: ADR-0051 records the pages workflow that deploys the documentation site from master in the one job that holds the Pages permissions, and the template layer that puts a work-in-progress banner on every page, and it says that the site is live only when the maintainer enables Pages.
+    recorded: '2026-12-12'
+  - requirements: [REQ-DOC-007, REQ-CI-002]
+    kind: manual
+    path: docs/testing/evidence/2026-12-12-settings-pages-and-notes-run.md
+    summary: The required checks were read from the live settings, the github-sync dry run listed one label and 15 Issues, the tests of the rulesets and of the Pages workflow passed, the DocFX build wrote the banner, and git-cliff wrote 41 entries of release notes, with what the run did not show.
+    recorded: '2026-12-12'

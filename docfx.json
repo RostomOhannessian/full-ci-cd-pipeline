@@ -37,6 +37,6 @@
       { "src": "docs", "files": ["templates/**"], "dest": "repo/docs" }
     ],
     "output": "_site",
-    "template": ["default", "modern"]
+    "template": ["default", "modern", "docs/_template"]
   }
 }

@@ -4,11 +4,11 @@ This folder holds the inputs that configure the repository on GitHub, and a snap
 
 | File | What it is |
 | --- | --- |
-| `rulesets/master.json` | The ruleset for the default branch: pull request required, three required checks, code owner review, no force pushes or deletion, admin bypass for pull requests only |
-| `rulesets/phase.json` | The ruleset for `phase/**`: pull request required, the same checks, no force pushes |
-| `labels.json` | The label set (type, phase, and size labels) |
+| `rulesets/master.json` | The ruleset for the default branch: pull request required, 14 required checks (the jobs of the `ci`, `docs`, and `governance` workflows that run on every pull request, [ADR-0050](../../docs/adr/0050-settings-as-code-prepared-for-the-maintainer.md)), code owner review, no force pushes or deletion, admin bypass for pull requests only |
+| `rulesets/phase.json` | The ruleset for `phase/**`: pull request required, the same 14 checks, no force pushes |
+| `labels.json` | The label set (type, phase, and size labels, and `migration:contract-phase`) |
 | `milestones.json` | The milestones: Phase 0 to Phase 4 and the v1.0 launch |
-| `snapshot.json` | A normalized export of the live settings, captured on 2026-10-04, after the settings were applied |
+| `snapshot.json` | A normalized export of the live settings, captured on 2026-10-04, after the settings were applied. The rulesets and the label above are prepared files that the maintainer has not applied yet (checked 2026-12-12), so the snapshot still shows the live state |
 
 ## Apply
 

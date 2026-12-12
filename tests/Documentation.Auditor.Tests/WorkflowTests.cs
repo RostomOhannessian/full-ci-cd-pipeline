@@ -191,7 +191,8 @@ public sealed class DocFxConfigurationTests
     {
         var templates = ((JsonArray)Config["build"]!["template"]!).Select(node => (string)node!).ToList();
 
-        Assert.Equal(["default", "modern"], templates);
+        // The layer after the two built-in templates only adds the work-in-progress banner of the Pages site (ADR-0051).
+        Assert.Equal(["default", "modern", "docs/_template"], templates);
     }
 
     [Fact]

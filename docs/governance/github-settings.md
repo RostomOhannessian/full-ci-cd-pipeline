@@ -3,7 +3,7 @@ title: "GitHub settings record"
 description: "The configuration of this repository's GitHub settings, why each value was chosen, and the evidence that it is applied."
 type: reference
 audience: [maintainers, contributors]
-last-verified: 2026-10-08
+last-verified: 2026-12-12
 owner: "@RostomOhannessian"
 ---
 
@@ -82,7 +82,20 @@ Both rulesets let the repository admin role bypass them for pull requests only, 
 
 Later work packages extend the required checks: the build, test, governance, and docs checks arrive with WP1.1 to WP1.3, and code scanning results arrive with WP2.3. The inputs are in [governance/github/rulesets](../../governance/github/rulesets/master.json).
 
-**Not applied yet (checked 2026-10-08).** The `ci` jobs from WP1.1, the `Governance auditors` job from WP1.2, and the `Spelling`, `Diagrams`, `Documentation site`, and `Documentation auditor` jobs from WP1.3 run on every pull request, but none is a required check, because adding a required check is a settings change that needs the owner's approval. The plan says both auditors are required from WP1.2 on, so the owner's decision completes that step. The job names to add are `Governance auditors`, the five `ci` jobs, and the four documentation jobs, and `governance/github/rulesets/*.json` and `snapshot.json` change in the same pull request that applies it. The three required jobs of the documentation workflow, `Markdown style`, `Internal links`, and `Secret scan (full history)`, keep their names after the rename from `docs-quality.yml` to `docs.yml`, so the rulesets still match.
+**Prepared, not applied (checked 2026-12-12).** The 14 jobs of the `ci`, `docs`, and `governance` workflows that run on every pull request are listed as required checks in `governance/github/rulesets/master.json` and `phase.json`, and the live rulesets still require only **Markdown style**, **Internal links**, and **Secret scan (full history)**, because adding a required check is a settings change that needs the owner's approval ([ADR-0050](../adr/0050-settings-as-code-prepared-for-the-maintainer.md)). The six `ci` jobs are `Build and test`, `Script tests`, `Contract lint`, `Format verification`, `License gate`, and `Conventional Commit title`. The one `governance` job is `Governance auditors`. The seven `docs` jobs that run on a pull request are `Markdown style`, `Internal links`, `Secret scan (full history)`, `Spelling`, `Diagrams`, `Documentation site`, and `Documentation auditor`. `External links` runs nightly and the `Dev Container onboarding` job runs only for the paths that the Dev Container uses, so neither is required. The names and the integration id (15368, the GitHub Actions app) were read from the check runs of pull request 62 with `gh api` on 2026-12-12, and a test fails when a ruleset and a workflow disagree. The plan says both auditors are required from WP1.2 on, so applying the files completes that step.
+
+To apply them, the owner runs the commands below from the repository root, then re-exports `snapshot.json`, changes the state cells of this page to `applied` with the date, and closes the last open item of `REQ-CI-002`:
+
+```text illustrative
+gh api -X PUT repos/RostomOhannessian/full-ci-cd-pipeline/rulesets/24472816 --input governance/github/rulesets/master.json
+gh api -X PUT repos/RostomOhannessian/full-ci-cd-pipeline/rulesets/24472817 --input governance/github/rulesets/phase.json
+dotnet run --project tools/Governance.Auditor -- github-sync
+dotnet run --project tools/Governance.Auditor -- github-sync --apply
+```
+
+The ruleset IDs are the live ones (checked 2026-12-12). The `github-sync` dry run lists the label `migration:contract-phase` as a label that it would create, and it also lists the Issues of the completed work packages that it would close, so read it before `--apply`, which makes every change that it lists.
+
+The new `CODEOWNERS` entries (the two auditors and their tests) take effect when the file reaches `master`, because GitHub reads it from the branch that a pull request targets. From then on a pull request that changes an auditor needs the owner's bypass, because the owner cannot approve their own pull request (risk R20, [ADR-0007](../adr/0007-solo-maintainer-governance.md)).
 
 ### Smoke test (2026-10-04)
 
@@ -93,11 +106,28 @@ Later work packages extend the required checks: the build, test, governance, and
 | An owner-authored pull request that changes a CODEOWNERS path, after the checks pass | `mergeStateStatus` becomes `CLEAN`, so no bypass is needed ([ADR-0007](../adr/0007-solo-maintainer-governance.md)) |
 | The owner's bypass | `current_user_can_bypass` reports `pull_requests_only` on both rulesets |
 
+## GitHub Pages
+
+**Prepared, not enabled (checked 2026-12-12).** The workflow `.github/workflows/pages.yml` builds the documentation site and deploys it from `master` ([ADR-0051](../adr/0051-github-pages-publication.md)). The deploy job fails until the owner makes two settings, because Pages is a repository setting that a workflow cannot make:
+
+| Setting | Value | State |
+| --- | --- | --- |
+| Pages source | GitHub Actions (Settings, Pages, Build and deployment) | not applied |
+| Deployment branches of the `github-pages` environment | `master` only (Settings, Environments, github-pages) | not applied |
+
+```text illustrative
+gh api -X POST repos/RostomOhannessian/full-ci-cd-pipeline/pages -f build_type=workflow
+gh workflow run pages.yml --ref master
+```
+
+The first command enables Pages with the workflow as its source, and the second runs the workflow on `master` after the next merge. The address is `https://rostomohannessian.github.io/full-ci-cd-pipeline/`, and every page shows the work-in-progress banner until the `v1.0.0` launch. The owner records the date of the first deployment here, and the inventory entry of GitHub Pages moves from planned to in use with its tool page.
+
 ## Labels, milestones, and Issues
 
 | Item | Target | State |
 | --- | --- | --- |
 | Type labels | `bug`, `documentation`, `work-package`, `spike`, `risk`, `security`, `privacy`, `flaky`, `triage`, `blocked`, `dependencies` | applied |
+| Migration label | `migration:contract-phase` (plan section 8.10, [ADR-0046](../adr/0046-content-rules-of-the-blast-radius-evaluator.md)) | prepared in `labels.json`, not applied (checked 2026-12-12) |
 | Phase labels | `phase:0` to `phase:4` | applied |
 | Size labels | `size:S`, `size:M`, `size:L`, matching the sizes in [plan section 5.7](../plans/implementation-plan.md) | applied |
 | Milestones | Phase 0: Foundation, Phase 1: API core, Phase 2: Secure CI, Phase 3: Zero-trust platform, Phase 4: Contracts and GitOps, v1.0 launch | applied |

@@ -146,6 +146,23 @@ services:
       - "host.docker.internal:host-gateway"
     entrypoint: ["/bin/bash", "/repo/tools/lint/run-linux-tests.sh"]
 
+  # Writes the release notes from the Conventional Commits of a range of the history, with git-cliff (WP1.13, ADR-0052). The repository mounts read-only, and the one writable mount is docs/releases, where the notes go.
+  # The variables name the release and the range, and the defaults are the notes of v0.1.0: the history of the phase branch since the close-out of Phase 0 (cd35156, the last commit of master before the phase merge).
+  # Run it from the repository root after `git fetch origin`, then read the file before you commit it (docs/runbooks/release-notes.md). The container has no network, because git-cliff only reads the history.
+  release-notes:
+    image: ghcr.io/orhun/git-cliff/git-cliff:2.14.2@sha256:1e696a381a1b0366bb6ccbb6bd4e50e73473fda88eab3a757b95e0d0d66c9531
+    working_dir: /app
+    volumes:
+      - ../..:/app:ro
+      - ../../docs/releases:/out
+    environment:
+      # The container may run as another user than the owner of the mount, so mark the repository as safe for Git.
+      GIT_CONFIG_COUNT: "1"
+      GIT_CONFIG_KEY_0: safe.directory
+      GIT_CONFIG_VALUE_0: /app
+    network_mode: none
+    command: ["--config", "cliff.toml", "--tag", "${RELEASE_TAG:-v0.1.0}", "${RELEASE_RANGE:-cd35156..origin/phase/1-api-core}", "--output", "/out/${RELEASE_TAG:-v0.1.0}.md"]
+
   # Secret scan over the complete Git history. Findings are redacted in the output.
   secrets: &gitleaks
     image: ghcr.io/gitleaks/gitleaks:v8.30.1@sha256:c00b6bd0aeb3071cbcb79009cb16a60dd9e0a7c60e2be9ab65d25e6bc8abbb7f

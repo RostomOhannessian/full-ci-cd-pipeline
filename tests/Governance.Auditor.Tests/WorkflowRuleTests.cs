@@ -1,3 +1,4 @@
+using System.Text.RegularExpressions;
 using Governance.Auditor.Common;
 using Governance.Auditor.Tests.Support;
 using Xunit;
@@ -10,6 +11,10 @@ public sealed class WorkflowRuleTests
     [
         "workflow-parse", "workflow-permissions", "action-pinning", "workflow-secrets", "checkout-credentials", "pull-request-target", "workflow-limits",
     ];
+
+    // The real policy holds the entries of the pages workflow, so a test names its own list of exceptions in place of them.
+    private static string WithWritePermissions(string policy, string entries) =>
+        Regex.Replace(policy, @"(?m)^  allowed-write-permissions:\r?\n(?:    .*\r?\n)*", "  allowed-write-permissions:\n" + entries, RegexOptions.CultureInvariant, TimeSpan.FromSeconds(1));
 
     [Fact]
     [Trait("Requirement", "REQ-SEC-007")]
@@ -65,10 +70,7 @@ public sealed class WorkflowRuleTests
         var denied = await SecuritySamples.RunWorkflowAsync(workflow, "workflow-permissions");
 
         using var repository = SecuritySamples.RepositoryWithWorkflow(workflow);
-        var policy = repository.Read("governance/policies/security-policy.yaml").Replace(
-            "allowed-write-permissions: []",
-            "allowed-write-permissions:\n    - { workflow: test.yml, job: build, permission: id-token, reason: OIDC for a sample }",
-            StringComparison.Ordinal);
+        var policy = WithWritePermissions(repository.Read("governance/policies/security-policy.yaml"), "    - { workflow: test.yml, job: build, permission: id-token, reason: OIDC for a sample }\n");
         repository.Add("governance/policies/security-policy.yaml", policy);
         var allowed = await SecuritySamples.RunAsync(repository, "workflow-permissions");
 
@@ -82,10 +84,9 @@ public sealed class WorkflowRuleTests
     {
         var workflow = SecuritySamples.Mutate("      contents: read", "      contents: read\n      packages: write");
         using var repository = SecuritySamples.RepositoryWithWorkflow(workflow);
-        var policy = repository.Read("governance/policies/security-policy.yaml").Replace(
-            "allowed-write-permissions: []",
-            "allowed-write-permissions:\n    - { workflow: test.yml, job: other, permission: packages, reason: wrong job }\n    - { workflow: test.yml, job: build, permission: id-token, reason: wrong scope }",
-            StringComparison.Ordinal);
+        var policy = WithWritePermissions(
+            repository.Read("governance/policies/security-policy.yaml"),
+            "    - { workflow: test.yml, job: other, permission: packages, reason: wrong job }\n    - { workflow: test.yml, job: build, permission: id-token, reason: wrong scope }\n");
         repository.Add("governance/policies/security-policy.yaml", policy);
 
         var findings = await SecuritySamples.RunAsync(repository, "workflow-permissions");
