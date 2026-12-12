@@ -2,7 +2,7 @@
 title: "Dependency catalog"
 description: "The libraries, Dev Container features, images, and actions that this repository uses and that need no page of their own: what each is for, why it was chosen, how it is referenced, and where to read more."
 audience: [learners, contributors]
-last-verified: 2026-11-04
+last-verified: 2026-12-12
 owner: "@RostomOhannessian"
 ---
 
@@ -486,3 +486,23 @@ The API turns off the default version, so a path without a version is not routed
 
 - [Asp.Versioning.Http 10.2.3 on NuGet](https://www.nuget.org/packages/Asp.Versioning.Http/10.2.3) (checked 2026-11-04)
 - [API Versioning for ASP.NET Core](https://dotnet.github.io/aspnet-api-versioning) (checked 2026-11-04)
+
+## Microsoft.Bcl.Cryptography
+
+**Purpose.** Supplies cryptography types that the token validation needs on top of the shared framework. The solution does not call it. It arrives through `Microsoft.IdentityModel.Tokens` 8.19.2, which the JWT bearer handler of the API uses. The inventory entry is `microsoft-bcl-cryptography`.
+
+**Rationale.** The package is listed because a pin names it. The advisory [GHSA-jhxf-6qff-p2jg](https://github.com/advisories/GHSA-jhxf-6qff-p2jg) (CVE-2026-128145, a denial of service of high severity) was published on 2026-12-10 and covers versions 10.0.0 to 10.0.15, and the version that the token validation asked for, 10.0.2, is inside the range. The NuGet audit of the build treats a warning as an error, so every restore failed until the version moved. 10.0.16 is the first patched version and is MIT licensed (the license expression of its nuspec, checked 2026-12-12). The two other packages of the advisory, `System.Text.Json` and `System.Formats.Cbor`, come from the shared framework of the SDK and not from a package of this solution ([ADR-0020](../../adr/0020-dependency-intake-controls.md)).
+
+**Setup.** No project names the package. The central file holds a transitive pin, which the setting `CentralPackageTransitivePinningEnabled` turns into the version that every project resolves.
+
+```xml
+<PackageVersion Include="Microsoft.Bcl.Cryptography" Version="10.0.16" />
+```
+
+**Used by.** `src/Catalog.Api` and the test projects that reference it, through `Microsoft.IdentityModel.Tokens`. Remove the pin when the packages that need the library ask for 10.0.16 or newer.
+
+**Sources.**
+
+- [Microsoft.Bcl.Cryptography 10.0.16 on NuGet](https://www.nuget.org/packages/Microsoft.Bcl.Cryptography/10.0.16) (checked 2026-12-12)
+- [GHSA-jhxf-6qff-p2jg](https://github.com/advisories/GHSA-jhxf-6qff-p2jg) (checked 2026-12-12)
+- [Auditing packages for security vulnerabilities](https://learn.microsoft.com/nuget/concepts/auditing-packages) (checked 2026-12-12)
