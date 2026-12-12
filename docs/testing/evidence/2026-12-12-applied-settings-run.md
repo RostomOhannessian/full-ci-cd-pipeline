@@ -1,6 +1,6 @@
 ---
 title: "Evidence record: the settings that the maintainer applied (2026-12-12)"
-description: "A dated record of the first close-out pull request of WP1.13: the 14 required checks, the label, and the closed Issues that the maintainer applied, what was read back from GitHub, the finding about two omitted fields of the pull_request rule, the snapshot compared field by field, the github-sync dry run, what ran where, and what the run did not show."
+description: "A dated record of the first close-out pull request of WP1.13: the 14 required checks, the label, and the closed Issues that the maintainer applied, what was read back from GitHub, the finding about two omitted fields of the pull_request rule, the snapshot compared field by field, the github-sync dry run, the tests and gates and where they ran, and what the run did not show."
 type: evidence-record
 date: 2026-12-12
 status: verified
@@ -72,14 +72,19 @@ github-sync: passed (0 warnings).
 
 It was **not** run with `--apply`.
 
-## The tests
+## The tests and the gates
 
 | Where | Command | Result |
 | --- | --- | --- |
-| Linux SDK image | `dotnet test --project tests/Governance.Auditor.Tests --configuration Release` after a locked restore with `CI=true` | 829 tests ran, and 828 passed. The one failure was `Every_in_scope_requirement_has_proof_and_the_traceability_report_is_current`, which is correct, because the requirement register and the evidence register had changed and the generated report was stale. It passes after `governance trace` writes the report again (see the gates below) |
-| Linux SDK image | The six tests of `RulesetRequiredCheckTests` (the two new ones are the fields of the `pull_request` rule) | 6 passed, 0 failed |
+| Linux SDK image | `dotnet test --project tests/Governance.Auditor.Tests --configuration Release` after a locked restore with `CI=true` | 829 tests passed (827 before, plus the two cases of the new test). The first run after the edits of the registers failed one test, `Every_in_scope_requirement_has_proof_and_the_traceability_report_is_current`, which is correct, because the requirement register and the evidence register had changed and the generated report was stale. It passed after `governance trace` wrote the report again |
+| Linux SDK image | The six tests of `RulesetRequiredCheckTests` (the two cases of the new test are the fields of the `pull_request` rule) | 6 passed, 0 failed |
 | Linux SDK image | `dotnet build tests/Governance.Auditor.Tests --configuration Release` | 0 warnings, 0 errors |
 | Linux SDK image | `dotnet format ProductCatalog.slnx --verify-no-changes --no-restore` | No change needed |
+| Linux SDK image | `governance status validate`, `status render`, `usage validate`, `usage render`, `trace`, and `trace --phase 1 --output docs/testing/traceability-phase-1.md`, then each with `--check` | All passed with 0 warnings. `STATUS.md` and the two traceability reports were written by the tool and not by hand, and `AI-USAGE.md` did not change |
+| Linux SDK image | `governance security --base origin/phase/1-api-core` and `governance blast-radius --base origin/phase/1-api-core` on the commit | Both passed with 0 warnings. The blast radius names the layer Tests, the flags `auditor-change` and `policy-change`, the reviews `codeowners`, `governance-tooling`, and `security-review`, and the jobs of the documentation and build gates, and not the Dev Container job |
+| Linux SDK image | `dotnet run --project tools/Documentation.Auditor -- audit` (built from the lock file) | 0 warnings and 0 notes |
+| Linux SDK image | `Invoke-DocFx.ps1 -Command metadata` and `-Command build`, after a locked restore of the solution | 0 warnings and 0 errors |
+| Windows host | The Docker lint services `markdownlint`, `links`, `spelling`, `diagrams`, `secrets`, and `secrets-worktree` | markdownlint: 0 issues in 230 files. links: 4,031 total, 0 errors. spelling: 0 issues in 265 files. diagrams: 40 files, 0 failed. secrets: 193 commits scanned, no leaks. secrets-worktree: no leaks |
 
 ## What the run did not show
 
