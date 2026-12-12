@@ -41,6 +41,19 @@ public sealed class RulesetRequiredCheckTests
             RequiredChecks("phase.json").Select(check => check.Context).Order(StringComparer.Ordinal));
     }
 
+    [Theory]
+    [Trait("Requirement", "REQ-CI-002")]
+    [InlineData("master.json")]
+    [InlineData("phase.json")]
+    public void A_ruleset_file_holds_the_fields_of_the_pull_request_rule_that_the_live_ruleset_has_so_that_a_put_of_the_file_drops_none(string file)
+    {
+        var ruleset = JsonNode.Parse(File.ReadAllText(Path.Combine(RealRepository.Root, "governance", "github", "rulesets", file)))!;
+        var parameters = ((JsonArray)ruleset["rules"]!).Single(candidate => (string?)candidate!["type"] == "pull_request")!["parameters"]!;
+
+        Assert.Empty((JsonArray)parameters["required_reviewers"]!);
+        Assert.True((bool)parameters["require_extra_approval_for_unattributed_changes"]!);
+    }
+
     [Fact]
     [Trait("Requirement", "REQ-CI-004")]
     public void The_label_that_the_blast_radius_map_asks_for_is_in_the_label_set()

@@ -1122,3 +1122,28 @@ records:
         reasoning-tokens: 89669
         peak-context-tokens: 569564
         model-seconds: 1756
+  - session: "0a9f71fb-b512-43e5-bb4e-617005f6ebdc"
+    phase: 1
+    work-package: "WP1.13"
+    activity: delivery
+    confidence: exact
+    window:
+      from: "2026-12-12T20:52:18.869Z"
+      to: "2026-12-12T22:00:30.956Z"
+    user-turns: 1
+    compactions: 0
+    note: "A session that the coordinating session started for WP1.13 alone, with no sub-agent. It recorded the settings that the maintainer applied (pull request 66), opened the draft phase pull request 67, and wrote a local fix for a test race. The gates ran in the Linux SDK image. From the local store. Later calls are owed as a later slice."
+    usage:
+      - model: claude-sonnet-5.5
+        reasoning-effort: xhigh
+        agent: main
+        request-multiplier: 1.0
+        calls: 155
+        aiu: 897.913
+        fresh-input-tokens: 312
+        cache-read-tokens: 43160403
+        cache-write-tokens: 1299256
+        output-tokens: 141433
+        reasoning-tokens: 53278
+        peak-context-tokens: 410912
+        model-seconds: 996

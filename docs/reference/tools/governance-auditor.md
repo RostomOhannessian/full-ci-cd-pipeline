@@ -40,7 +40,7 @@ Exit code 0 means every check passed, 1 means a check failed or the arguments we
 | License | First-party code under the repository license, Apache-2.0 ([ADR-0004](../../adr/0004-licensing-and-dependency-license-policy.md)). It links two MIT packages, [System.CommandLine](dependency-catalog.md#systemcommandline) and [YamlDotNet](dependency-catalog.md#yamldotnet) |
 | Maintenance | The project maintains it. The inventory records the version as `n/a`, because the tool is built from the source of each pull request |
 | Cost | A build of one project. Nothing to install |
-| Trade-off | A pull request that changes the tool is audited by the changed tool. The blast-radius map flags a change under `tools/Governance.Auditor/` for a close human read, and the threat model records the residual risk. `Governance auditors` is not one of the three required checks in [the master ruleset](../../../governance/github/rulesets/master.json) (checked 2026-12-01) |
+| Trade-off | A pull request that changes the tool is audited by the changed tool. The blast-radius map flags a change under `tools/Governance.Auditor/` for a close human read, and the threat model records the residual risk. `Governance auditors` is one of the 14 required checks of both rulesets, which the maintainer applied on 2026-12-12 ([ADR-0050](../../adr/0050-settings-as-code-prepared-for-the-maintainer.md), checked 2026-12-12) |
 
 ## Setup tutorial
 

@@ -24,7 +24,7 @@ gitleaks looks for text that has the shape of a secret, such as a password, an A
 | Rule | A pattern for one kind of secret. The default rule set is the one that ships with gitleaks | [gitleaks-worktree.toml](../../../tools/lint/gitleaks-worktree.toml) keeps the default rules with `useDefault = true` |
 | Redaction | `--redact` replaces the secret in the output, so a log never repeats it | Both services pass `--redact` |
 
-The two services run the image `ghcr.io/gitleaks/gitleaks`, pinned by tag and digest, over a read-only mount of the repository. The job `Secret scan (full history)` in [docs.yml](../../../.github/workflows/docs.yml) runs `secrets` on every pull request after a checkout of the whole history, and it is one of the three required checks in [the master ruleset](../../../governance/github/rulesets/master.json).
+The two services run the image `ghcr.io/gitleaks/gitleaks`, pinned by tag and digest, over a read-only mount of the repository. The job `Secret scan (full history)` in [docs.yml](../../../.github/workflows/docs.yml) runs `secrets` on every pull request after a checkout of the whole history, and it is one of the 14 required checks in [the master ruleset](../../../governance/github/rulesets/master.json) (checked 2026-12-12).
 `dev test docs` runs `secrets-worktree` locally, because gitleaks does not read `.gitignore` and the scan must also see files that are not committed yet. That scan allows one path: the git-ignored `.env` that `dev bootstrap` writes with random local passwords. The history scan never reads that exception, so a committed `.env` still fails it ([ADR-0026](../../adr/0026-api-only-compose-stack-and-catalog-realm.md)).
 
 ## Decision rationale

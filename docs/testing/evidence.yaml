@@ -37,7 +37,7 @@ entries:
   - requirements: [REQ-GOV-007]
     kind: policy
     path: docs/governance/github-settings.md
-    summary: The settings record lists the two rulesets, the code owner review, the solo-maintainer bypass, and the evidence that each was applied, with the required checks that are not applied yet.
+    summary: The settings record lists the two rulesets, the 14 required checks applied on 2026-12-12, the code owner review, the solo-maintainer bypass, and the evidence that each was applied, with the CODEOWNERS entries of the auditors that take effect when the file reaches master.
     recorded: '2026-10-08'
   - requirements: [REQ-GOV-007]
     kind: policy
@@ -383,4 +383,14 @@ entries:
     kind: docs
     path: docs/journal/phase-1-retrospective.md
     summary: The Phase 1 retrospective records what was built, the exit gate item by item with the items that are not met, what went wrong, what the sessions cost with the usage that is still owed, and the decisions that stay open, as the plan asks of every phase.
+    recorded: '2026-12-12'
+  - requirements: [REQ-CI-002, REQ-GOV-007]
+    kind: manual
+    path: docs/testing/evidence/2026-12-12-applied-settings-run.md
+    summary: The 14 required checks, the label, and the closed Issues that the maintainer applied on 2026-12-12 were read back with gh api, the ruleset files and snapshot.json were compared with the live state field by field, a finding about two omitted fields of the pull_request rule was fixed in both files, and a github-sync dry run reported no difference.
+    recorded: '2026-12-12'
+  - requirements: [REQ-CI-002, REQ-GOV-007]
+    kind: policy
+    path: governance/github/snapshot.json
+    summary: The snapshot of the live settings, re-exported on 2026-12-12 after the apply step, shows both rulesets with 14 required checks from the GitHub Actions app, and it equals the live repository, security, Actions, immutable release, and ruleset settings field by field.
     recorded: '2026-12-12'

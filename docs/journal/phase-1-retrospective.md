@@ -9,7 +9,7 @@ owner: "@RostomOhannessian"
 
 # Phase 1 retrospective
 
-Phase 1 built the API core, the data layer, and the engineering foundation: a Clean Architecture catalog API that runs on one machine with one command, and the governance, documentation, and testing machinery that every later phase relies on. It started on `phase/1-api-core` after Phase 0 closed on 2026-10-04, and this record is written on 2026-12-12, before the phase pull request exists. **The phase has not exited.** The exit gate has open items that need the maintainer's settings and decisions, and the table below says which.
+Phase 1 built the API core, the data layer, and the engineering foundation: a Clean Architecture catalog API that runs on one machine with one command, and the governance, documentation, and testing machinery that every later phase relies on. It started on `phase/1-api-core` after Phase 0 closed on 2026-10-04, and this record was first written on 2026-12-12, before the phase pull request existed. **The phase has not exited yet.** The maintainer applied the required checks, the label, and the closure of the Issues on the same day, and the exit gate items that remain are listed in the table below.
 
 ## What Phase 1 built
 
@@ -24,7 +24,7 @@ Phase 1 built the API core, the data layer, and the engineering foundation: a Cl
 | Governance tooling | The governance auditor (status, trace, security, blast-radius, session, usage, github-sync) and the documentation auditor, with skills, 827 and 271 tests, and the container, migration, and contract rules of WP1.12 |
 | Developer environment | The Dev Container, the `dev` command, the verified tool installer, the API-only Compose stack, `dev seed`, and eight scripted labs |
 | Documentation | The DocFX site, tool pages for every tool in use, ten concept pages, eight labs, three runbooks of the phase and a fourth for the release notes, and the generated status, usage, and traceability pages |
-| Release and publication (prepared) | The required checks, the label, and the auditor code owners as files, the Pages workflow with its banner, and git-cliff with the draft notes of `v0.1.0` (WP1.13, ADR-0050 to ADR-0052). None of it is applied |
+| Release and publication | The 14 required checks and the label `migration:contract-phase` are applied (2026-12-12, [ADR-0050](../adr/0050-settings-as-code-prepared-for-the-maintainer.md)). The auditor entries of CODEOWNERS take effect when the file reaches `master`, and the Pages workflow with its banner and git-cliff with the draft notes of `v0.1.0` are prepared and not applied (WP1.13, ADR-0051, ADR-0052) |
 
 ## Exit gate
 
@@ -40,8 +40,8 @@ The gate is in [the Phase 1 plan](../plans/phases/phase-1-api-core.md). Each lin
 | The native Windows, Linux, and macOS doctor and build smoke tests pass | **Not met** | Only Windows ran natively. No session ran Linux natively or macOS, so `REQ-DX-002` stays in progress |
 | DocFX builds clean, and every new tool passes the inventory and section audit | Met | DocFX reports 0 warnings, and the documentation audit reports 0 warnings and 0 notes (checked 2026-12-12) |
 | Pages is live with a WIP banner | **Not met** | The workflow and the banner exist and are tested ([ADR-0051](../adr/0051-github-pages-publication.md)). Pages is not enabled, no workflow has run on `master`, and nobody has seen the site |
-| Both auditors are required and green | **Not met** | Both are green on every pull request. They are not required, because the live rulesets still require three checks. The 14 required checks are prepared and not applied ([ADR-0050](../adr/0050-settings-as-code-prepared-for-the-maintainer.md)) |
-| Status, Issues, the Milestone, and the retrospective are complete | **Not met** | Status is current and this retrospective exists on a branch that is not merged. Issues 2 to 14, 24, and 25 are still open, and `github-sync` would close them on `--apply`. Issue 15 and the Milestone close with the phase |
+| Both auditors are required and green | Met | Both are green on every pull request, and both are required: on 2026-12-12 the maintainer applied the 14 required checks to both rulesets, and the GitHub API reports them as the effective rules of `master` and of the phase branches ([ADR-0050](../adr/0050-settings-as-code-prepared-for-the-maintainer.md), [the record](../testing/evidence/2026-12-12-applied-settings-run.md)) |
+| Status, Issues, the Milestone, and the retrospective are complete | Met, with a limit | Status is current and this retrospective is merged. The label `migration:contract-phase` exists, and Issues 2 to 14, 24, and 25 were closed on 2026-12-12 by `github-sync --apply`. Issue 15 and the Milestone close with the phase, which `github-sync` does when `status.yaml` says that the phase is completed |
 | The session boundary check and the usage ledger are in use, and every completed work package has its usage recorded | Met, with a gap | Both are in use, and 14 completed work packages have a record. The records of 6 sessions are floors with tails that are owed (see "What the sessions cost") |
 | `v0.1.0` is tagged | **Not met** | The phase pull request is not opened, and the tag follows its merge. The notes are a draft that must be generated again after the last merge |
 
@@ -70,6 +70,7 @@ The gate is in [the Phase 1 plan](../plans/phases/phase-1-api-core.md). Each lin
 13. **The work of the last session waited for an answer.** The maintainer did not answer the question about pushing on 2026-12-12, so the work of that session stayed on three local branches (`wp/1.13-test-plan`, `wp/1.13-settings-as-code`, and `wp/1.13-retrospective`) until the coordinating session asked again. The maintainer then approved each push and merge, and the first two branches merged as pull requests 63 and 64 (checked 2026-12-12). A session that is idle with unpushed work is the same handoff gap as item 1.
 14. **A pull request title of 73 characters failed the title check.** The `Conventional Commit title` job allows 72 characters, and the title of pull request 64 had 73. Editing a title does not run the job again, because the `ci` workflow has no `edited` trigger, and a re-run of the job reads the old event, so the pull request was closed and reopened. Count the title before opening a pull request. The squash subject adds the number of the pull request in parentheses and is not checked.
 15. **The Dev Container job does not start for two paths that the map says need it.** The blast-radius map asks for the job when `tools/ci/**` or `observability/**` change, but the path filter of `devcontainer.yml` lists neither, so the job did not start for pull request 63, which changed a Pester test under `tools/ci` (checked 2026-12-12). WP1.12 closed the opposite gap, a path of the filter that the map does not name. This one is open: either the filter or the map has to change, and a test should compare them in both directions.
+16. **The ruleset files omitted two fields that the live rulesets have.** `master.json` and `phase.json` lacked `required_reviewers` and `require_extra_approval_for_unattributed_changes` in the `pull_request` rule, and only the Phase 0 snapshot held them. A `PUT` replaces the whole ruleset, so applying the prepared files as written would have dropped the second field without an error. The coordinating session found it by reading the live JSON before the apply step and sent the live JSON with only the list of required checks replaced, and the files now equal the live rulesets and a test asserts both fields ([ADR-0050](../adr/0050-settings-as-code-prepared-for-the-maintainer.md)). The lesson is that a file that is applied with a replacing call must be compared with the live object field by field before it is sent.
 
 ## What changed in the plan
 
@@ -102,13 +103,14 @@ A session records only itself, so nobody can append these tails for another sess
 
 Together these are about 185 calls and 3,281 AIU. Other sessions have tails that the local store does not hold, and the cloud store was not read for them: the session of the license exception (`2fc37633`, no record after 2026-11-03T06:00Z), the session of WP1.9 (`f784fcdc`, until 2026-11-03T15:26Z), the session of WP1.10 (`78384335`, two slices that leave a gap from 2026-11-04T05:52Z to 15:22Z and everything after 15:29Z), the first slice of WP1.11 (until 2026-11-05T05:46Z, with the push and the merge of pull request 50 in neither store), and the sessions `6f91000a` and `a41f0966`. The missing AIU of those cannot be estimated from the repository, so the totals above are floors by at least the 3,281 AIU of the table and by an unknown amount more. The coordinating session is the one that can append its own tail.
 
-## Decisions that stay open
+## Decisions taken and decisions that stay open
 
-None of these was taken in Phase 1, and none is for a session to take.
+On 2026-12-12 the maintainer approved the apply step of [ADR-0050](../adr/0050-settings-as-code-prepared-for-the-maintainer.md): the 14 required checks of both rulesets, the label `migration:contract-phase`, and the closure of the Issues of the completed work packages with `governance github-sync --apply`. The `CODEOWNERS` entries of the auditors take effect when the file reaches `master`, and `REQ-CI-002` is verified.
+
+None of the decisions below was taken in Phase 1, and none is for a session to take.
 
 | Decision | Where it is recorded | Effect while open |
 | --- | --- | --- |
-| Apply the rulesets, the label, and the Issue closures with `governance github-sync --apply` and the commands of the settings record | [ADR-0050](../adr/0050-settings-as-code-prepared-for-the-maintainer.md), [the settings record](../governance/github-settings.md) | The two auditors are green but not required, and `REQ-CI-002` and `REQ-GOV-007` stay in progress |
 | Enable Pages and restrict the `github-pages` environment to `master` | [ADR-0051](../adr/0051-github-pages-publication.md) | The deploy job fails, no site is published, and `REQ-DOC-007` stays in progress |
 | Merge the phase pull request with a merge commit, and push the tag `v0.1.0` and the release | [ADR-0003](../adr/0003-branch-and-work-package-protocol.md), [the runbook](../runbooks/release-notes.md) | Phase 1 has not exited |
 | Plan section 8.5: the Valkey ACL patterns and the removal of L2 | [ADR-0038](../adr/0038-catalog-cache-adapter-and-valkey-connection.md), [ADR-0039](../adr/0039-cache-invalidation-by-immediate-dispatch-and-the-outbox.md) | The plan text differs from the verified behavior. A plan amendment is its own `docs(plan):` pull request that needs approval |
@@ -124,7 +126,7 @@ The tool-page authors of WP1.13 found notes that were wrong and corrected the fa
 
 - The 41 squash commits of `phase/1-api-core` since the close-out of Phase 0 (the draft notes list them), and the hosted runs of each pull request.
 - [The Phase 1 test plan](../testing/phase-1-test-plan.md) and [the Phase 1 traceability report](../testing/traceability-phase-1.md).
-- The evidence records of WP1.13: [the labs and the seed](../testing/evidence/2026-12-01-labs-and-seed-run.md), [the test plan](../testing/evidence/2026-12-12-phase-1-test-plan-run.md), and [the settings, Pages, and notes](../testing/evidence/2026-12-12-settings-pages-and-notes-run.md).
+- The evidence records of WP1.13: [the labs and the seed](../testing/evidence/2026-12-01-labs-and-seed-run.md), [the test plan](../testing/evidence/2026-12-12-phase-1-test-plan-run.md), [the settings, Pages, and notes](../testing/evidence/2026-12-12-settings-pages-and-notes-run.md), and [the applied settings](../testing/evidence/2026-12-12-applied-settings-run.md).
 - [The draft release notes of v0.1.0](../releases/v0.1.0.md).
 
 ## Carry-over to Phase 2

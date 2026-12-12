@@ -16,6 +16,8 @@ evidence:
   - governance/policies/blast-radius-map.yaml
   - tests/Governance.Auditor.Tests/RulesetRequiredCheckTests.cs
   - docs/testing/evidence/2026-12-12-settings-pages-and-notes-run.md
+  - docs/testing/evidence/2026-12-12-applied-settings-run.md
+  - governance/github/snapshot.json
 ---
 
 # ADR-0050: Prepare the required checks, the contract-phase label, and the auditor code owners as reviewed files, and leave the apply step to the maintainer
@@ -70,6 +72,14 @@ Chosen option: **prepare the files, test them, and leave the apply step to the m
 - `RulesetRequiredCheckTests` and `BlastRadiusTests` (every code owner path is covered by a rule that asks for the review) pass in the Linux SDK image.
 - `governance github-sync` as a dry run lists the label as the one thing it would create ([the record of 2026-12-12](../testing/evidence/2026-12-12-settings-pages-and-notes-run.md)).
 - After the apply step, `gh api repos/RostomOhannessian/full-ci-cd-pipeline/rulesets` shows the 14 contexts, and a pull request of the next phase shows each of them. The maintainer records the date in [the settings record](../governance/github-settings.md).
+
+Execution record (WP1.13, 2026-12-12): the maintainer approved the apply step, and the coordinating session ran it and read each result back with `gh api` ([the record](../testing/evidence/2026-12-12-applied-settings-run.md)).
+
+- **The rulesets.** Both live rulesets (24472816 `master protection` and 24472817 `phase branch protection`) now require the 14 checks, each from the GitHub Actions app (integration id 15368). `rules/branches/master` and `rules/branches/phase%2F1-api-core` report 14 checks, and strictness, code owner review, thread resolution, the bypass actor (the admin role, `pull_request` mode), and every other field are unchanged.
+- **A finding that changed the way of applying.** The input files `master.json` and `phase.json` omitted two fields of the `pull_request` rule that the live rulesets have, `required_reviewers` (an empty list) and `require_extra_approval_for_unattributed_changes` (true). A `PUT` replaces the whole ruleset, so a `PUT` of the prepared files would have dropped the second field without any error, and the Phase 0 `snapshot.json` already held both. The coordinating session therefore sent the live JSON with only the list of required checks replaced. This record's pull request adds both fields to both files, so each file equals its live ruleset field by field, and a `PUT` of a file is safe. `RulesetRequiredCheckTests` asserts that the two fields are in both files.
+- **The label and the Issues.** `governance github-sync --apply` created the label `migration:contract-phase` and closed Issues 2 to 14, 24, and 25, which are the completed work packages. A dry run now reports `GitHub already matches the repository.`, and Issue 15 stays open until the phase exits. The command offers no way to apply only the label, so the 15 closures came with it, as the dry run of 2026-12-12 had said.
+- **`snapshot.json`.** It was re-exported from the live state on 2026-12-12 and compared field by field with `gh api` (repository, security, Actions, immutable releases, and both rulesets). It holds no token, no key, and no email address.
+- **Not applied.** The `CODEOWNERS` entries take effect when the file reaches `master`, because GitHub reads it from the branch that a pull request targets, and GitHub Pages stays off until the maintainer enables it ([ADR-0051](0051-github-pages-publication.md)).
 
 ## Pros and cons of the options
 
