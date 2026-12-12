@@ -119,6 +119,7 @@ stackexchange
 stackexchangeredis
 syft
 targetdir
+testfx
 tflint
 tfsec
 tfvars

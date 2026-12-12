@@ -1,0 +1,19 @@
+{
+  "description": "Synthetic demonstration data for the product catalog. It is created through the API command path by 'dev seed' and by the seed tests, and never by a migration. Every name, SKU, and price is invented.",
+  "categories": [
+    { "name": "Keyboards" },
+    { "name": "Monitors" },
+    { "name": "Desk accessories" }
+  ],
+  "products": [
+    { "sku": "DEMO-KB-001", "name": "Compact mechanical keyboard", "description": "A hot-swappable 65 percent keyboard with a USB-C cable.", "price": { "amount": "89.90", "currency": "USD" }, "category": "Keyboards" },
+    { "sku": "DEMO-KB-002", "name": "Full-size mechanical keyboard", "description": "A tenkey keyboard with linear switches.", "price": { "amount": "119.00", "currency": "USD" }, "category": "Keyboards" },
+    { "sku": "DEMO-KB-003", "name": "Wireless low-profile keyboard", "description": "A flat keyboard that pairs with three devices.", "price": { "amount": "74.50", "currency": "EUR" }, "category": "Keyboards" },
+    { "sku": "DEMO-MN-001", "name": "27 inch office monitor", "description": "A 1440p panel with a height-adjustable stand.", "price": { "amount": "249.99", "currency": "USD" }, "category": "Monitors" },
+    { "sku": "DEMO-MN-002", "name": "32 inch curved monitor", "description": "A curved 4K panel for wide documents.", "price": { "amount": "429.00", "currency": "GBP" }, "category": "Monitors" },
+    { "sku": "DEMO-MN-003", "name": "Portable travel monitor", "description": null, "price": { "amount": "139000", "currency": "JPY" }, "category": "Monitors" },
+    { "sku": "DEMO-DA-001", "name": "Aluminum monitor riser", "description": "A riser with a shelf for a keyboard.", "price": { "amount": "39.90", "currency": "USD" }, "category": "Desk accessories" },
+    { "sku": "DEMO-DA-002", "name": "Cable management tray", "description": null, "price": { "amount": "19.99", "currency": "USD" }, "category": "Desk accessories" },
+    { "sku": "DEMO-DA-003", "name": "Large felt desk mat", "description": "A 90 by 40 centimeter mat.", "price": { "amount": "24.00", "currency": "EUR" }, "category": "Desk accessories" }
+  ]
+}

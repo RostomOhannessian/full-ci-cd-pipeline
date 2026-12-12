@@ -9,6 +9,7 @@ Import-Module (Join-Path $PSScriptRoot 'Dev.Env.psm1')
 Import-Module (Join-Path $PSScriptRoot 'Dev.Doctor.psm1')
 Import-Module (Join-Path $PSScriptRoot 'Dev.Compose.psm1')
 Import-Module (Join-Path $PSScriptRoot 'Dev.Project.psm1')
+Import-Module (Join-Path $PSScriptRoot 'Dev.Seed.psm1')
 
 function ConvertFrom-DevArgument {
     <#
@@ -75,7 +76,7 @@ function Get-DevCommandTable {
         lab       = [pscustomobject]@{ Group = 'Data and demos'; Summary = 'Set up, run, or clean up a lab. Lab 1 is the quick start.'; Usage = 'dev lab <id> setup|run|cleanup'; Available = $true; Arrives = $null }
         platform  = & $planned 'Platform' 'Create, destroy, and inspect the local kind platform: create, destroy, status, unseal, credentials.' 'Phase 3 (WP3.1 to WP3.8)'
         tf        = & $planned 'Terraform' 'Plan and apply a Terraform stack.' 'Phase 3 (WP3.1)'
-        seed      = & $planned 'Data and demos' 'Create catalog data through the API.' 'the work package that delivers the API (WP1.10 and later)'
+        seed      = [pscustomobject]@{ Group = 'Data and demos'; Summary = 'Create the demonstration catalog through the API of this machine.'; Usage = 'dev seed [--api-url <url>]'; Available = $true; Arrives = $null }
         demo      = & $planned 'Data and demos' 'Run a demonstration scenario.' 'the work package that delivers the scenario'
         clean     = & $planned 'Housekeeping' 'Remove build output and local state.' 'the work package that needs it'
     }
@@ -170,7 +171,7 @@ function Invoke-DevLab {
 
     $script = Join-Path $RepositoryRoot 'docs' 'labs' 'scripts' ('lab-{0:D2}.ps1' -f [int]$Id)
     if (-not (Test-Path -Path $script -PathType Leaf)) {
-        Write-DevMessage -Level fail -Message "Lab $Id has no script yet. Lab 1 (the quick start) is the only one that exists, and the others arrive with WP1.13."
+        Write-DevMessage -Level fail -Message "Lab $Id has no script. The labs are listed in docs/labs/index.md."
         return 2
     }
 
@@ -256,6 +257,12 @@ function Invoke-DevCommand {
         }
         'lab' {
             return Invoke-DevLab -Id ($Rest | Select-Object -First 1) -Action ($Rest | Select-Object -Skip 1 | Select-Object -First 1) -RepositoryRoot $RepositoryRoot
+        }
+        'seed' {
+            $parsed = ConvertFrom-DevArgument -Words $Rest -Value @('api-url')
+            if ($parsed.Error -or $parsed.Positional.Count -gt 0) { return Write-DevUsageError -Message ($parsed.Error ?? 'seed takes no positional values.') -Usage $entry.Usage }
+            $apiUrl = if ($parsed.Options.ContainsKey('api-url')) { $parsed.Options['api-url'] } else { 'http://127.0.0.1:8080' }
+            return Invoke-DevSeed -ApiUrl $apiUrl -RepositoryRoot $RepositoryRoot
         }
     }
 }

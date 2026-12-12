@@ -227,11 +227,12 @@ means the handoff is open (and for a mistyped option, like every governance comm
 | `dev test [suite]` | Run targeted or full test suites: unit, architecture, scripts, docs, or all | runs today (WP1.4) |
 | `dev docs [serve]` | Build or serve the documentation site | runs today (WP1.4) |
 | `dev compose up\|down\|reset\|ps\|logs\|check` | Run, reset, and check the API-only local stack | runs today (WP1.4) |
-| `dev lab <id> setup\|run\|cleanup` | Set up, run, or clean up a lab. Lab 1 is the quick start | runs today (WP1.4) |
+| `dev lab <id> setup\|run\|cleanup` | Set up, run, or clean up a lab. Labs 1 to 8 exist | runs today (WP1.4, WP1.13) |
+| `dev seed [--api-url <url>]` | Create the demonstration catalog through the API of this machine, never by a migration | runs today (WP1.13) |
 | `dev platform create\|destroy\|status\|unseal\|credentials` | Manage the local kind platform | planned for Phase 3 |
 | `dev tf plan\|apply <stack>` | Run Terraform plans and applies | planned for Phase 3 |
 
-The plan also names `dev seed`, `dev demo`, and `dev clean` without assigning a work package. They arrive with the features they serve, and `dev` prints that when you run one.
+The plan also names `dev demo` and `dev clean` without assigning a work package. They arrive with the features they serve, and `dev` prints that when you run one.
 The plan names the governance commands `governance <command>`. They run through the `dotnet run` lines above until a later work package adds them to `dev`.
 
 ## Definition of Ready and Definition of Done

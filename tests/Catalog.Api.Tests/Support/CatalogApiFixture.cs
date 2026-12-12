@@ -27,6 +27,9 @@ public sealed class CatalogApiFixture(SqlServerFixture sql, ValkeyFixture valkey
 
     internal HttpClient Client => Host.Client;
 
+    /// <summary>Gets the connection string of the database of this fixture, for a test that counts rows.</summary>
+    internal string ConnectionString => _database.ConnectionString;
+
     public async ValueTask InitializeAsync()
     {
         _database = new CatalogDatabaseFixture(sql);

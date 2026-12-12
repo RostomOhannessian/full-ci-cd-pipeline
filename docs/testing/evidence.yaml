@@ -329,3 +329,18 @@ entries:
     path: docs/explanation/index.md
     summary: The explanation section lists the ten concept pages of the Phase 1 plan, each with front matter, links to the code, the tests, and the ADRs that support its claims, and Mermaid diagrams with accessible titles and descriptions. The Markdown style, link, spelling, diagram, and documentation audit checks pass on them.
     recorded: '2026-12-01'
+  - requirements: [REQ-API-008, REQ-DATA-007]
+    kind: manual
+    path: docs/testing/evidence/2026-12-01-labs-and-seed-run.md
+    summary: The end-to-end flow test over two API hosts, the seed tests, and the transcripts of the seed command (12 items created, a second run that replays them, and the refusal of an address that is not this machine) and of Labs 1 to 8 as they ran on a real stack, with what the harness changed on a machine that has no .NET SDK 10.0.401 and what the run did not show.
+    recorded: '2026-12-01'
+  - requirements: [REQ-DATA-007]
+    kind: docs
+    path: docs/adr/0048-seed-through-the-api-and-scripted-labs.md
+    summary: ADR-0048 records why demonstration data is created through the command path of the API by dev seed from a data file, with a key for each item and a guard that refuses an address that is not this machine, and never by a migration, and why each lab is a script of regions that its page includes.
+    recorded: '2026-12-01'
+  - requirements: [REQ-DOC-006]
+    kind: docs
+    path: docs/labs/index.md
+    summary: The lab index links the eight labs of Phase 1, and each lab page has objectives, prerequisites, setup, steps with the expected observation, a break-it exercise, cleanup, self-check questions with answers, and further reading, with its commands included from the script that ran them.
+    recorded: '2026-12-01'

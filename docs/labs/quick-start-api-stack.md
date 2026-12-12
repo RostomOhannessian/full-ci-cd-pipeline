@@ -6,14 +6,13 @@ tools: [dev-command, powershell, docker-compose, sql-server, valkey, keycloak, o
 introduced: "phase-1"
 prerequisites: ["A Dev Container, or Git, Docker, and the .NET SDK 10.0.401 (see the native setup guide)", "About 4 GB of memory and 2 CPUs for Docker", "About 3 GB of disk space for images"]
 estimated-time: "30 minutes, plus the first image pull"
-last-verified: 2026-11-30
+last-verified: 2026-12-01
 owner: "@RostomOhannessian"
 ---
 
 # Lab 1: Quick start: the API-only stack
 
-This lab starts the services that the product catalog API depends on, and proves that each one behaves as [plan section 8](../plans/implementation-plan.md) says it does. The API itself arrives with WP1.10, so the
-calls that read and write products are added to this lab then. What you see here is the stable base that the API stands on.
+This lab starts the services that the product catalog API depends on, and proves that each one behaves as [plan section 8](../plans/implementation-plan.md) says it does. The calls that read and write products are in [Lab 3](create-a-product-and-watch-the-outbox.md) and the labs after it. What you see here is the stable base that the API stands on.
 
 The commands below start with `./dev`. On Windows, `./dev` in PowerShell and `.\dev` in cmd.exe both run `dev.cmd`.
 

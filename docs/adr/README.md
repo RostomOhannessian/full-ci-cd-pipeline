@@ -72,6 +72,7 @@ The rules for writing them are in [ADR-0001](0001-record-architecture-decisions.
 | [0045](0045-container-and-infrastructure-rules-of-the-security-auditor.md) | Check Dockerfiles, Compose files, Kubernetes manifests, and Terraform in the security auditor, with rules that read the files as written | accepted | Accepted 2026-12-01 in WP1.12 |
 | [0046](0046-content-rules-of-the-blast-radius-evaluator.md) | Read the content of a change in the blast-radius evaluator to find a destructive migration and a breaking contract change | accepted | Accepted 2026-12-01 in WP1.12 |
 | [0047](0047-test-plan-evaluator-skill.md) | Make the test-plan evaluator a read-only wrapper of governance trace and blast-radius, with no new command | accepted | Accepted 2026-12-01 in WP1.12 |
+| [0048](0048-seed-through-the-api-and-scripted-labs.md) | Seed demonstration data through the API with dev seed, and run each lab from a script that its page includes | accepted | Accepted 2026-12-01 in WP1.13 |
 
 The evidence behind these decisions is in the [research records](../research/README.md). The plan that ties them together is
 [the implementation plan](../plans/implementation-plan.md).
