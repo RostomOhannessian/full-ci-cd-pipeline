@@ -96,7 +96,7 @@ services:
   # Compares two OpenAPI documents with oasdiff, for the conformance check of the served contract (ADR-0017). The command is not fixed here,
   # because tools/ci/Test-ContractConformance.ps1 passes the two files and the list of elements to ignore. The comparison reads local files only, so it has no network.
   contract-conformance:
-    image: tufin/oasdiff:v1.33.0@sha256:6263a96dd2ef0726c54e21fea9b8e1607eac4841add0079324b424c1f52b819c
+    image: tufin/oasdiff:v1.42.0@sha256:e40b7fc48900e9d25da18a3dfe0d81b6df2ffa15f3e118b93ee75292ce3b7f6e
     working_dir: /workdir
     volumes:
       - ../..:/workdir:ro
