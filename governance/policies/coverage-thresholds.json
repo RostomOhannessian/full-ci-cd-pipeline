@@ -16,11 +16,5 @@
     { "name": "Catalog.Domain", "line": 90, "branch": 80 },
     { "name": "Catalog.Application", "line": 85, "branch": 80 }
   ],
-  "exemptions": [
-    {
-      "assembly": "Catalog.Api",
-      "reason": "Composition root with no business logic. The architecture tests analyze it without loading it, so it has no coverage data.",
-      "endsIn": "WP1.10, when the API integration tests cover it"
-    }
-  ]
+  "exemptions": []
 }

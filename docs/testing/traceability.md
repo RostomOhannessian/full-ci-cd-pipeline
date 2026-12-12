@@ -18,9 +18,9 @@ A requirement is in scope once every work package that delivers it is completed,
 | Measure | Requirements |
 | --- | --- |
 | Requirements | 123 |
-| In scope and covered | 45 |
+| In scope and covered | 48 |
 | In scope and missing proof | 0 |
-| Covered before they are due | 33 |
+| Covered before they are due | 30 |
 | Not yet due | 45 |
 | Deferred or withdrawn | 0 |
 
@@ -129,8 +129,8 @@ A requirement is in scope once every work package that delivers it is completed,
 | `REQ-DOM-001` | Catalog aggregates use UUIDv7 identifiers | WP1.6, WP1.7 | Covered | [IdGeneratorTests.cs](../../tests/Catalog.Application.Tests/IdGeneratorTests.cs), [DomainAgreementTests.cs](../../tests/Catalog.Contract.Tests/DomainAgreementTests.cs), [IdentifierTests.cs](../../tests/Catalog.Domain.Tests/IdentifierTests.cs) | None |
 | `REQ-DOM-002` | Catalog value objects enforce normalization and bounds | WP1.6 | Covered | [DomainAgreementTests.cs](../../tests/Catalog.Contract.Tests/DomainAgreementTests.cs), [DescriptionAndSkuTests.cs](../../tests/Catalog.Domain.Tests/DescriptionAndSkuTests.cs), [DomainResultTests.cs](../../tests/Catalog.Domain.Tests/DomainResultTests.cs), and 3 more | None |
 | `REQ-DOM-003` | Discontinued products reject mutable changes | WP1.6, WP1.10 | Covered | [ProductEndpointTests.cs](../../tests/Catalog.Api.Tests/ProductEndpointTests.cs), [ProductUseCaseTests.cs](../../tests/Catalog.Application.Tests/ProductUseCaseTests.cs), [DomainAgreementTests.cs](../../tests/Catalog.Contract.Tests/DomainAgreementTests.cs), and 2 more | manual: [2026-11-04-http-api-endpoints-run.md](evidence/2026-11-04-http-api-endpoints-run.md) |
-| `REQ-DOM-004` | Domain events are versioned and time-stamped | WP1.6, WP1.8 | Covered | [DomainAgreementTests.cs](../../tests/Catalog.Contract.Tests/DomainAgreementTests.cs), [AggregateRootTests.cs](../../tests/Catalog.Domain.Tests/AggregateRootTests.cs), [CategoryTests.cs](../../tests/Catalog.Domain.Tests/CategoryTests.cs), and 5 more | docs: [domain-model.md](../reference/domain-model.md), manual: [2026-11-02-outbox-idempotency-run.md](evidence/2026-11-02-outbox-idempotency-run.md) |
-| `REQ-DOM-005` | Category assignment requires an active category | WP1.6, WP1.8 | Covered | [CategoryTests.cs](../../tests/Catalog.Domain.Tests/CategoryTests.cs), [ProductTests.cs](../../tests/Catalog.Domain.Tests/ProductTests.cs), [AggregateRoundTripTests.cs](../../tests/Catalog.Infrastructure.Tests/AggregateRoundTripTests.cs) | None |
+| `REQ-DOM-004` | Domain events are versioned and time-stamped | WP1.6, WP1.8 | Covered | [DomainAgreementTests.cs](../../tests/Catalog.Contract.Tests/DomainAgreementTests.cs), [AggregateRootTests.cs](../../tests/Catalog.Domain.Tests/AggregateRootTests.cs), [CategoryTests.cs](../../tests/Catalog.Domain.Tests/CategoryTests.cs), and 5 more | docs: [domain-model.md](../reference/domain-model.md), manual: [2026-11-02-outbox-idempotency-run.md](evidence/2026-11-02-outbox-idempotency-run.md), manual: [2026-12-12-phase-1-test-plan-run.md](evidence/2026-12-12-phase-1-test-plan-run.md) |
+| `REQ-DOM-005` | Category assignment requires an active category | WP1.6, WP1.8 | Covered | [CategoryTests.cs](../../tests/Catalog.Domain.Tests/CategoryTests.cs), [ProductTests.cs](../../tests/Catalog.Domain.Tests/ProductTests.cs), [AggregateRoundTripTests.cs](../../tests/Catalog.Infrastructure.Tests/AggregateRoundTripTests.cs) | manual: [2026-12-12-phase-1-test-plan-run.md](evidence/2026-12-12-phase-1-test-plan-run.md) |
 
 ## DX: Developer experience and portability
 
@@ -222,9 +222,9 @@ A requirement is in scope once every work package that delivers it is completed,
 | --- | --- | --- | --- | --- | --- |
 | `REQ-QUA-001` | Integration suites use real SQL Server Valkey and Keycloak containers | WP1.8, WP1.10, WP4.2 | Covered | [HealthTests.cs](../../tests/Catalog.Api.Tests/HealthTests.cs), [KeycloakRealmContractTests.cs](../../tests/Catalog.Api.Tests/KeycloakRealmContractTests.cs), [ContainerFixtureTests.cs](../../tests/Catalog.Infrastructure.Tests/ContainerFixtureTests.cs) | docs: [0042-served-contract-conformance-and-snapshots.md](../adr/0042-served-contract-conformance-and-snapshots.md), manual: [2026-11-02-persistence-linux-run.md](evidence/2026-11-02-persistence-linux-run.md), manual: [2026-11-04-http-api-conformance-run.md](evidence/2026-11-04-http-api-conformance-run.md) |
 | `REQ-QUA-002` | The suite matrix blocks changes at the right depth | WP1.1, WP1.8, WP1.10, WP2.2, WP3.1, WP3.6, WP4.2, WP4.8 | Covered | [TestSummaryTests.cs](../../tests/Governance.Auditor.Tests/TestSummaryTests.cs) | None |
-| `REQ-QUA-003` | Traceability fails when an in-scope requirement lacks proof | WP0.2, WP1.2, WP1.13, WP4.8 | Covered | [RepositorySelfCheckTests.cs](../../tests/Governance.Auditor.Tests/RepositorySelfCheckTests.cs), [TraceCommandTests.cs](../../tests/Governance.Auditor.Tests/TraceCommandTests.cs), [TraceTests.cs](../../tests/Governance.Auditor.Tests/TraceTests.cs) | None |
+| `REQ-QUA-003` | Traceability fails when an in-scope requirement lacks proof | WP0.2, WP1.2, WP1.13, WP4.8 | Covered | [RepositorySelfCheckTests.cs](../../tests/Governance.Auditor.Tests/RepositorySelfCheckTests.cs), [TraceCommandTests.cs](../../tests/Governance.Auditor.Tests/TraceCommandTests.cs), [TraceTests.cs](../../tests/Governance.Auditor.Tests/TraceTests.cs) | docs: [phase-1-test-plan.md](phase-1-test-plan.md), docs: [traceability-phase-1.md](traceability-phase-1.md) |
 | `REQ-QUA-004` | Tests remain deterministic across hosts and reruns | WP1.1, WP1.6, WP1.8, WP4.8 | Covered | [TestProjectConventionTests.cs](../../tests/Catalog.Architecture.Tests/TestProjectConventionTests.cs), [DomainEventTests.cs](../../tests/Catalog.Domain.Tests/DomainEventTests.cs), [IdentifierTests.cs](../../tests/Catalog.Domain.Tests/IdentifierTests.cs), and 1 more | None |
-| `REQ-QUA-005` | Coverage stays above the initial thresholds | WP1.1, WP1.6, WP1.7 | Covered | None | policy: [coverage-thresholds.json](../../governance/policies/coverage-thresholds.json) |
+| `REQ-QUA-005` | Coverage stays above the initial thresholds | WP1.1, WP1.6, WP1.7 | Covered | None | docs: [0049-end-the-coverage-exemption-of-the-api-assembly.md](../adr/0049-end-the-coverage-exemption-of-the-api-assembly.md), manual: [2026-12-12-phase-1-test-plan-run.md](evidence/2026-12-12-phase-1-test-plan-run.md), policy: [coverage-thresholds.json](../../governance/policies/coverage-thresholds.json) |
 | `REQ-QUA-006` | Mutation testing reports and later gates domain test strength | WP1.0, WP1.6, WP1.7, WP4.8 | Covered | None | manual: [2026-10-12-domain-mutation-baseline.md](evidence/2026-10-12-domain-mutation-baseline.md), manual: [2026-11-01-application-mutation-baseline.md](evidence/2026-11-01-application-mutation-baseline.md) |
 | `REQ-QUA-007` | Flaky tests are quarantined and CI meets feedback budgets | WP1.1, WP2.2, WP4.8 | Not yet due | None | None |
 
