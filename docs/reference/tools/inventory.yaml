@@ -352,7 +352,7 @@ entries:
       - https://github.com/docker/compose/releases/tag/v5.6.0
       - https://docs.docker.com/compose/
     adrs: ["0019", "0026"]
-    notes: tools/lint/compose.yaml defines the documentation and secret-scan checks (WP0.6 and WP1.3), and compose.yaml at the root defines the API-only stack (WP1.4). The stack uses inline configs, which need Compose 2.23 or newer, and dev doctor checks for it. The Dev Container ran Compose 2.40.3 and Docker Desktop ran 5.5.1 on 2026-10-10.
+    notes: tools/lint/compose.yaml defines the documentation and secret-scan checks (WP0.6 and WP1.3), and compose.yaml at the root defines the API-only stack (WP1.4). The stack uses inline configs, which need Compose 2.23 or newer, and dev doctor checks for it. On 2026-10-10 the Dev Container ran Compose 2.40.3 and Docker Desktop ran 5.5.1. On 2026-12-12 Docker Desktop ran v5.8.1, which is the latest release (published 2026-11-27, checked 2026-12-12), and the Dev Container job downloads the latest docker-compose when it runs, so the version that runs moves without a change to the repository (the job failed twice on 2026-12-01 with a transient checksum error on 5.8.1). The version field of this entry is the release that the entry was verified against, and it is not a pin.
     detect: ["file:**/compose*.y*ml"]
   - id: mise
     name: mise
@@ -2178,7 +2178,7 @@ entries:
     sources:
       - https://docs.github.com/en/code-security/how-tos/secure-your-supply-chain/secure-your-dependencies/configure-version-updates
       - https://docs.github.com/en/code-security/dependabot
-    adrs: ["0013", "0020"]
+    adrs: ["0020"]
     notes: WP1.1 adds the nuget ecosystem and the docker, devcontainers, and docker-compose ecosystems for manifests that arrive in WP1.4 and Phase 2. Dependabot reads its configuration from the default branch, so the new entries take effect when Phase 1 merges. Open upstream issue dependabot-core 13950 (read 2026-10-08) says Dependabot can leave a downstream packages.lock.json stale when Central Package Management and project references combine, which fails locked restore with NU1004 until "dotnet restore --force-evaluate" regenerates the lock files.
     detect: ["file:.github/dependabot.yml"]
   - id: dependency-review
