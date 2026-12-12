@@ -1097,3 +1097,28 @@ records:
         reasoning-tokens: 207425
         peak-context-tokens: 494257
         model-seconds: 2966
+  - session: "74fba764-b9d3-4e5d-a9c7-390416e3080f"
+    phase: 1
+    work-package: "WP1.13"
+    activity: delivery
+    confidence: exact
+    window:
+      from: "2026-12-12T07:17:08.117Z"
+      to: "2026-12-12T08:15:33.506Z"
+    user-turns: 1
+    compactions: 0
+    note: "A session that the maintainer started for WP1.13 alone, with no sub-agent. It wrote three stacked branches (the test plan and the threat model review, the settings as code with Pages and git-cliff, and the retrospective) that were not pushed, because the maintainer did not answer. The gates ran in the Linux SDK image. From the local store. Later calls are owed as a later slice."
+    usage:
+      - model: claude-sonnet-5.5
+        reasoning-effort: xhigh
+        agent: main
+        request-multiplier: 1.0
+        calls: 267
+        aiu: 1395.115
+        fresh-input-tokens: 536
+        cache-read-tokens: 92908714
+        cache-write-tokens: 898738
+        output-tokens: 241236
+        reasoning-tokens: 89669
+        peak-context-tokens: 569564
+        model-seconds: 1756

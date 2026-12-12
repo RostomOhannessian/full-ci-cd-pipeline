@@ -17,12 +17,12 @@ The unit is the AI unit (AIU) that the Copilot session store reports for each mo
 
 | Measure | Value |
 | --- | --- |
-| Sessions | 17 |
-| Slices (records) | 30 |
-| Calls | 7,081 |
-| AIU | 50,365 |
-| Derived AIU | 14,312 (28.4%) |
-| Model time | 21.6 hours |
+| Sessions | 18 |
+| Slices (records) | 31 |
+| Calls | 7,348 |
+| AIU | 51,760 |
+| Derived AIU | 14,312 (27.7%) |
+| Model time | 22.1 hours |
 | Period | 2026-08-22 to 2026-12-12 |
 | Peak context | 760,572 tokens in one call (session 1667626f) |
 | Compactions | 12 |
@@ -34,7 +34,7 @@ Delivery is the work of a work package. Planning is the work on the plan itself,
 | Phase | Name | Delivery AIU | Planning AIU | Coordination AIU | Fix AIU | Total AIU | Calls | Derived share |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | 0 | Foundation and early publication | 5,133 | 3,989 | 0 | 0 | 9,122 | 845 | 0.0% |
-| 1 | API core, data layer, and engineering foundation | 37,649 | 406 | 1,619 | 1,569 | 41,243 | 6,236 | 34.7% |
+| 1 | API core, data layer, and engineering foundation | 39,044 | 406 | 1,619 | 1,569 | 42,638 | 6,503 | 33.6% |
 
 - Phase 0 is recorded at phase level: Phase 0 was built in one session before work packages were tracked one by one, so its usage is recorded at phase level. WP0.1 to WP0.7 have no records of their own. Its pull requests changed 112 files, with 14,527 additions and 97 deletions.
 
@@ -76,17 +76,17 @@ Tokens are the sums over the calls. Fresh input is the input that was not served
 
 | Model | Effort | Agent | Calls | AIU | Share | Fresh input | Cache read | Cache write | Output | Reasoning |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `claude-sonnet-5.5` | xhigh | main | 3,049 | 22,127 | 43.9% | 396,819 | 1,158,513,361 | 22,045,371 | 4,557,850 | 1,777,000 |
-| `claude-sonnet-5.5` | unknown | main | 2,238 | 14,013 | 27.8% | 4,520 | 825,407,254 | 10,985,381 | 3,011,796 | unknown |
-| `claude-sonnet-5.5` | xhigh | sub-agent | 831 | 3,814 | 7.6% | 1,686 | 203,963,231 | 3,143,128 | 988,104 | 528,594 |
-| `claude-sonnet-5.5` | max | main | 267 | 3,286 | 6.5% | 540 | 109,560,772 | 1,694,395 | 670,943 | 359,068 |
-| `claude-sonnet-5` | max | sub-agent | 228 | 1,979 | 3.9% | 456 | 33,911,498 | 2,424,933 | 694,892 | 420,606 |
-| `claude-opus-5.5` | max | main | 47 | 1,920 | 3.8% | 100 | 13,431,481 | 2,055,935 | 311,617 | 178,379 |
-| `gpt-5.4` | medium | sub-agent | 261 | 1,463 | 2.9% | 1,336,349 | 25,492,480 | 0 | 327,463 | 127,820 |
-| `claude-sonnet-5.5` | medium | main | 30 | 999 | 2.0% | 84 | 10,239,327 | 3,544,771 | 10,569 | 214 |
+| `claude-sonnet-5.5` | xhigh | main | 3,316 | 23,522 | 45.4% | 397,355 | 1,251,422,075 | 22,944,109 | 4,799,086 | 1,866,669 |
+| `claude-sonnet-5.5` | unknown | main | 2,238 | 14,013 | 27.1% | 4,520 | 825,407,254 | 10,985,381 | 3,011,796 | unknown |
+| `claude-sonnet-5.5` | xhigh | sub-agent | 831 | 3,814 | 7.4% | 1,686 | 203,963,231 | 3,143,128 | 988,104 | 528,594 |
+| `claude-sonnet-5.5` | max | main | 267 | 3,286 | 6.3% | 540 | 109,560,772 | 1,694,395 | 670,943 | 359,068 |
+| `claude-sonnet-5` | max | sub-agent | 228 | 1,979 | 3.8% | 456 | 33,911,498 | 2,424,933 | 694,892 | 420,606 |
+| `claude-opus-5.5` | max | main | 47 | 1,920 | 3.7% | 100 | 13,431,481 | 2,055,935 | 311,617 | 178,379 |
+| `gpt-5.4` | medium | sub-agent | 261 | 1,463 | 2.8% | 1,336,349 | 25,492,480 | 0 | 327,463 | 127,820 |
+| `claude-sonnet-5.5` | medium | main | 30 | 999 | 1.9% | 84 | 10,239,327 | 3,544,771 | 10,569 | 214 |
 | `claude-sonnet-5.5` | unknown | sub-agent | 83 | 299 | 0.6% | 168 | 15,523,555 | 260,364 | 78,275 | unknown |
 | `claude-opus-5.5` | high | main | 1 | 249 | 0.5% | 4 | 0 | 483,866 | 3,568 | 69 |
-| `claude-sonnet-5.5` | unspecified | main | 7 | 126 | 0.3% | 28 | 4,921,057 | 38,108 | 61,500 | 0 |
+| `claude-sonnet-5.5` | unspecified | main | 7 | 126 | 0.2% | 28 | 4,921,057 | 38,108 | 61,500 | 0 |
 | `gpt-5.6-sol` | max | main | 39 | 90 | 0.2% | 117 | 1,895,008 | 178,240 | 45,586 | 20,939 |
 
 ## By session
@@ -112,3 +112,4 @@ A session is an opaque ID, shown by its first eight characters. A session that s
 | `3267b037` | 2 | 706 | 4,238 | 701,282 | 2 | 2026-11-05 | 2026-12-01 |
 | `da3ed8c4` | 1 | 266 | 2,181 | 676,987 | 0 | 2026-12-01 | 2026-12-02 |
 | `fc0ed436` | 1 | 711 | 4,282 | 526,115 | 0 | 2026-12-02 | 2026-12-12 |
+| `74fba764` | 1 | 267 | 1,395 | 569,564 | 0 | 2026-12-12 | 2026-12-12 |

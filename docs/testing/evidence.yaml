@@ -379,3 +379,8 @@ entries:
     path: docs/testing/evidence/2026-12-12-settings-pages-and-notes-run.md
     summary: The required checks were read from the live settings, the github-sync dry run listed one label and 15 Issues, the tests of the rulesets and of the Pages workflow passed, the DocFX build wrote the banner, and git-cliff wrote 41 entries of release notes, with what the run did not show.
     recorded: '2026-12-12'
+  - requirements: [REQ-GOV-001]
+    kind: docs
+    path: docs/journal/phase-1-retrospective.md
+    summary: The Phase 1 retrospective records what was built, the exit gate item by item with the items that are not met, what went wrong, what the sessions cost with the usage that is still owed, and the decisions that stay open, as the plan asks of every phase.
+    recorded: '2026-12-12'
