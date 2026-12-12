@@ -898,8 +898,8 @@ requirements:
   - ci
   - script
   evidence: required security and blast-radius checks
-  status: in_progress
-  notes: The ci and script modes are proven. The governance workflow runs governance security, with the eight container, manifest, and Terraform rules of WP1.12, and governance blast-radius, with the destructive-migration and contract-breaking rules, on every pull request to master and to the phase branches with a read-only token. A violation exits 1 and a tool error exits 2 (GovernanceWorkflowTests, ContainerRuleTests, and DestructiveMigrationTests). The word required is still open, because the governance job is not a required check in the live rulesets. WP1.13 prepared the 14 required checks in governance/github/rulesets with a test that keeps them in step with the workflows (RulesetRequiredCheckTests, ADR-0050), and applying them is a settings change that the maintainer decides (ADR-0021, checked 2026-12-12).
+  status: verified
+  notes: The ci and script modes are proven. The governance workflow runs governance security, with the eight container, manifest, and Terraform rules of WP1.12, and governance blast-radius, with the destructive-migration and contract-breaking rules, on every pull request to master and to the phase branches with a read-only token. A violation exits 1 and a tool error exits 2 (GovernanceWorkflowTests, ContainerRuleTests, and DestructiveMigrationTests). The word required is proven too. On 2026-12-12 the maintainer applied the 14 required checks to both rulesets, and the GitHub API reports them as the effective rules of master and of the phase branches, with Governance auditors among them, while RulesetRequiredCheckTests keep the ruleset files in step with the jobs of the workflows (ADR-0050, checked 2026-12-12).
 - id: REQ-CI-003
   title: Reusable workflows build once and publish only from trusted refs
   statement: Reusable _build-test, _trusted-image, _scan, and _verify workflows build once per commit, and publish, sign, and attest only from master or version tags through the protected publish or release environments.
@@ -1678,6 +1678,7 @@ requirements:
   - docs
   evidence: rulesets, CODEOWNERS, and governance settings
   status: in_progress
+  notes: The rulesets, the code owner review, and the solo-maintainer bypass are applied and read back from the GitHub API, with the 14 required checks applied on 2026-12-12 (the settings record and its evidence record). The CODEOWNERS entries for the two auditors and their test projects are prepared and take effect when the file reaches master with the phase pull request, so the requirement stays in progress until a pull request after that merge shows GitHub asking for the review of an auditor path (ADR-0050, checked 2026-12-12).
 - id: REQ-AI-001
   title: Repository instructions travel with the codebase
   statement: AGENTS.md, .github/copilot-instructions.md, path-specific instruction files, and REVIEW.md travel with the repository and define the mission, doctrine, prohibited actions, review checks, and status-update protocol for AI-assisted work.

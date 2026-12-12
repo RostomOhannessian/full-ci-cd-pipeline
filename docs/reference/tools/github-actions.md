@@ -24,18 +24,20 @@ GitHub Actions runs automation in response to events in a repository. A workflow
 | Job and runner | Steps that run together on one virtual machine. Jobs run in parallel unless one needs another | Every job runs on `ubuntu-24.04` |
 | Action | A reusable step, referenced as `owner/repo@version` | `actions/checkout`, `actions/setup-dotnet`, `actions/upload-artifact`, `devcontainers/ci` |
 | Token permissions | The scopes of the job's `GITHUB_TOKEN` | `permissions: {}` at the top, then `contents: read` for each job |
-| Status check | The result of a job on a pull request, which a ruleset can require | `Markdown style`, `Internal links`, `Secret scan (full history)` |
+| Status check | The result of a job on a pull request, which a ruleset can require | `Markdown style`, `Build and test`, `Governance auditors` |
 | Environment | A named deployment target with its own rules and secrets | Planned: `publish` and `release` (WP2.2 to WP2.6) |
 
 ```mermaid
 flowchart LR
   accTitle: How a pull request reaches the checks
-  accDescr: A pull request to master or a phase branch starts four workflows. The ci workflow builds and tests, the docs workflow checks the documentation, the governance workflow runs the auditors, and the devcontainer workflow runs when the Dev Container or what it runs changes. Each job reports a status check, and the rulesets require three of them.
+  accDescr: A pull request to master or a phase branch starts four workflows. The ci workflow builds and tests, the docs workflow checks the documentation, the governance workflow runs the auditors, and the devcontainer workflow runs when the Dev Container or what it runs changes. Each job reports a status check, and the rulesets require 14 of them, which are six jobs of ci, seven jobs of docs, and the one job of governance. The devcontainer job is not required.
   PR["Pull request to master or phase/**"] --> CI["ci: build, test, format, license, contract"]
   PR --> DOCS["docs: Markdown, links, spelling, site, audit"]
   PR --> GOV["governance: status, trace, security, blast radius"]
   PR --> DC["devcontainer: onboarding, on matching paths"]
-  DOCS -->|"3 jobs are required"| M["Merge"]
+  CI -->|"6 jobs are required"| M["Merge"]
+  DOCS -->|"7 jobs are required"| M
+  GOV -->|"1 job is required"| M
 ```
 
 ## Decision rationale
@@ -99,11 +101,11 @@ Actions needs no installation: a workflow file on the default branch or in a pul
   [!code-bash[Lint the OpenAPI contract](../../../.github/workflows/ci.yml#contract-lint)]
 
 - **Untrusted text stays out of scripts.** The `Conventional Commit title` job reads the pull request title from an environment variable, and the governance job gets its commit range the same way.
-- **Artifacts are short-lived.** `test-results` and `docs-preview` are kept for seven days. The site is a preview and is not published. Publishing to GitHub Pages from `master` is planned in WP1.13 and is not built yet.
+- **Artifacts are short-lived.** `test-results` and `docs-preview` are kept for seven days. The site that a pull request builds is a preview. The `pages` workflow deploys the site from `master` once the maintainer has enabled Pages ([ADR-0051](../../adr/0051-github-pages-publication.md), [GitHub settings](../../governance/github-settings.md)).
 - **The governance job.** It runs the status, traceability, usage, security, and blast-radius checks. It also publishes the blast-radius result as job outputs, and nothing consumes them yet, because job selection arrives with WP2.2. [Lab 8](../../labs/flag-a-destructive-migration.md) runs the same evaluator.
 
-**Required checks.** In the repository settings, both rulesets require `Markdown style`, `Internal links`, and `Secret scan (full history)`, and no other job (checked 2026-12-01 through the GitHub API, matching [governance/github/rulesets](../../../governance/github/rulesets/master.json)).
-The `ci`, `governance`, and remaining documentation jobs run on every pull request but are not required. [Plan section 5.3](../../plans/implementation-plan.md) says the master ruleset requires the governance, build-test, and docs checks, so making them required is an open decision of the maintainer, because it is a settings change ([GitHub settings](../../governance/github-settings.md)). The `devcontainer` workflow is not required either.
+**Required checks.** In the repository settings, both rulesets require 14 checks: the six jobs of `ci`, the seven jobs of `docs` that run on a pull request, and the one job of `governance`, each reported by the GitHub Actions app. The maintainer applied them on 2026-12-12, and the GitHub API reads them back as the effective rules of `master` and of the phase branches (checked 2026-12-12, matching [governance/github/rulesets](../../../governance/github/rulesets/master.json)).
+The nightly `External links` job and the `devcontainer` workflow, which runs only for the paths that it uses, are not required. A test fails when a ruleset and the jobs of the three workflows disagree ([ADR-0050](../../adr/0050-settings-as-code-prepared-for-the-maintainer.md), [GitHub settings](../../governance/github-settings.md)).
 
 **Planned.** WP2.2 adds reusable workflows, job selection by blast radius, the `actionlint` and `zizmor` gates, and the `publish` and `release` environments. WP2.3 adds CodeQL and dependency review, WP2.4 image scanning, WP2.5 provenance and signing, and WP2.6 the release workflow ([Phase 2 plan](../../plans/phases/phase-2-secure-ci.md)).
 

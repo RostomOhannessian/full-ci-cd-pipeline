@@ -1,6 +1,6 @@
 {
-  "captured": "2026-10-04",
-  "note": "Normalized export of the live settings. The inputs that created them are in this folder; see README.md.",
+  "captured": "2026-12-12",
+  "note": "Normalized export of the live settings, re-captured after the 14 required checks were applied. The inputs that created them are in this folder; see README.md.",
   "repository": {
     "visibility": "public",
     "default_branch": "master",
@@ -119,6 +119,50 @@
               {
                 "context": "Secret scan (full history)",
                 "integration_id": 15368
+              },
+              {
+                "context": "Spelling",
+                "integration_id": 15368
+              },
+              {
+                "context": "Diagrams",
+                "integration_id": 15368
+              },
+              {
+                "context": "Documentation site",
+                "integration_id": 15368
+              },
+              {
+                "context": "Documentation auditor",
+                "integration_id": 15368
+              },
+              {
+                "context": "Build and test",
+                "integration_id": 15368
+              },
+              {
+                "context": "Script tests",
+                "integration_id": 15368
+              },
+              {
+                "context": "Contract lint",
+                "integration_id": 15368
+              },
+              {
+                "context": "Format verification",
+                "integration_id": 15368
+              },
+              {
+                "context": "License gate",
+                "integration_id": 15368
+              },
+              {
+                "context": "Conventional Commit title",
+                "integration_id": 15368
+              },
+              {
+                "context": "Governance auditors",
+                "integration_id": 15368
               }
             ]
           }
@@ -180,6 +224,50 @@
               },
               {
                 "context": "Secret scan (full history)",
+                "integration_id": 15368
+              },
+              {
+                "context": "Spelling",
+                "integration_id": 15368
+              },
+              {
+                "context": "Diagrams",
+                "integration_id": 15368
+              },
+              {
+                "context": "Documentation site",
+                "integration_id": 15368
+              },
+              {
+                "context": "Documentation auditor",
+                "integration_id": 15368
+              },
+              {
+                "context": "Build and test",
+                "integration_id": 15368
+              },
+              {
+                "context": "Script tests",
+                "integration_id": 15368
+              },
+              {
+                "context": "Contract lint",
+                "integration_id": 15368
+              },
+              {
+                "context": "Format verification",
+                "integration_id": 15368
+              },
+              {
+                "context": "License gate",
+                "integration_id": 15368
+              },
+              {
+                "context": "Conventional Commit title",
+                "integration_id": 15368
+              },
+              {
+                "context": "Governance auditors",
                 "integration_id": 15368
               }
             ]
