@@ -107,7 +107,7 @@ services:
   # source files, so the repository mount stays read-only, and it leaves the reports in TestResults/mutation/<layer>. It restores packages, so it needs the network.
   # The image is the one of spike 1.c, and the score is reported and not a gate (ADR-0018). Run it from the repository root. It takes a few minutes.
   mutation:
-    image: mcr.microsoft.com/dotnet/sdk:10.0.401@sha256:e70cdb7f80b0348f5cb85f19a8f670fca061f033d57eed12fa003d58b0e06317
+    image: mcr.microsoft.com/dotnet/sdk:11.0.101@sha256:6a14ece77c00a311b43289dd63ba7ae5aec70242374648fb9c32e629a1434f7d
     working_dir: /repo
     volumes:
       - ../..:/repo:ro
@@ -128,7 +128,7 @@ services:
   # It is for a developer machine only. Never add it to a CI job or to the Compose stack, never mount the socket in another service, and never run it on a host that you do not own. The hosted CI job
   # does not need it, because the runner has Docker and runs the tests directly. The repository mount stays read-only, and the container gets no other host path.
   linux-tests:
-    image: mcr.microsoft.com/dotnet/sdk:10.0.401@sha256:e70cdb7f80b0348f5cb85f19a8f670fca061f033d57eed12fa003d58b0e06317
+    image: mcr.microsoft.com/dotnet/sdk:11.0.101@sha256:6a14ece77c00a311b43289dd63ba7ae5aec70242374648fb9c32e629a1434f7d
     working_dir: /repo
     volumes:
       - ../..:/repo:ro
