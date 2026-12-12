@@ -893,6 +893,24 @@ entries:
     adrs: ["0016", "0038"]
     notes: The version is the one that spike 1.b ran and that the FusionCache backplane package 2.9.0 asks for. A 3.x line exists (3.4.31, checked 2026-11-03), and the repository stays on 2.x until the backplane package supports it. ConfigurationOptions.ToString() includes the password in this version, and only ToString(includePassword false) omits it, so no code prints the options (ADR-0038). The handshake reads the cluster topology and the settings of the server, reads a key to choose between two masters, and subscribes to a channel for a change of master. The connection of WP1.9 switches all four off, so the ACL of the application user names none of them (checked 2026-11-03).
     detect: ["nuget:StackExchange.Redis"]
+  - id: microsoft-bcl-cryptography
+    name: Microsoft.Bcl.Cryptography
+    category: dotnet-library
+    tier: C
+    lifecycle: adopt
+    usage: in-use
+    introduced: phase-1
+    purpose: Supplies the cryptography types that the token validation of the API needs on top of the shared framework. The solution does not call it, and it arrives through Microsoft.IdentityModel.Tokens.
+    license: MIT
+    license-source: https://www.nuget.org/packages/Microsoft.Bcl.Cryptography/10.0.16/license
+    version: "10.0.16"
+    repo: https://github.com/dotnet/runtime
+    sources:
+      - https://www.nuget.org/packages/Microsoft.Bcl.Cryptography/10.0.16
+      - https://github.com/advisories/GHSA-jhxf-6qff-p2jg
+    adrs: ["0020"]
+    notes: No project names the package. It is a transitive package, and Directory.Packages.props pins it to 10.0.16 because the advisory GHSA-jhxf-6qff-p2jg (CVE-2026-128145, published 2026-12-10, high severity) covers 10.0.0 to 10.0.15, and Microsoft.IdentityModel.Tokens 8.19.2 asked for 10.0.2. The pin is the version that the lock files resolve, and the NuGet audit with warnings as errors is what found the advisory (checked 2026-12-12). Remove the pin when the packages that need the library ask for 10.0.16 or newer.
+    detect: ["nuget:Microsoft.Bcl.Cryptography"]
   - id: microsoft-extensions-caching-stackexchangeredis
     name: Microsoft.Extensions.Caching.StackExchangeRedis
     category: dotnet-library

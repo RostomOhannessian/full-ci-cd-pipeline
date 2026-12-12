@@ -11,6 +11,7 @@ backplane
 blazor
 buildkit
 buildx
+cbor
 cicd
 clickjacking
 containerfile
