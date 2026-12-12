@@ -2,7 +2,7 @@
 title: "Testing strategy"
 description: "How the project tests itself: the suites, what each proves, how requirements trace to evidence, and the rules that keep tests deterministic."
 audience: [maintainers, contributors, learners]
-last-verified: 2026-10-10
+last-verified: 2026-12-12
 owner: "@RostomOhannessian"
 ---
 
@@ -67,6 +67,9 @@ in-scope requirement has no test or evidence.
   requirement that is in scope has neither, and `governance trace --check` fails when the committed report is out of date
   ([ADR-0022](../adr/0022-generated-status-and-traceability.md)). A requirement is in scope once every work package that delivers it is
   completed, or when its status is `verified`.
+- At a phase exit gate, `governance trace --phase N --output docs/testing/traceability-phase-N.md` renders the report for every requirement that
+  phase N and the earlier phases deliver, as a file of its own. CI checks only the plain report, so the phase report is a record of the exit gate
+  and is rendered again when the gate is run again. [The Phase 1 report](traceability-phase-1.md) is the first.
 - The skill `/test-plan-evaluator` reads that check and proposes the cases and the evidence that a requirement lacks. It runs `trace --check`, and
   `trace --check --all` for every requirement that has no proof yet, and it never writes a test, a register entry, or a status
   ([ADR-0047](../adr/0047-test-plan-evaluator-skill.md), [AI skills governance](../governance/ai-skills.md)). A requirement is `verified` only
@@ -95,7 +98,8 @@ service-level objectives. Changing a threshold needs an ADR.
 
 The numbers are enforced from `governance/policies/coverage-thresholds.json` by `tools/ci/Test-CoverageThresholds.ps1`, which CI runs after the tests.
 An assembly that contains code but has no coverage data fails the check, so "not measured" never reads as "covered". An exemption names its reason
-and the work package that ends it. The composition root is exempt until WP1.10.
+and the work package that ends it. The policy has no exemption now: the API tests start the real host, so the composition root is measured, and
+[ADR-0049](../adr/0049-end-the-coverage-exemption-of-the-api-assembly.md) records that no number changed.
 
 ## What a test case records
 
@@ -113,18 +117,18 @@ each completed work package.
 | Where | What runs |
 | --- | --- |
 | Local, through the `dev` command (from WP1.4) | Any suite that exists, through `dev test [unit\|architecture\|scripts\|docs\|all]`, with the same commands as CI. The integration suites use the same containers as CI from WP1.8 |
-| Pull request CI | The `ci` workflow: restore from lock files, build with warnings as errors, the unit and architecture tests with coverage, the coverage thresholds, the script tests (the `dev` command's Pester tests and the analyzer, from `scripts/Invoke-ScriptTests.ps1`), the format check, the license gate, and the pull-request title check. The `governance` workflow: the status files, the generated pages, requirements traceability, the security auditor, and the blast-radius evaluator. The `docs` workflow: Markdown style, relative links and anchors, spelling, Mermaid diagrams, the documentation site build with warnings as errors, the documentation auditor, and a full-history secret scan. The `devcontainer` workflow, for a change that touches the Dev Container, the `dev` command, the Compose stack, or the tool manifest: it builds the Dev Container and runs `dev doctor`, the build, and the unit tests inside it. All four workflows still run every job. The blast-radius outputs that select jobs are published by the `governance` workflow, and the selection arrives with WP2.2 |
+| Pull request CI | the `ci` workflow: restore from lock files, build with warnings as errors, every test project of the solution with coverage (the unit, property, architecture, snapshot, integration, identity-contract, and API suites, which start SQL Server, Valkey, and Keycloak in Docker on the runner), the coverage thresholds, the check of the served contract against the authored one, the contract lint, the script tests (the `dev` command's Pester tests and the analyzer, from `scripts/Invoke-ScriptTests.ps1`), the format check, the license gate, and the pull-request title check. The `governance` workflow: the status files, the generated pages, requirements traceability, the security auditor, and the blast-radius evaluator. The `docs` workflow: Markdown style, relative links and anchors, spelling, Mermaid diagrams, the documentation site build with warnings as errors, the documentation auditor, and a full-history secret scan. The `devcontainer` workflow, for a change that touches the Dev Container, the `dev` command, the Compose stack, or the tool manifest: it builds the Dev Container and runs `dev doctor`, the build, and the unit tests inside it. All four workflows still run every job. The blast-radius outputs that select jobs are published by the `governance` workflow, and the selection arrives with WP2.2 |
 | `master` and nightly | The comprehensive suites, mutation, the external link check (the `docs` workflow runs it nightly), image re-scans, and a weekly run of the Dev Container onboarding check |
 | Release | Performance, onboarding, rollback drills, and every gate above |
 
 Phase 0 has no application code, so its tests are checks on content, history, and settings. They are listed in the
-[Phase 0 test plan](../plans/phases/phase-0-foundation.md). Phase 1 starts the code suites. WP1.1 delivers the architecture, reference, and
-dependency tests in `tests/Catalog.Architecture.Tests`, WP1.2 delivers the tests of the governance tool in
-`tests/Governance.Auditor.Tests`, WP1.3 delivers the tests of the documentation auditor in `tests/Documentation.Auditor.Tests`, with the
-Pester tests of the DocFX wrapper in `tools/ci`, and WP1.4 delivers the Pester tests of the `dev` command, the installer, the Compose stack, and the realm
-in `scripts/tests`, with the Dev Container onboarding check in CI. WP1.5 delivers the contract tests in `tests/Catalog.Contract.Tests`, and WP1.6 delivers the domain
-tests in `tests/Catalog.Domain.Tests`, the comparison of the domain model with the contract, and the mutation baseline. The application, integration, snapshot, and API suites arrive with the work packages that
-build the code they test.
+[Phase 0 test plan](../plans/phases/phase-0-foundation.md). Phase 1 started the code suites, and [the Phase 1 test plan](phase-1-test-plan.md)
+lists every suite with the requirements it proves, the negative and failure cases, and the exit criteria. In short, `tests/Catalog.Architecture.Tests`
+holds the architecture, reference, and dependency rules (WP1.1), `tests/Governance.Auditor.Tests` and `tests/Documentation.Auditor.Tests` hold the tests of the two auditors (WP1.2, WP1.3, WP1.12, WP1.14, WP1.15), the Pester tests in `scripts/tests` and `tools/ci` hold
+the `dev` command, the installer, the Compose stack, the realm, and the CI scripts (WP1.3, WP1.4, WP1.5), `tests/Catalog.Contract.Tests` compares the authored contract with the code (WP1.5, WP1.6), `tests/Catalog.Domain.Tests` and
+`tests/Catalog.Application.Tests` hold the example and property tests of the model and the use cases with the mutation baselines (WP1.6, WP1.7), `tests/Catalog.Infrastructure.Tests`
+runs the persistence, the outbox, the idempotency store, the credential rotation, and the cache against real SQL Server and Valkey containers (WP1.8, WP1.9), and `tests/Catalog.Api.Tests` runs the HTTP semantics, the authorization matrix,
+the snapshots, the served contract, the real Keycloak realm, the telemetry, and the representative flow over two hosts (WP1.10, WP1.11, WP1.13).
 
 ## Property tests and mutation testing
 

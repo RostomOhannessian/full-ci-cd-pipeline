@@ -1,5 +1,5 @@
 schema-version: 1
-last-verified: '2026-10-12'
+last-verified: '2026-12-12'
 areas:
   ARC: Architecture and layering
   DOM: Domain model
@@ -150,8 +150,8 @@ requirements:
   - integration
   - snapshot
   evidence: event snapshots and outbox tests
-  status: in_progress
-  notes: WP1.6 delivers eight sealed event records that carry EventType, SchemaVersion 1, and an OccurredAt that comes from the TimeProvider, with a golden list of the properties of each event that fails when a shape changes. WP1.8 adds the JSON snapshot of each event, a check that every event type has one, and the outbox tests (ADR-0035).
+  status: verified
+  notes: WP1.6 delivers eight sealed event records that carry EventType, SchemaVersion 1, and an OccurredAt that comes from the TimeProvider, with a golden list of the properties of each event that fails when a shape changes (the unit mode). WP1.8 delivered the JSON snapshot of each event with a check that every event type has one (OutboxPayloadTests, the snapshot mode), and the outbox and round-trip tests over a real SQL Server (OutboxInterceptorTests and AggregateRoundTripTests, the integration mode, ADR-0035). All three modes are proven (checked 2026-12-12).
 - id: REQ-DOM-005
   title: Category assignment requires an active category
   statement: A product may be assigned only to a category that exists and is active at the time of the command.
@@ -165,8 +165,8 @@ requirements:
   - unit
   - integration
   evidence: category invariant tests
-  status: in_progress
-  notes: WP1.6 delivers the rule in the model. A product is created in, or moved to, an active category only, and a product that stays in a category that was discontinued after the assignment can still change, which the contract and ADR-0028 now say. The model takes the Category as an argument, so the compiler stops code that skips the check. Loading the category and the foreign key that keeps it present arrive with the use cases and the persistence in WP1.7 and WP1.8.
+  status: verified
+  notes: WP1.6 delivers the rule in the model. A product is created in, or moved to, an active category only, and a product that stays in a category that was discontinued after the assignment can still change, which the contract and ADR-0028 now say. The model takes the Category as an argument, so the compiler stops code that skips the check (the unit mode). WP1.7 loads the category in the use cases, and WP1.8 maps it with a foreign key. Tests over a real SQL Server prove that a category that was stored and then discontinued refuses a new product after it is loaded, and that the foreign key refuses a product whose category was never stored (AggregateRoundTripTests, the integration mode, checked 2026-12-12).
 - id: REQ-APP-001
   title: Use cases use direct CQRS handler interfaces
   statement: Commands and queries execute through explicit ICommandHandler<TCommand, TResult> and IQueryHandler<TQuery, TResult> interfaces with no mediator or runtime type-dispatch layer.
@@ -358,7 +358,8 @@ requirements:
   - e2e
   - docs
   evidence: end-to-end flow test and labs 1 to 3
-  status: planned
+  status: verified
+  notes: RepresentativeFlowTests runs the flow over two API hosts with one real SQL Server and one real Valkey, and proves the commit with its outbox rows, the delivery with receipts, the cache fill on the second host, and the removal and refill after a change on the first (the e2e mode). Labs 1 to 3 exist with scripts that ran against a real stack (the docs mode, docs/testing/evidence/2026-12-01-labs-and-seed-run.md). The setup and cleanup actions of Labs 3 to 7 did not run as written on the machine that built them, which had no .NET SDK 10.0.401, and a first learner who runs the labs is the proof of REQ-DOC-006 (checked 2026-12-12).
 - id: REQ-DATA-001
   title: The catalog schema uses concurrency tokens and keyset indexes
   statement: The catalog schema contains Products, Categories, OutboxMessages, OutboxReceipts, IdempotencyRecords, and EF migrations history in the catalog schema, uses rowversion concurrency tokens, keeps a filtered unique index on normalized SKU, and includes the keyset indexes and decimal precision from section 8.4.
@@ -452,7 +453,8 @@ requirements:
   - integration
   - docs
   evidence: seed command transcript
-  status: planned
+  status: verified
+  notes: SeedDataTests sends the demonstration catalog (3 categories and 9 products) to the real API with the requests and keys of dev seed and replays it (the integration mode), MigrationTests shows that a migrated database holds no row and that no migration contains data, and the Pester tests of Dev.Seed.psm1 prove that an address other than this machine is refused. ADR-0048 and the transcript in docs/testing/evidence/2026-12-01-labs-and-seed-run.md are the docs mode. The production overlay does not exist yet, and WP3.8 checks the rule there (checked 2026-12-12).
 - id: REQ-DATA-008
   title: Destructive schema changes use expand and contract
   statement: Drops, renames, narrowing alters, and new NOT NULL columns without defaults take two releases through an expand step and a later contract step, and rollback never rolls back the schema.
@@ -811,7 +813,8 @@ requirements:
   - ci
   - docs
   evidence: traceability report
-  status: planned
+  status: in_progress
+  notes: The ci and docs modes are proven for Phase 1. The governance workflow runs trace --check on every pull request, which fails when an in-scope requirement has no test and no evidence, and docs/testing/traceability-phase-1.md is the report of the Phase 1 exit gate, rendered with trace --phase 1 (ADR-0022, checked 2026-12-12). WP4.8 owes the same run over the whole register at the final audit.
 - id: REQ-QUA-004
   title: Tests remain deterministic across hosts and reruns
   statement: Tests use FakeTimeProvider, injected identifiers, invariant-culture execution, logged property-test seeds, digest-pinned container images, declared assembly parallelism, and synthetic builders so failures can be replayed on another machine.
@@ -1398,7 +1401,8 @@ requirements:
   - docs
   - manual
   evidence: docs tree and navigation
-  status: planned
+  status: in_progress
+  notes: The docs tree follows the Diataxis sections (tutorials, how-to guides, reference, explanation) with the runbooks, labs, ADRs, and plans beside them, and the site navigation names each section (docs/toc.yml, checked 2026-12-12). The manual mode, a reader who finds a page by the navigation, and the final structure belong to WP4.7.
 - id: REQ-DOC-002
   title: The tool inventory records every adopted and evaluated tool
   statement: The tool inventory records every tool, library, action, chart, image, and service with its ID, tier, version source, license, lifecycle state, introduced phase, documentation links, ADR link when relevant, authoritative sources, and last-verified date.
@@ -1444,6 +1448,7 @@ requirements:
   - ci
   evidence: tool-page section audit
   status: in_progress
+  notes: The documentation auditor checks the required sections of every tool page by tier, and the inventory holds no tool without a page (checked 2026-12-12). WP1.3 and WP1.13 delivered the pages of every tool that Phase 1 adopted, and the pages of the tools of Phases 2 to 4 arrive with WP2.7, WP3.10, and WP4.7.
 - id: REQ-DOC-005
   title: Docs pages use tested includes freshness metadata and valid diagrams
   statement: Docs pages use tested code or command includes unless a block is marked illustrative, declare the required front matter fields including last-verified, are flagged for review after 180 days, and use Mermaid diagrams with accessible titles and descriptions.
@@ -1458,7 +1463,8 @@ requirements:
   - docs
   - ci
   evidence: DocFX, Mermaid, and freshness reports
-  status: in_progress
+  status: verified
+  notes: The documentation auditor enforces the illustrative-block policy, the front matter, and the freshness rule, and the docs workflow validates every Mermaid diagram and builds the site with warnings as errors on every pull request. The audit reports no warning and no note, and the DocFX build reports none (checked 2026-12-12).
 - id: REQ-DOC-006
   title: Labs and learning paths use the standard teaching structure
   statement: Every lab includes objectives, prerequisites, setup, expected observations, a break-it exercise, cleanup, self-check questions with answers, and further reading, and the seven learning paths are completed by the phases that own them.
@@ -1476,7 +1482,8 @@ requirements:
   - docs
   - manual
   evidence: lab pages and learning-path checklist
-  status: planned
+  status: in_progress
+  notes: Labs 1 to 8 follow the standard structure and run from scripts that their pages include, and the scripts ran against a real stack (docs/testing/evidence/2026-12-01-labs-and-seed-run.md). The manual mode is open, because no learner has run them yet, and the labs of Phases 2 to 4 and the learning paths arrive with WP2.7, WP3.10, WP4.7, and WP4.8.
 - id: REQ-DOC-007
   title: The public docs experience includes README Pages and portfolio assets
   statement: The public documentation experience includes a README with Mermaid architecture and boundary diagrams that connect the API, SQL Server, CI, and GitOps, a Docs site on GitHub Pages with a WIP banner before v1.0, and portfolio walkthrough and demo assets for the launch.
@@ -1493,7 +1500,8 @@ requirements:
   - docs
   - manual
   evidence: README, Pages site, and walkthrough
-  status: planned
+  status: in_progress
+  notes: The README with its Mermaid diagrams exists since WP0.3. The Pages workflow with the WIP banner is the work of WP1.13, and Pages is live only when the maintainer enables it in the repository settings and the workflow has run on master. The portfolio walkthrough and the demo script are assets of the launch (WP4.7 and LAUNCH), and they do not exist yet.
 - id: REQ-DX-001
   title: The primary development environment is a pinned Dev Container
   statement: The primary development environment is a Dev Container with a digest-pinned base image, a committed feature lockfile, docker-in-docker support, and postCreateCommand execution of dev doctor.

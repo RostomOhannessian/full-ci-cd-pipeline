@@ -5,6 +5,8 @@ using Catalog.Domain.Pricing;
 using Catalog.Domain.Products;
 using Catalog.Domain.Tests.Support;
 using Catalog.Infrastructure.Tests.Support;
+using Microsoft.Data.SqlClient;
+using Microsoft.EntityFrameworkCore;
 using Xunit;
 
 namespace Catalog.Infrastructure.Tests;
@@ -205,5 +207,22 @@ public sealed class AggregateRoundTripTests(CatalogDatabaseFixture database) : I
 
         created.IsSuccess.Should().BeFalse();
         Make.ErrorOf(created).Code.Should().Be(DomainErrorCode.CategoryNotActive);
+    }
+
+    [Fact]
+    [Trait("Requirement", "REQ-DOM-005")]
+    public async Task The_foreign_key_refuses_a_product_whose_category_was_never_stored()
+    {
+        var clock = Make.Clock();
+        var missing = Make.Category(Counters.Next());
+        var product = Make.Product(missing, clock, Counters.Next(), Counters.Sku());
+
+        await using var scope = new CatalogScope(database, clock);
+        scope.Products.Add(product);
+
+        var save = () => scope.Context.SaveChangesAsync(TestContext.Current.CancellationToken);
+
+        var failure = await save.Should().ThrowAsync<DbUpdateException>();
+        failure.Which.InnerException.Should().BeOfType<SqlException>().Which.Number.Should().Be(547);
     }
 }

@@ -132,12 +132,14 @@ Describe 'Get-CoverageResult' {
 
         It 'is exempt when the policy says so, and names the work package that ends the exemption' {
             $root = Initialize-FakeRepository -Assemblies 'Catalog.Api'
-            $report = Initialize-CoberturaFile -Classes @()
+            $report = Read-CoverageReport -Path (Initialize-CoberturaFile -Classes @()) -ExcludePath @($script:policy.excludePaths)
+            $policy = $script:policy | ConvertTo-Json -Depth 10 | ConvertFrom-Json
+            $policy.exemptions = @([pscustomobject]@{ assembly = 'Catalog.Api'; reason = 'A reason.'; endsIn = 'WP9.9, when the host is measured' })
 
-            $result = Invoke-CoverageCheck -Root $root -Reports $report | Where-Object Scope -EQ 'Catalog.Api'
+            $result = Get-CoverageResult -Report $report -Policy $policy -RepositoryRoot $root | Where-Object Scope -EQ 'Catalog.Api'
 
             $result.Status | Should -Be 'Exempt'
-            $result.Note | Should -BeLike '*WP1.10*'
+            $result.Note | Should -BeLike '*WP9.9*'
         }
 
         It 'fails for an assembly that is not exempt, such as a new layer' {

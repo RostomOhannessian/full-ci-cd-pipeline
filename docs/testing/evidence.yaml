@@ -2,7 +2,7 @@
 # carrying its ID, so they need no entry here. Each entry names a file that must exist. `governance trace` reads this file, checks every
 # path, and renders docs/testing/traceability.md. The schema is evidence.schema.json, and ADR-0022 explains the rules.
 schema-version: 1
-last-verified: '2026-12-01'
+last-verified: '2026-12-12'
 entries:
   - requirements: [REQ-GOV-001]
     kind: docs
@@ -344,3 +344,23 @@ entries:
     path: docs/labs/index.md
     summary: The lab index links the eight labs of Phase 1, and each lab page has objectives, prerequisites, setup, steps with the expected observation, a break-it exercise, cleanup, self-check questions with answers, and further reading, with its commands included from the script that ran them.
     recorded: '2026-12-01'
+  - requirements: [REQ-QUA-003]
+    kind: docs
+    path: docs/testing/phase-1-test-plan.md
+    summary: The Phase 1 test plan lists every suite with the requirements that it proves, the negative and failure cases, the manual drills, the environments, and the exit criteria, and it links the generated Phase 1 traceability report as its authority.
+    recorded: '2026-12-12'
+  - requirements: [REQ-QUA-003]
+    kind: docs
+    path: docs/testing/traceability-phase-1.md
+    summary: The Phase 1 report that governance trace --phase 1 rendered at the exit gate shows 123 requirements, 48 in scope and covered, and none in scope without proof, and a check of the same scope compares it with the register, the tests, and the evidence.
+    recorded: '2026-12-12'
+  - requirements: [REQ-QUA-005]
+    kind: docs
+    path: docs/adr/0049-end-the-coverage-exemption-of-the-api-assembly.md
+    summary: ADR-0049 records that the coverage exemption of the API assembly ended because the API tests measure it, that no threshold changed, and that no per-assembly threshold was added.
+    recorded: '2026-12-12'
+  - requirements: [REQ-QUA-005, REQ-DOM-004, REQ-DOM-005]
+    kind: manual
+    path: docs/testing/evidence/2026-12-12-phase-1-test-plan-run.md
+    summary: The full suite ran in the Linux image with coverage (2,522 tests passed), the coverage gate passed with the five rows of the policy and no exemption, the format and license gates passed, and the record lists the requirements whose status changed with the proof of each mode.
+    recorded: '2026-12-12'

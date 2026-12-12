@@ -150,3 +150,7 @@ The interceptor of the unit of work writes one row for each recorded domain even
 ## Update of 2026-11-03 (WP1.9)
 
 The text above is unchanged. The dispatcher of the section "The wake-up" only raised the signal of the processor. From WP1.9 it also gives the messages that its scope committed to every `IOutboxMessageHandler` in process, on a best-effort basis and without a receipt, and then raises the signal, so the processor delivers the same message again with receipts. The interceptor keeps the envelopes of the rows it wrote on the write context for that, and `EfUnitOfWork` discards them when a run does not commit. The dispatcher became scoped, because it takes the write context of its scope. The decision, the reasons, and the tests are in [ADR-0039](0039-cache-invalidation-by-immediate-dispatch-and-the-outbox.md). Plan section 8.4 already asks for an immediate in-process dispatch after the commit, and this is how it is built.
+
+## Update of 2026-12-12 (WP1.13)
+
+The text above is unchanged. The sentence in the section "Retries and the dead-letter state" that calls the alert on the counter planned for WP1.11 is out of date: WP1.11 delivered it. The rule `catalog-outbox-dead-letters` fires when at least one message is in the dead-letter state, and it reads the gauge `catalog.outbox.dead_letters`, not the counter ([ADR-0044](0044-dashboards-and-alerts-as-code-for-the-compose-stack.md), [the metric catalog](../reference/observability.md)). The replay tool that the section "Revisit when" mentions still does not exist.
