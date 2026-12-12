@@ -10,7 +10,7 @@
 # - An older record is never edited. A new session adds its own records.
 # - The ledger holds opaque session IDs and numbers only: no prompt text, no file paths, and no account names.
 schema-version: 1
-updated: 2026-12-01
+updated: 2026-12-12
 waivers:
   - phase: 0
     reason: "Phase 0 was built in one session before work packages were tracked one by one, so its usage is recorded at phase level. WP0.1 to WP0.7 have no records of their own."
@@ -1059,3 +1059,41 @@ records:
         reasoning-tokens: 172977
         peak-context-tokens: 676987
         model-seconds: 2821
+  - session: "fc0ed436-58bb-46b0-8a6a-8f89ded7ba23"
+    phase: 1
+    work-package: "WP1.13"
+    activity: delivery
+    confidence: exact
+    window:
+      from: "2026-12-02T04:11:28.040Z"
+      to: "2026-12-12T06:58:54.280Z"
+    user-turns: 1
+    compactions: 0
+    note: "A session that the maintainer started for WP1.13 alone: pull requests 59 and 61 (merged), the draft pull request 60, the lab runs on a real stack, and the status handoff, with every gate in the Linux SDK image. Pull request 61 was a dependency fix that blocked every build. The 406 sub-agent calls wrote the tool and concept pages. From the local store. Later calls are owed as a later slice."
+    usage:
+      - model: claude-sonnet-5.5
+        reasoning-effort: xhigh
+        agent: main
+        request-multiplier: 1.0
+        calls: 305
+        aiu: 2243.694
+        fresh-input-tokens: 391225
+        cache-read-tokens: 113495486
+        cache-write-tokens: 2938430
+        output-tokens: 295887
+        reasoning-tokens: 105619
+        peak-context-tokens: 526115
+        model-seconds: 2166
+      - model: claude-sonnet-5.5
+        reasoning-effort: xhigh
+        agent: sub-agent
+        request-multiplier: 1.0
+        calls: 406
+        aiu: 2038.13
+        fresh-input-tokens: 818
+        cache-read-tokens: 128423213
+        cache-write-tokens: 1277799
+        output-tokens: 434285
+        reasoning-tokens: 207425
+        peak-context-tokens: 494257
+        model-seconds: 2966
