@@ -68,6 +68,19 @@ public sealed class TelemetryTraceTests(CatalogApiFixture api) : IClassFixture<C
         return api.Telemetry.SpansOf(traceId);
     }
 
+    // The commands of Valkey that the shared level of the cache calls. A wait for any span of the Redis source is not enough: in a failed run of 2026-12-12 the only Redis span of the trace was the PUBLISH of the backplane, which is
+    // not under the shared level, and the test asserted before the command of the level had reached the exporter. A test that reads the parent of a command waits for this list to hold it.
+    private static IReadOnlyList<Activity> CommandsOfTheSharedLevel(IReadOnlyList<Activity> trace) =>
+        [.. trace.Where(span => span.Source.Name == Redis && trace.Where(level => level.Source.Name == FusionDistributed).Any(level => IsDescendant(span, level, trace)))];
+
+    private async Task<IReadOnlyList<Activity>> TraceWithCommandOfTheSharedLevelAsync(string traceId, params string[] sources)
+    {
+        await TraceWithAsync(traceId, sources);
+        await Poll.UntilAsync(() => Task.FromResult(CommandsOfTheSharedLevel(api.Telemetry.SpansOf(traceId)).Count > 0), $"a command of Valkey under the shared level of the cache in the trace {traceId}", TestContext.Current.CancellationToken);
+
+        return api.Telemetry.SpansOf(traceId);
+    }
+
     [Fact]
     [Trait("Requirement", "REQ-OBS-001")]
     public async Task A_read_is_one_trace_from_the_request_through_the_use_case_and_the_cache_to_the_database_and_to_valkey()
@@ -78,7 +91,7 @@ public sealed class TelemetryTraceTests(CatalogApiFixture api) : IClassFixture<C
         var traceId = ApiCalls.NewTraceId();
 
         var response = await api.SendAsync(HttpMethod.Get, created.Location!, ApiCalls.Reader, null, ApiCalls.WithTrace(traceId));
-        var trace = await TraceWithAsync(traceId, AspNetCore, Redis, FusionDistributed);
+        var trace = await TraceWithCommandOfTheSharedLevelAsync(traceId, AspNetCore, Redis, FusionDistributed);
 
         response.Status.Should().Be(HttpStatusCode.OK);
         var server = Server(trace);
