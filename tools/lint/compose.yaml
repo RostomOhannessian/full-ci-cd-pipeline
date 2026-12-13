@@ -69,7 +69,7 @@ services:
   # Renders every Mermaid diagram, so a syntax error fails the check. The script is in this folder, and the container's own entry point
   # is replaced to run it. The image runs as an unprivileged user and the mount is read-only, so the output goes to a temporary directory.
   diagrams:
-    image: ghcr.io/mermaid-js/mermaid-cli/mermaid-cli:12.0.0@sha256:fa995339034aae7e5cd4f61482248b7f5c51be355b1a6f6eda11a2bbf8401f5f
+    image: ghcr.io/mermaid-js/mermaid-cli/mermaid-cli:12.0.1@sha256:18938e53497376d524e04b1fc0bf7b6d61a491ce9ff7032bb2855d57155acb10
     working_dir: /data
     volumes:
       - ../..:/data:ro
