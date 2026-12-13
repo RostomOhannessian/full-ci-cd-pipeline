@@ -5,8 +5,9 @@ name: devcontainer
 # and SQL Server, Valkey, Keycloak, and the telemetry stack answer as the plan describes. The same commands work on any machine with the Dev Container,
 # and ADR-0025 records the design.
 #
-# It runs when the Dev Container or what it runs changes, every week, and by hand. It is not a required check yet: adding it to the rulesets is a
-# settings change that the maintainer decides (WP1.4 notes). The release gate arrives with the release workflow in Phase 2.
+# It runs when the Dev Container or what it runs changes, every week, and by hand. The paths below are the ones that the blast-radius map requires this
+# job for (governance/policies/blast-radius-map.yaml), and a test compares the two lists in both directions. It is not a required check yet: adding it to the
+# rulesets is a settings change that the maintainer decides (WP1.4 notes). The release gate arrives with the release workflow in Phase 2.
 
 on:
   pull_request:
@@ -15,9 +16,13 @@ on:
       - ".devcontainer/**"
       - "scripts/**"
       - "docs/labs/scripts/**"
+      - "tools/ci/**"
       - "compose.yaml"
+      - "Dockerfile"
+      - ".dockerignore"
       - ".env.example"
       - "identity/**"
+      - "observability/**"
       - "dev"
       - "dev.cmd"
       - "tools/versions.yaml"
@@ -30,9 +35,13 @@ on:
       - ".devcontainer/**"
       - "scripts/**"
       - "docs/labs/scripts/**"
+      - "tools/ci/**"
       - "compose.yaml"
+      - "Dockerfile"
+      - ".dockerignore"
       - ".env.example"
       - "identity/**"
+      - "observability/**"
       - "dev"
       - "dev.cmd"
       - "tools/versions.yaml"

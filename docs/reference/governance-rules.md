@@ -140,7 +140,7 @@ It ignores descriptions, examples, and extensions, and it cannot tell a request 
 ### Documents and test-plan evidence
 
 The output lists the documents that a change owes, from the `docs` of each rule and the `docs-catalog` of the map. `test-plan` asks for tests that carry a requirement ID, an entry in `docs/testing/evidence.yaml` for proof that no test can carry, and a run of `governance trace`. `contract-docs` names `docs/reference/api-contract.md` and `docs/reference/error-catalog.md`.
-A test fails when a catalog text names a file that does not exist, and when a workflow with a path filter has a path that does not require every job of that workflow in the map (the Dev Container job is the case that WP1.9 missed).
+A test fails when a catalog text names a file that does not exist, and when a workflow with a path filter has a path that does not require every job of that workflow in the map (the Dev Container job is the case that WP1.9 missed). A second test checks the other direction: it fails when a path that the map requires a job of a workflow for is not in the `pull_request` or `push` filter, when a path of the filter is named by no rule that requires a job of that workflow, and when a filter does not list its own workflow file (the case of retrospective item 15, [ADR-0046](../adr/0046-content-rules-of-the-blast-radius-evaluator.md), update of 2026-12-12).
 
 ## The skills that explain the auditors
 
