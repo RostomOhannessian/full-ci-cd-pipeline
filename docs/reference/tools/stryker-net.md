@@ -7,8 +7,8 @@ tools: [stryker-net]
 introduced: "phase-1"
 prerequisites: ["Docker", "Network access, because the run restores packages from nuget.org"]
 estimated-time: "30 minutes"
-last-verified: 2026-11-01
-verified-against: { stryker-net: "5.0.0" }
+last-verified: 2026-12-13
+verified-against: { stryker-net: "5.2.0" }
 owner: "@RostomOhannessian"
 ---
 
@@ -28,7 +28,7 @@ Five concepts cover most of what you need:
 | Killed | A mutant that makes at least one test fail. This is the good outcome | 211 in the baseline |
 | Survived | A mutant that no test noticed. Either a test is missing or weak, or the mutant is equivalent | 12 in the baseline |
 | Equivalent mutant | A mutant that changes no observable behavior, so no test can kill it. List it and move on | 7 of the 12 survivors |
-| Mutation score | Killed divided by killed plus survived plus no coverage (mutants that no test reaches), as a percent | 94.62 percent (checked 2026-10-12) |
+| Mutation score | Killed divided by killed plus survived plus no coverage (mutants that no test reaches), as a percent | 94.64 percent with Stryker 5.2.0 (checked 2026-12-13), and 94.62 percent in the baseline of 2026-10-12 with 5.0.0 |
 
 Stryker skips some mutants and leaves them out of the score: 41 were ignored by its block-already-covered filter, and 2 did not compile. The remaining 223 were tested. No test failed to reach a mutant in the
 baseline, so the score there equals killed divided by killed plus survived. A mutant that no test reaches counts against the score, which is how the planted defect in step 5 lowers it.
@@ -53,7 +53,7 @@ blocking gate once the runner is generally available. A nightly job that publish
 The plan names Stryker.NET as the mutation tool, and the repository did not compare it with another one. [ADR-0018](../../adr/0018-test-stack-and-quality-gates.md) records the stack, and
 [ADR-0029](../../adr/0029-domain-model-and-mutation-baseline.md) records the first baseline. The tradeoffs are these:
 
-- **License:** Apache-2.0 (checked 2026-10-12 on the [package license](https://www.nuget.org/packages/dotnet-stryker/5.0.0/license)). It is on the allow-list of
+- **License:** Apache-2.0 (checked 2026-12-13 on the [package license](https://www.nuget.org/packages/dotnet-stryker/5.2.0/license)). It is on the allow-list of
   [ADR-0004](../../adr/0004-licensing-and-dependency-license-policy.md), and the repository runs it as a tool and never links it.
 - **Lifecycle is trial:** the MTP runner is a preview, so the lifecycle in the inventory is `trial`. Spike 1.c ran it successfully in a Linux container
   ([spike 1.c](../../research/spikes/1.c-mtp-coverage-stryker.md)).
@@ -64,7 +64,7 @@ The plan names Stryker.NET as the mutation tool, and the repository did not comp
 
 ## Setup tutorial
 
-**Prerequisites:** Docker, and network access. Stryker 5.0.0 is pinned in [.config/dotnet-tools.json](../../../.config/dotnet-tools.json) with `rollForward` off, and the image is pinned by digest in
+**Prerequisites:** Docker, and network access. Stryker 5.2.0 is pinned in [.config/dotnet-tools.json](../../../.config/dotnet-tools.json) with `rollForward` off, and the image is pinned by digest in
 [tools/lint/compose.yaml](../../../tools/lint/compose.yaml), so there is nothing else to install. Four files make up the setup:
 
 | File | Role |
@@ -72,7 +72,7 @@ The plan names Stryker.NET as the mutation tool, and the repository did not comp
 | [tests/Catalog.Domain.Tests/stryker-config.json](../../../tests/Catalog.Domain.Tests/stryker-config.json) | Names the project to mutate, the runner, the reporters, and the thresholds |
 | [tools/lint/run-mutation.sh](../../../tools/lint/run-mutation.sh) | Copies the repository, restores, and runs Stryker |
 | [tools/lint/compose.yaml](../../../tools/lint/compose.yaml) | The `mutation` service: the image, the mounts, and the environment |
-| [.config/dotnet-tools.json](../../../.config/dotnet-tools.json) | Pins `dotnet-stryker` 5.0.0, with the command `dotnet dotnet-stryker` |
+| [.config/dotnet-tools.json](../../../.config/dotnet-tools.json) | Pins `dotnet-stryker` 5.2.0, with the command `dotnet dotnet-stryker` |
 
 The configuration mutates `Catalog.Domain.csproj` with the `mtp` runner and writes the clear-text, JSON, and Markdown reports. The thresholds `high` 85 and `low` 70 only color the report, and `break` 0
 means the run never fails because of the score:
@@ -100,13 +100,13 @@ means the run never fails because of the score:
    ```text
    == Running Stryker.NET on Catalog.Domain
    == Reports
-   /reports/reports/mutation-report.json
-   /reports/reports/mutation-report.md
+   /reports/domain/reports/mutation-report.json
+   /reports/domain/reports/mutation-report.md
    ```
 
-2. Read the score. The reports are in `TestResults/mutation/reports/`, which Git ignores. The Markdown report has one row for each source file and ends with the total. The baseline of 2026-10-12 (172 tests) was
+2. Read the score. The reports are in `TestResults/mutation/domain/reports/`, which Git ignores. The Markdown report has one row for each source file and ends with the total. The baseline of 2026-10-12 (172 tests) was
    266 mutants created, 41 ignored, 2 compile errors, 223 tested, 211 killed, 12 survived, and a score of 94.62 percent (checked 2026-10-12). The first run, before five tests were added, scored 92.38 percent with
-   206 killed and 17 survived.
+   206 killed and 17 survived. The run of 2026-12-13 with Stryker 5.2.0 (173 tests) created 267 mutants, ignored 41, found 2 compile errors, tested 224, killed 212, and scored 94.64 percent.
 
 3. List the survivors from the JSON report. Use the JSON for numbers: the `# survived` column of the console table counts the skipped mutants too, so it can show more survivors than the JSON, while the
    score is the same in every output (spike 1.c). This command needs PowerShell 7 (see [PowerShell](powershell.md)).

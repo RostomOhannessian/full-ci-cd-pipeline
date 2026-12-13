@@ -8,7 +8,7 @@ introduced: "phase-1"
 prerequisites: ["Docker, running", "VS Code with the Dev Containers extension, or a GitHub Codespace", "About 4 GB of memory and 3 GB of disk space for images"]
 estimated-time: "20 minutes, plus the first build"
 last-verified: 2026-10-10
-verified-against: { dev-containers: "CLI 0.89.0", devcontainer-feature-docker-in-docker: "4.1.3", devcontainer-feature-github-cli: "1.1.3", devcontainers-ci: "v0.3.1900000450" }
+verified-against: { dev-containers: "CLI 0.89.0", devcontainer-feature-docker-in-docker: "4.1.4", devcontainer-feature-github-cli: "1.1.3", devcontainers-ci: "v0.3.1900000450" }
 owner: "@RostomOhannessian"
 ---
 
@@ -91,7 +91,7 @@ reclaim the space.
 ## How this project uses it
 
 - **Pinned base.** The Dockerfile starts from `mcr.microsoft.com/devcontainers/dotnet:10.0` at a digest. That image carried SDK 10.0.401 on Ubuntu 24.04 (checked 2026-10-10), which is what `global.json` pins.
-- **Locked features.** `docker-in-docker` at major version 4 (locked at 4.1.3) gives the container its own Docker daemon, with `moby` off so Docker CE is used. `github-cli` at major version 1 (locked at 1.1.3)
+- **Locked features.** `docker-in-docker` at major version 4 (locked at 4.1.4) gives the container its own Docker daemon, with `moby` off so Docker CE is used. `github-cli` at major version 1 (locked at 1.1.3)
   adds the GitHub CLI. The documentation auditor fails when a feature is missing from the lock file, when the lock file keeps a feature that is gone, and when a locked feature has no digest.
 - **Lifecycle.** `postCreateCommand` marks the workspace as a safe Git directory in the container, and then runs `sh ./dev bootstrap && sh ./dev doctor`. The Git step is needed because a Windows bind mount shows the files as owned by root, and Git then refuses the folder as "dubious ownership". The command calls `sh` explicitly, so a clone on a file system without an executable bit still works.
 - **Host requirements.** 4 CPUs and 16 GB, which is the smallest machine that plan section 12 names for the `api` profile.

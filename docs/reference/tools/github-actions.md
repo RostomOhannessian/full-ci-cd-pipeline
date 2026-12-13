@@ -95,7 +95,7 @@ Actions needs no installation: a workflow file on the default branch or in a pul
 | [devcontainer.yml](../../../.github/workflows/devcontainer.yml) | Changes to the Dev Container or what it runs, weekly, manual | `Dev Container onboarding` |
 
 - **One shape for every job.** Each job sets `timeout-minutes`, asks for `contents: read` or nothing, and checks out with `persist-credentials: false`. Each workflow has a `concurrency` group that cancels a superseded run. The 15 checkout steps all set the option, and `governance security` fails when one does not.
-- **Pinned actions.** Every action is pinned to a full commit SHA with its version beside it. The GitHub-owned actions are checkout 7.0.1, setup-dotnet 6.0.0, and upload-artifact 7.0.2, and the one third-party action is `devcontainers/ci`, which runs with `push: never` and a read-only token.
+- **Pinned actions.** Every action is pinned to a full commit SHA with its version beside it. The GitHub-owned actions are checkout 7.0.1, setup-dotnet 6.1.0, and upload-artifact 7.0.2, and the one third-party action is `devcontainers/ci`, which runs with `push: never` and a read-only token.
 - **The same commands as a person.** A job runs the command of [AGENTS.md](../../../AGENTS.md). The docs workflow marks its commands with `# <name>` regions that tool pages include, so a command in the documentation is a command that CI runs:
 
   [!code-bash[Lint the OpenAPI contract](../../../.github/workflows/ci.yml#contract-lint)]

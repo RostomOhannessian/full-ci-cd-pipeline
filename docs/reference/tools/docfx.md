@@ -7,8 +7,8 @@ tools: [docfx, mermaid-cli, documentation-auditor]
 introduced: "phase-1"
 prerequisites: ["The .NET SDK 10.0.401", "PowerShell 7", "A restored solution (dotnet restore ProductCatalog.slnx)"]
 estimated-time: "30 minutes"
-last-verified: 2026-10-08
-verified-against: { docfx: "2.81.0" }
+last-verified: 2026-12-13
+verified-against: { docfx: "2.82.0" }
 owner: "@RostomOhannessian"
 ---
 
@@ -49,8 +49,8 @@ renders Mermaid diagrams without a plugin.
 
 | Criterion | What was found |
 | --- | --- |
-| License | MIT (checked 2026-10-08 on the [repository license](https://github.com/dotnet/docfx/blob/main/LICENSE)) |
-| Maintenance | The latest release is 2.81.0 (checked 2026-10-08 on nuget.org), and the project is maintained under the .NET Foundation |
+| License | MIT (checked 2026-12-13 on the [repository license](https://github.com/dotnet/docfx/blob/main/LICENSE)) |
+| Maintenance | 2.82.0, the pinned version, was released on 2026-12-04 (checked 2026-12-13 on nuget.org and the [release page](https://github.com/dotnet/docfx/releases/tag/v2.82.0)), and the project is maintained under the .NET Foundation |
 | Cost | The tool is a NuGet package that restores as a local tool, so there is nothing to install by hand |
 | Trade-off | DocFX is heavier than a plain Markdown renderer, and its warnings need rules of their own (see the section on how this project uses it) |
 
@@ -128,7 +128,7 @@ Run the build as in the setup tutorial. A clean build prints `DocFX build: passe
 ## Security and operations
 
 - **Pin.** DocFX is a local tool with an exact version and `rollForward` turned off in `.config/dotnet-tools.json`. NuGet requires a repository
-  signature on every package ([ADR-0020](../../adr/0020-dependency-intake-controls.md)), and the restore passed that check for 2.81.0.
+  signature on every package ([ADR-0020](../../adr/0020-dependency-intake-controls.md)), and the restore passed that check for 2.82.0.
 - **Access.** The job has a read-only token and no secrets. The build reads the repository and writes `_site`, so a compromised DocFX could
   change the preview artifact but nothing else.
 - **Publication.** The site contains a copy of every repository file under `/repo/`. The repository is public, and secrets are never committed,

@@ -7,8 +7,8 @@ tools: [cspell]
 introduced: "phase-1"
 prerequisites: ["Docker"]
 estimated-time: "10 minutes"
-last-verified: 2026-10-08
-verified-against: { cspell: "10.3.6" }
+last-verified: 2026-12-13
+verified-against: { cspell: "10.7.0" }
 owner: "@RostomOhannessian"
 ---
 
@@ -36,7 +36,7 @@ a choice made on four facts, not a comparison:
 - It understands code identifiers, which a prose-only checker flags by the hundreds in this repository.
 - It runs from an official container image (`ghcr.io/streetsidesoftware/cspell`), so the version is pinned by digest in
   [tools/lint/compose.yaml](../../../tools/lint/compose.yaml) like the other lint tools, and nothing needs installing.
-- Its license is MIT (checked 2026-10-08 on the [repository license](https://github.com/streetsidesoftware/cspell/blob/main/LICENSE)).
+- Its license is MIT (checked 2026-12-13 on the [repository license](https://github.com/streetsidesoftware/cspell/blob/main/LICENSE)).
 - The trade-off is noise: every new tool name is "wrong" until someone adds it to the project dictionary, and that cost is paid in the pull
   request that introduces the word.
 

@@ -34,7 +34,7 @@ name: repo-lint
 services:
   # Markdown style. Rules live in .markdownlint-cli2.jsonc.
   markdownlint:
-    image: davidanson/markdownlint-cli2:v0.23.3@sha256:d5f3f3f04b2e285dcbcdcd13b4454d119e273e3c393a9dabd163dba4abad526d
+    image: davidanson/markdownlint-cli2:v0.24.2@sha256:c768e94d8bb161c449bde28f60656929ca1f02c3010a405f65c9cac71563a889
     working_dir: /workdir
     volumes:
       - ../..:/workdir:ro
@@ -60,7 +60,7 @@ services:
   # Spelling of the documentation, the prompts, and the configuration. Settings live in cspell.json, and the project dictionary lives in
   # .cspell/project-words.txt. With no file arguments, cspell checks the "files" list in cspell.json.
   spelling:
-    image: ghcr.io/streetsidesoftware/cspell:10.3.6@sha256:9e49763a057fa96730cdf491cb2af2b7f08b1788490251f8c6abd4f8f162ba1e
+    image: ghcr.io/streetsidesoftware/cspell:10.7.0@sha256:59721fd9ce449a8f4cd176f9f14751c99fd474d70af187c97c39216cc81068d5
     working_dir: /workdir
     volumes:
       - ../..:/workdir:ro
@@ -96,7 +96,7 @@ services:
   # Compares two OpenAPI documents with oasdiff, for the conformance check of the served contract (ADR-0017). The command is not fixed here,
   # because tools/ci/Test-ContractConformance.ps1 passes the two files and the list of elements to ignore. The comparison reads local files only, so it has no network.
   contract-conformance:
-    image: tufin/oasdiff:v1.33.0@sha256:6263a96dd2ef0726c54e21fea9b8e1607eac4841add0079324b424c1f52b819c
+    image: tufin/oasdiff:v1.42.0@sha256:e40b7fc48900e9d25da18a3dfe0d81b6df2ffa15f3e118b93ee75292ce3b7f6e
     working_dir: /workdir
     volumes:
       - ../..:/workdir:ro

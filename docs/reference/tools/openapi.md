@@ -59,7 +59,7 @@ flowchart LR
   AUTH["Authored contract: catalog.openapi.yaml (OpenAPI 3.1.0)"]
   LINT["contract-lint: Spectral 6.17.0"]
   TESTS["Catalog.Contract.Tests: Microsoft.OpenApi 2.12.2"]
-  CONF["Test-ContractConformance.ps1: oasdiff v1.33.0"]
+  CONF["Test-ContractConformance.ps1: oasdiff v1.42.0"]
   SERVED["Served document from the API host (WP1.10)"]
   LATER["Breaking-change gate and Kiota client (planned, WP4.1), Pact tests (planned, WP4.2)"]
   AUTH --> LINT
@@ -106,7 +106,7 @@ Four trade-offs follow from the choice:
 **Prerequisites:** the prerequisites in the front matter. The steps need no .NET SDK, because Spectral and oasdiff run in containers. On a native host without `pwsh`, run `dotnet tool restore`, then use `dotnet pwsh` in its place
 ([the PowerShell page](powershell.md)).
 
-**Pinned versions:** OpenAPI 3.1.0 (the first line of the contract), Spectral 6.17.0 (`stoplight/spectral:6.17.0`), oasdiff v1.33.0 (`tufin/oasdiff:v1.33.0`), and Microsoft.OpenApi and Microsoft.OpenApi.YamlReader 2.12.2. The two images are pinned by digest in
+**Pinned versions:** OpenAPI 3.1.0 (the first line of the contract), Spectral 6.17.0 (`stoplight/spectral:6.17.0`), oasdiff v1.42.0 (`tufin/oasdiff:v1.42.0`), and Microsoft.OpenApi and Microsoft.OpenApi.YamlReader 2.12.2. The two images are pinned by digest in
 [tools/lint/compose.yaml](../../../tools/lint/compose.yaml), and `Directory.Packages.props` holds the package versions.
 
 1. Read the version and the operations of the contract.

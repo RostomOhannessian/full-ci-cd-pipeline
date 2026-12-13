@@ -39,6 +39,10 @@ updates:
     labels:
       - dependencies
       - docker
+    # global.json pins the .NET SDK, and the images of this folder must run the pinned SDK, so a move to .NET 11 is a decision of its own (ADR-0020, update of 2026-12-13).
+    ignore:
+      - dependency-name: "dotnet/sdk"
+        update-types: ["version-update:semver-major"]
 
   # NuGet packages. Versions live in Directory.Packages.props. Dependabot may leave a downstream packages.lock.json stale when
   # a package flows through a project reference (dependabot-core issue 13950), so a failed locked restore on a Dependabot pull
@@ -58,6 +62,10 @@ updates:
     labels:
       - dependencies
       - nuget
+    # The dotnet-ef tool follows the EF Core packages and the .NET SDK that global.json pins, so a move to .NET 11 is a decision of its own (ADR-0020, update of 2026-12-13).
+    ignore:
+      - dependency-name: "dotnet-ef"
+        update-types: ["version-update:semver-major"]
     groups:
       test-stack:
         patterns:
@@ -92,6 +100,10 @@ updates:
     labels:
       - dependencies
       - docker
+    # The Dev Container must run the .NET SDK that global.json pins, so a move to .NET 11 is a decision of its own (ADR-0020, update of 2026-12-13).
+    ignore:
+      - dependency-name: "devcontainers/dotnet"
+        update-types: ["version-update:semver-major"]
 
   # The Dockerfile for the product image arrives in Phase 2. Until it exists, Dependabot reports that it found no manifest for this entry.
   - package-ecosystem: docker
