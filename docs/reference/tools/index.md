@@ -2,7 +2,7 @@
 title: "Tool reference"
 description: "How tools are inventoried, tiered, and documented, and what every tool page must contain."
 audience: [learners, contributors, maintainers]
-last-verified: 2026-12-12
+last-verified: 2026-12-13
 owner: "@RostomOhannessian"
 ---
 
@@ -46,6 +46,7 @@ A page is named after its inventory ID. Tier C libraries are in [the dependency 
 | [GitHub Copilot custom instructions](copilot-instructions.md) | B | Gives Copilot the repository-wide and path-scoped rules for coding and review |
 | [GitHub Copilot custom skills](copilot-skills.md) | B | Packages repeatable tasks as skills that wrap a deterministic command or a template |
 | [Dependabot](dependabot.md) | B | Opens pull requests that bump the pinned actions every week and the packages, images, and Dev Container features once a month, in groups |
+| [GitHub Pages](github-pages.md) | B | Publishes the documentation site from `master` under a work-in-progress banner, with the one write permission of the publication in the deploy job |
 | [Docker Compose](docker-compose.md) | B | Runs the lint containers and the API-only stack from two Compose files |
 | [GitHub CLI](github-cli.md) | B | Gives the maintainer a signed-in command line, and carries the requests of `governance github-sync` |
 | [git-cliff](git-cliff.md) | B | Writes the release notes from the Conventional Commits of a range of the history, from a digest-pinned image |
