@@ -101,7 +101,7 @@ services:
   # on the host, and from a container it needs OTEL_EXPORTER_OTLP_ENDPOINT=http://otel-lgtm:4317 (ADR-0043). The three read-only mounts provision the dashboards
   # and the alert rules of the catalog from observability/grafana (WP1.11, ADR-0044), so nothing is configured by hand in Grafana.
   otel-lgtm:
-    image: grafana/otel-lgtm:0.35.0@sha256:2de1094c593c671cbfca878a28ffcd7e46ff5e32f2ce966c0cf33003f6cf4266
+    image: grafana/otel-lgtm:0.42.0@sha256:4985d774edb38c05314eb517b929af7464340d8e025e4aff789d395ca74281f1
     environment:
       GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:?Run "dev bootstrap" to create .env}
     mem_limit: 1g
