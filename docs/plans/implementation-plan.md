@@ -2,11 +2,11 @@
 title: "Secure Product Catalog Platform: implementation plan"
 description: "The approved plan of record: decisions, architecture, delivery model, quality strategy, and the phase overview."
 type: plan
-version: 2.1.0
+version: 2.1.1
 status: approved
 date: 2026-10-04
 audience: [maintainers, learners]
-last-verified: 2026-10-12
+last-verified: 2026-12-13
 owner: "@RostomOhannessian"
 ---
 
@@ -14,8 +14,8 @@ owner: "@RostomOhannessian"
 
 | Field | Value |
 | --- | --- |
-| Version | 2.1.0 |
-| Date | 2026-10-04 (amended 2026-10-12) |
+| Version | 2.1.1 |
+| Date | 2026-10-04 (amended 2026-12-13) |
 | Status | Approved by the project owner on 2026-10-04. This file is the plan of record. Amend it by pull request and add a revision entry (section 19). |
 | Phase plans | One file per phase, listed in section 14 |
 | Evidence | Dated research records in [docs/research](../research/README.md) |
@@ -530,13 +530,13 @@ flowchart LR
   - **Backplane:** Valkey pub/sub, on a per-environment channel prefix.
   - Exposed to the application through `ICatalogCache`. Payloads use System.Text.Json source-generated contexts and versioned cache contracts.
 - **Keys and tags:**
-  - Product keys: `catalog:{env}:v{n}:product:{id}`, tagged `product:{id}`.
+  - Product keys: `catalog:{env}:v{n}:product:{id}`, tagged `product:{id}`. FusionCache writes `v2:` in front of each key in Valkey, so Valkey holds `v2:catalog:{env}:v{n}:product:{id}`, and the backplane channel is `catalog:{env}.Backplane:v2`.
   - List keys: built from a normalized query hash, tagged `products:list` and `category:{id}`.
-  - The ACL lets each environment user access only `~catalog:{env}:*` and `&catalog:{env}:*`.
+  - The ACL lets each environment user access only `~v2:catalog:{env}:*` and `&catalog:{env}.Backplane:v2` (ADR-0038).
 - **Write path:**
   1. Commit.
-  2. Remove the affected keys and tags synchronously on the writing node. L2 removal is awaited, and the backplane notifies other nodes' L1.
-  3. The outbox handler repeats the invalidation to guarantee it.
+  2. Right after the commit, the dispatcher gives each message of the commit to the cache invalidation subscriber in process, and the request waits for it. The subscriber removes each affected tag: the writing node drops its L1 entries, writes a marker for the tag to L2, and publishes on the backplane, awaiting both, and the backplane notifies other nodes' L1. A tag removal does not delete an L2 entry: a node that reads an entry older than the marker drops it, and the entry expires with its L2 time to live. A removal that Valkey does not confirm is reported to the caller, and the request still succeeds, because the outbox holds the message (ADR-0038, ADR-0039).
+  3. The outbox handler repeats the invalidation with a receipt to guarantee it, and retries with a backoff until Valkey confirms it.
   4. The response returns the new representation and its `ETag`.
 - **Consistency guarantees:**
   - The writer reads its own writes.
@@ -576,22 +576,23 @@ flowchart LR
 
 - **`catalog` realm:**
   - **Client scopes:** `catalog.read`, `catalog.write`, and `catalog.admin`. An audience mapper sets `aud=catalog-api`.
-  - **Realm roles:** `catalog-reader`, `catalog-editor`, and `catalog-admin`, mapped to the scopes.
+  - **Realm roles:** `catalog-reader`, `catalog-editor`, and `catalog-admin`, mapped to the scopes by role scope mappings. The editor includes the reader, and the admin includes the editor. A mapper in the `basic` scope puts `realm_access.roles` in the access token, limited to the user's own roles and to the requested scopes.
+  - **A scope is not a permission.** Keycloak 26.8.0 grants a requested scope to a user who lacks the role that the scope maps to, so the `scope` claim alone never decides an operation (ADR-0026, risk R21).
   - **Clients:**
     - `catalog-api`: the resource server.
     - `catalog-cli`: a public client using PKCE and the device flow, for humans and labs.
     - `synthetic-shopper` and `smoke-tests`: confidential clients using client credentials, with secrets held in Vault.
-- **Permission matrix:**
-  - `catalog.read`: all GETs.
-  - `catalog.write`: create and update products.
-  - `catalog.admin`: discontinue products, and all category writes.
+- **Permission matrix:** a caller needs the scope and one of the roles for an operation.
+  - `catalog.read` with `catalog-reader`, `catalog-editor`, or `catalog-admin`: all GETs.
+  - `catalog.write` with `catalog-editor` or `catalog-admin`: create and update products.
+  - `catalog.admin` with `catalog-admin`: discontinue products, and all category writes.
   - The matrix is published as a table and tested exhaustively.
 - **Token validation:**
   - Exact issuer and audience checks.
   - JWKS signature validation that tolerates key rotation.
   - Algorithm allowlist: RS256 and ES256.
   - Lifetime checks with ≤30 s clock skew.
-  - Scopes are parsed from the space-delimited `scope` claim.
+  - Scopes are parsed from the space-delimited `scope` claim, and roles from `realm_access.roles`. An operation needs the scope and a role that grants it.
 - **Issuer consistency:** Keycloak always advertises its external hostname, `https://id.catalog.localtest.me:8443/realms/<realm>`. Inside the cluster, CoreDNS rewrites that hostname to the gateway service, and the gateway presents a certificate chained to the trust-manager CA bundle. Compose uses one fixed `localhost` issuer.
 - **Testing:**
   - API integration tests use an in-process test issuer that exercises the same validation pipeline.
@@ -1207,3 +1208,4 @@ Pin exact versions and digests in `Directory.Packages.props`, `tools/versions.ya
 | 2.0.1 | 2026-10-04 | Published to the repository: split into this plan and one plan per phase, added the `ARC` and `QUA` requirement areas, removed private details, and corrected the Trivy rule-ID statement, which Aqua's migration guide does not make. |
 | 2.0.2 | 2026-10-04 | Recorded the WP0.7 privacy finding: merges that GitHub creates use the account's primary email, so the repository was recreated before publication and the account setting became a prerequisite (ADR-0006, R18, R19). |
 | 2.1.0 | 2026-10-12 | Added section 5.8 (AI-paired delivery: session boundaries and AI usage statistics) with WP1.14 (session boundaries) and WP1.15 (AI usage statistics) in Phase 1, the new requirements AI-004 and AI-005, risk R23, and the optional extensions after the launch gate (a nightly mutation report job and a web UI). The maintainer asked for each in the WP1.6 session. No outcome of section 2.1 changed. |
+| 2.1.1 | 2026-12-13 | Corrected sections 8.5 and 8.7 to the behavior that Phase 1 verified: the Valkey ACL patterns and the tag-marker removal in the write path of 8.5 (ADR-0038, ADR-0039), and the role claim that the API requires together with the scope in 8.7 (ADR-0026, risk R21). The maintainer approved the text on 2026-12-13. No outcome of section 2.1 changed, no row of the brief traceability changed, and no work package, requirement, or risk was added. |
