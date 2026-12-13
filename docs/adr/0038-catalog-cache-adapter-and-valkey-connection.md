@@ -125,7 +125,7 @@ The alerts that watch the gauges are WP1.11, and the canary analysis of Phase 4 
 | Product keys are `catalog:{env}:v{n}:product:{id}` | The logical key is that, and the key in Valkey has the `v2:` marker in front |
 | The writing node's L2 removal is awaited | A tag removal writes a marker and does not delete an entry. An entry is dropped when a node reads it and finds it older than the marker |
 
-The plan is not amended here. If the maintainer corrects it, the correction is its own `docs(plan):` pull request. The stack in `compose.yaml` now allows the two verified patterns and no other.
+The plan is not amended here. If the maintainer corrects it, the correction is its own `docs(plan):` pull request. The stack in `compose.yaml` now allows the two verified patterns and no other. Update of 2026-12-13: the maintainer approved the correction, and plan amendment 2.1.1 (pull request 91) made section 8.5 say what this table says, so the plan and the verified behavior agree now.
 
 ### Consequences
 

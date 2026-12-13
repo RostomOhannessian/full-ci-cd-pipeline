@@ -68,7 +68,7 @@ Four more trade-offs follow from the choice:
 - **A trusted-network design.** Valkey assumes trusted clients in a trusted environment (checked 2026-10-10 on [the security page](https://valkey.io/topics/security/)), so the stack binds to the loopback interface and gives each client an ACL user.
 - **No Testcontainers module.** The Testcontainers .NET project has no Valkey module, so the integration tests start the pinned image from `compose.yaml` with the generic container builder (WP1.9, checked 2026-11-03).
 - **Dynamic credentials are unproven.** Whether Vault's Redis plugin can issue Valkey credentials is an open spike in WP3.0. Until then the plan falls back to rotated credentials that Vault's key-value store holds ([plan section 8.8](../../plans/implementation-plan.md)).
-- **An open plan question.** The ACL patterns that spike 1.b observed, and that the tests of WP1.9 verified, differ from the ones in plan section 8.5. The section on how this project uses Valkey describes the difference.
+- **A plan question that is closed.** The ACL patterns that spike 1.b observed, and that the tests of WP1.9 verified, differed from the ones in plan section 8.5 until plan amendment 2.1.1 (pull request 91, 2026-12-13) corrected the section. The section on how this project uses Valkey describes the difference.
 
 ## Setup tutorial
 
@@ -218,9 +218,8 @@ the other seven (`expire`, `hmget`, `hmset`, `publish`, `subscribe`, `unlink`, a
 Spike 1.b measured 17 commands, a probe key, and a second channel. The connection of WP1.9 switches off the commands `cluster|nodes` and `config|get`, the read of the probe key (`get`), and the channel `__Booksleeve_MasterChanged`
 through StackExchange.Redis settings (`CommandMap`, `TieBreaker`, and `ConfigurationChannel`), so the rules no longer name them (checked 2026-11-03, [ADR-0038](../../adr/0038-catalog-cache-adapter-and-valkey-connection.md)).
 
-**Plan section 8.5 and the verified patterns.** The plan says the ACL lets each environment user access `~catalog:{env}:*` and `&catalog:{env}:*`. Spike 1.b observed, and the tests of WP1.9 verified against a real server, that FusionCache writes the keys as
-`v2:catalog:{env}:…` and names the channel `catalog:{env}.Backplane:v2`, so the patterns that the user needs are `~v2:catalog:{env}:*` and `&catalog:{env}.Backplane:v2`. The stack now allows exactly those two. The plan still says the other form,
-and a correction is the maintainer's decision, so WP1.9 does not amend it ([ADR-0038](../../adr/0038-catalog-cache-adapter-and-valkey-connection.md)).
+**Plan section 8.5 and the verified patterns.** Plan versions before 2.1.1 said the ACL lets each environment user access `~catalog:{env}:*` and `&catalog:{env}:*`. Spike 1.b observed, and the tests of WP1.9 verified against a real server, that FusionCache writes the keys as
+`v2:catalog:{env}:…` and names the channel `catalog:{env}.Backplane:v2`, so the patterns that the user needs are `~v2:catalog:{env}:*` and `&catalog:{env}.Backplane:v2`. The stack allows exactly those two. Plan amendment 2.1.1 (pull request 91, 2026-12-13) corrected section 8.5 to them, so the plan and the stack agree now ([ADR-0038](../../adr/0038-catalog-cache-adapter-and-valkey-connection.md)).
 
 **Data flow and trust boundary.** The API runs on the host and uses one ACL user for the development environment, through `127.0.0.1:6379`. People and `dev compose check` connect the same way, or from inside the container.
 The cluster will give each environment its own user, limited to that environment's prefix and channel (threat model, TB6). The integration tests do not use this container. They start their own throwaway Valkey from the same image digest through Testcontainers.

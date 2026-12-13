@@ -145,8 +145,9 @@ The first two commands create the environment with its one allowed branch, the t
 | Size labels | `size:S`, `size:M`, `size:L`, matching the sizes in [plan section 5.7](../plans/implementation-plan.md) | applied |
 | Milestones | Phase 0: Foundation, Phase 1: API core, Phase 2: Secure CI, Phase 3: Zero-trust platform, Phase 4: Contracts and GitOps, v1.0 launch | applied |
 | Phase 1 Issues | One Issue per work package, WP1.0 to WP1.13 (Issues 2 to 15), each with its ID in the first line of the body | applied. On 2026-12-12 `governance github-sync --apply` closed the Issues of the completed work packages (2 to 14, 24, and 25), and Issue 15 stays open until the phase exits |
+| Phase 2 Issues | One Issue per work package, WP2.0 to WP2.7 (Issues 92 to 99), in the form of the Phase 1 Issues, with the labels `work-package`, `phase:2`, and the size, in the Milestone `Phase 2: Secure CI` (milestone 3, which Phase 0 created) | applied 2026-12-13 with `gh issue create`, after the maintainer approved the list. Each body starts with `<!-- governance:id=WP2.n -->`, and `status.yaml` records the numbers |
 
-Issues for Phases 2 to 4 are created when each phase starts. From WP1.2, `governance github-sync` keeps labels, milestones, and Issues aligned with [status.yaml](../project/status.yaml).
+Issues for Phases 3 and 4 are created when each phase starts. From WP1.2, `governance github-sync` keeps labels, milestones, and Issues aligned with [status.yaml](../project/status.yaml), and it never rewrites the body of an Issue.
 
 ## How a change to a setting is made
 
