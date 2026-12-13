@@ -1141,7 +1141,7 @@ entries:
     category: github-service
     tier: B
     lifecycle: adopt
-    usage: planned
+    usage: in-use
     introduced: phase-1
     purpose: Publishes the public documentation site from the repository.
     license: service
@@ -1149,9 +1149,12 @@ entries:
     version: n/a
     sources:
       - https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages
+      - https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits
+      - https://docs.github.com/en/pages/getting-started-with-github-pages/using-custom-workflows-with-github-pages
       - https://docs.github.com/en/get-started/learning-about-github/githubs-plans
-    adrs: ["0005"]
-    notes: The workflow .github/workflows/pages.yml builds the site and deploys it from master under a work-in-progress banner (WP1.13, ADR-0051). The entry stays planned until the maintainer enables Pages in the repository settings and the first run on master has deployed, and then it moves to in-use with its tool page (checked 2026-12-12).
+    adrs: ["0002", "0005", "0051"]
+    notes: The workflow .github/workflows/pages.yml builds the site and deploys it from master under a work-in-progress banner (WP1.13, ADR-0051). Pages has been live since 2026-12-12. The maintainer set the source to GitHub Actions and restricted the github-pages environment to master, the merge push of the phase pull request ran the first deployment (run 49037679503), and the address answers HTTP 200 with the banner script (checked 2026-12-13). Only the deploy job holds pages write and id-token write. Pages is free for a public repository on GitHub Free, and the soft limit of 10 builds an hour does not apply to a site that a custom workflow builds (checked 2026-12-13). The banner comes off at the v1.0.0 launch.
+    detect: ["file:.github/workflows/pages.yml"]
   - id: github-rulesets
     name: GitHub rulesets
     category: github-service
