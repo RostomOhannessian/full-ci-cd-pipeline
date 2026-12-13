@@ -80,7 +80,7 @@ services:
   # Lints the authored OpenAPI contracts with Spectral and the ruleset in contracts/openapi/spectral.yaml (ADR-0027). A warning fails the
   # check, so a contract stays free of both. The image runs as an unprivileged user, and the mount is read-only.
   contract-lint:
-    image: stoplight/spectral:6.17.0@sha256:c8ffae6ee561b70e80402f1ea669e8b37c74fee48a3dbe2147b71359ed987239
+    image: stoplight/spectral:6.17.1@sha256:3b05e6cd9d43375c454cc0c022e91b3285851043b05c3e738342ea3f84cde76d
     working_dir: /workdir
     volumes:
       - ../..:/workdir:ro
