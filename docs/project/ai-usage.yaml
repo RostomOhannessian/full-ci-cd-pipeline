@@ -1202,3 +1202,52 @@ records:
         reasoning-tokens: 57385
         peak-context-tokens: 436599
         model-seconds: 996
+  - session: "9dce61f1-7371-4ab1-80ad-ac945a6bde04"
+    phase: 1
+    work-package: "WP1.13"
+    activity: fix
+    confidence: windowed
+    window:
+      from: "2026-12-13T07:05:09.058Z"
+      to: "2026-12-13T19:02:09.792Z"
+    user-turns: 2
+    compactions: 0
+    note: "A session that the coordinating session started for the housekeeping after Phase 1: the monthly Dependabot cadence (pull request 88), the GitHub Pages tool page (90), and plan amendment 2.1.1 (91). Windowed: three scopes in one window, split at the merge of pull request 91 and the clean-up after it. No sub-agent. From the local store."
+    usage:
+      - model: claude-sonnet-5.5
+        reasoning-effort: xhigh
+        agent: main
+        request-multiplier: 1.0
+        calls: 212
+        aiu: 1166.942
+        fresh-input-tokens: 428
+        cache-read-tokens: 68770329
+        cache-write-tokens: 1234719
+        output-tokens: 170473
+        reasoning-tokens: 74722
+        peak-context-tokens: 505187
+        model-seconds: 1218
+  - session: "9dce61f1-7371-4ab1-80ad-ac945a6bde04"
+    phase: 2
+    activity: planning
+    confidence: windowed
+    window:
+      from: "2026-12-13T19:02:18.989Z"
+      to: "2026-12-13T19:10:40.822Z"
+    user-turns: 1
+    compactions: 0
+    note: "The same session after the merge of pull request 91: the eight Issues of the Phase 2 work packages (92 to 99), the status record with the closure of the plan gap, and this usage record. Windowed. No sub-agent. The window ends at the last call before the record was written, so the commit, the push, the pull request, the merge, and the handoff are owed as a later slice."
+    usage:
+      - model: claude-sonnet-5.5
+        reasoning-effort: xhigh
+        agent: main
+        request-multiplier: 1.0
+        calls: 39
+        aiu: 268.452
+        fresh-input-tokens: 80
+        cache-read-tokens: 20937541
+        cache-write-tokens: 73348
+        output-tokens: 40724
+        reasoning-tokens: 16041
+        peak-context-tokens: 578535
+        model-seconds: 272

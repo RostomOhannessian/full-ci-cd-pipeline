@@ -107,9 +107,9 @@ The outbox adds `catalog.outbox.immediate` on its meter `Catalog.Outbox`, with t
 `ValkeyConnection.CreateSharedCache` and `CreateBackplane` open one connection each, from the same settings. The connection never aborts when the server is down, so the host starts without Valkey (plan section 8.9). It switches off the four parts of the StackExchange.Redis handshake that the cache does not need, which are the reads of the cluster topology and of the server settings, the read of a key to choose a master, and the channel for a change of master.
 The access control list of the application user is in [compose.yaml](../../compose.yaml): the keys `~v2:catalog:dev:*`, the channel `&catalog:dev.Backplane:v2`, and 14 commands ([the Valkey page](tools/valkey.md)).
 
-## Where plan section 8.5 and Valkey differ
+## Where plan section 8.5 and Valkey differed
 
-The plan says the ACL names `~catalog:{env}:*` and `&catalog:{env}:*`. FusionCache writes `v2:catalog:{env}:…` and names the channel `catalog:{env}.Backplane:v2`, so the user needs `~v2:catalog:{env}:*` and `&catalog:{env}.Backplane:v2`. The plan also says that the removal of L2 is awaited, and FusionCache writes a marker and leaves the entries to expire. The plan is not amended, and the correction is the maintainer's decision ([ADR-0038](../adr/0038-catalog-cache-adapter-and-valkey-connection.md)).
+Plan versions before 2.1.1 said that the ACL names `~catalog:{env}:*` and `&catalog:{env}:*`, and that the removal of L2 is awaited. FusionCache writes `v2:catalog:{env}:…` and names the channel `catalog:{env}.Backplane:v2`, so the user needs `~v2:catalog:{env}:*` and `&catalog:{env}.Backplane:v2`, and a tag removal writes a marker and leaves the entries to expire. Plan amendment 2.1.1 (pull request 91, 2026-12-13) corrected section 8.5 to this behavior, so the plan and this page agree now ([ADR-0038](../adr/0038-catalog-cache-adapter-and-valkey-connection.md)).
 
 ## The composition
 

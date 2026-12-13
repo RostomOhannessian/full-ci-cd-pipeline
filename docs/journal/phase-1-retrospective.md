@@ -3,7 +3,7 @@ title: "Phase 1 retrospective"
 description: "What Phase 1 built, the exit gate item by item with its honest status, what went well and what went wrong, what the sessions cost, the usage that is still owed, the decisions that stay open, and what carries into Phase 2."
 type: retrospective
 audience: [maintainers, contributors, learners]
-last-verified: 2026-12-12
+last-verified: 2026-12-13
 owner: "@RostomOhannessian"
 ---
 
@@ -75,7 +75,7 @@ The gate is in [the Phase 1 plan](../plans/phases/phase-1-api-core.md). Each lin
 ## What changed in the plan
 
 - The plan is still version 2.1.0, and nothing in it was amended during Phase 1 except the one amendment that pull request 26 carried by mistake (section 5.8, WP1.14, WP1.15, `REQ-AI-004`, `REQ-AI-005`, and risk R23).
-- Where the plan differs from what the code needed, the ADRs say so and the plan stays as written: the Verify row (ADR-0042), `KnownNetworks` (ADR-0040), the test project names (ADR-0042), the Valkey ACL and the removal of L2 in section 8.5 (ADR-0038, ADR-0039), and the way `/test-plan-evaluator` runs `trace` (ADR-0047).
+- Where the plan differed from what the code needed, the ADRs said so and the plan stayed as written during Phase 1: the Verify row (ADR-0042), `KnownNetworks` (ADR-0040), the test project names (ADR-0042), the Valkey ACL and the removal of L2 in section 8.5 (ADR-0038, ADR-0039), and the way `/test-plan-evaluator` runs `trace` (ADR-0047). The two gaps in sections 8.5 and 8.7 are closed since: plan amendment 2.1.1 (pull request 91, merged on 2026-12-13, checked 2026-12-13) corrected both sections to the verified behavior, and the other differences stay as the ADRs record them.
 - Deviations from the Phase 1 plan: the API tests are in `Catalog.Api.Tests` and not in two projects, the mutation baseline covers the Domain and the Application layer and not the Infrastructure, and two work packages (WP1.14, WP1.15) were added by amendment 2.1.0.
 
 ## What the sessions cost
@@ -105,7 +105,7 @@ Together these are about 185 calls and 3,281 AIU. Other sessions have tails that
 
 ## Decisions taken and decisions that stay open
 
-On 2026-12-12 the maintainer approved the apply step of [ADR-0050](../adr/0050-settings-as-code-prepared-for-the-maintainer.md): the 14 required checks of both rulesets, the label `migration:contract-phase`, and the closure of the Issues of the completed work packages with `governance github-sync --apply`. The `CODEOWNERS` entries of the auditors take effect when the file reaches `master`, which the merge of the phase pull request did, and `REQ-CI-002` is verified. The same day the maintainer accepted six gaps as carry-overs of Phase 1, and none of them is closed: the native Linux and macOS smoke tests, no learner for the labs, no second reviewer for `REQ-GOV-003`, the path filter of the Dev Container workflow (item 15), the owed usage tails, and plan sections 8.5 and 8.7. The close-out marked WP1.13 and Phase 1 completed on that basis. The path filter was closed afterward by pull request 83 (checked 2026-12-12), and the other five stay open.
+On 2026-12-12 the maintainer approved the apply step of [ADR-0050](../adr/0050-settings-as-code-prepared-for-the-maintainer.md): the 14 required checks of both rulesets, the label `migration:contract-phase`, and the closure of the Issues of the completed work packages with `governance github-sync --apply`. The `CODEOWNERS` entries of the auditors take effect when the file reaches `master`, which the merge of the phase pull request did, and `REQ-CI-002` is verified. The same day the maintainer accepted six gaps as carry-overs of Phase 1, and none of them is closed: the native Linux and macOS smoke tests, no learner for the labs, no second reviewer for `REQ-GOV-003`, the path filter of the Dev Container workflow (item 15), the owed usage tails, and plan sections 8.5 and 8.7. The close-out marked WP1.13 and Phase 1 completed on that basis. The path filter was closed afterward by pull request 83 (checked 2026-12-12), and plan sections 8.5 and 8.7 by plan amendment 2.1.1 (pull request 91, the maintainer approved the text on 2026-12-13, checked 2026-12-13), so four stay open: the native smoke tests, the labs, the second reviewer, and the owed usage tails.
 
 The exit steps then ran in this order, each with the maintainer's approval: the `github-pages` environment was restricted to `master` and Pages was enabled with the source GitHub Actions, the phase pull request merged with a merge commit (`2bf42a3`, two parents), and its push ran the first Pages deployment, which succeeded and showed the banner ([ADR-0051](../adr/0051-github-pages-publication.md), [the settings record](../governance/github-settings.md)). The annotated tag `v0.1.0` was pushed on the merge commit, the release was created as a draft, and `governance github-sync --apply` closed Issue 15 and the Milestone `Phase 1: API core`. Enabling Pages before the merge was deliberate: the workflow runs on every push to `master`, so the other order would have made the first run fail.
 
@@ -114,8 +114,8 @@ The decisions below were open at the exit, and none is for a session to take, ex
 | Decision | Where it is recorded | Effect while open |
 | --- | --- | --- |
 | Publish the draft release of `v0.1.0` | [The runbook](../runbooks/release-notes.md), [ADR-0052](../adr/0052-release-notes-with-git-cliff.md) | The tag exists and the release is a draft. Immutable releases are on, so publishing is irreversible, and a mistake after it needs a `v0.1.1` |
-| Plan section 8.5: the Valkey ACL patterns and the removal of L2 | [ADR-0038](../adr/0038-catalog-cache-adapter-and-valkey-connection.md), [ADR-0039](../adr/0039-cache-invalidation-by-immediate-dispatch-and-the-outbox.md) | The plan text differs from the verified behavior. A plan amendment is its own `docs(plan):` pull request that needs approval |
-| Plan section 8.7: scope and role in the token | [ADR-0026](../adr/0026-api-only-compose-stack-and-catalog-realm.md), risk R21 | Same |
+| Plan section 8.5: the Valkey ACL patterns and the removal of L2 | [ADR-0038](../adr/0038-catalog-cache-adapter-and-valkey-connection.md), [ADR-0039](../adr/0039-cache-invalidation-by-immediate-dispatch-and-the-outbox.md) | Closed by plan amendment 2.1.1 (pull request 91, the maintainer approved the text on 2026-12-13, checked 2026-12-13): section 8.5 names the keys and the channel as Valkey holds them, the two ACL patterns, and a write path in which a tag removal writes a marker to L2 and does not delete an entry |
+| Plan section 8.7: scope and role in the token | [ADR-0026](../adr/0026-api-only-compose-stack-and-catalog-realm.md), risk R21 | Closed by the same amendment: section 8.7 says that a scope is not a permission, that the token carries `realm_access.roles`, and that an operation needs the scope and a role |
 | A per-assembly coverage threshold for the API, Infrastructure, and CrossCutting assemblies | [ADR-0049](../adr/0049-end-the-coverage-exemption-of-the-api-assembly.md) | The three assemblies sit at 96 to 98 percent under the solution floor of 80 |
 | A second person who follows the resume protocol on a second machine, and a first learner who runs the labs | `REQ-GOV-003`, `REQ-DOC-006` | Both requirements stay in progress |
 | The path filter of `devcontainer.yml` and the blast-radius map disagreed for `tools/ci/**` and `observability/**` | Retrospective item 15, [ADR-0046](../adr/0046-content-rules-of-the-blast-radius-evaluator.md) | Closed by pull request 83 (checked 2026-12-12): both filters list every path that the map requires the job for, and a test compares them in both directions |
@@ -133,7 +133,7 @@ The tool-page authors of WP1.13 found notes that were wrong and corrected the fa
 
 ## Carry-over to Phase 2
 
-- Create `phase/2-secure-ci` from `master` only after the phase pull request merges ([ADR-0003](../adr/0003-branch-and-work-package-protocol.md)), and start with WP2.0, the risk spikes.
+- Create `phase/2-secure-ci` from `master` only after the phase pull request merges ([ADR-0003](../adr/0003-branch-and-work-package-protocol.md)), and start with WP2.0, the risk spikes. The Issues of the Phase 2 work packages exist (92 to 99, created on 2026-12-13), and so does the Milestone `Phase 2: Secure CI`.
 - The image build of WP2.1 runs `Test-NoWindowsNativeRuntime.ps1` on the real publish output, which closes the condition of the license exception.
 - WP2.3 adds dependency review, WP2.5 signs and attests the images, and WP2.6 adds the release workflow that can run the release notes in CI.
 - Run `governance session --moment start` first, run the .NET steps in the pinned image on a machine without the SDK, and run DocFX before the first push of a documentation branch.

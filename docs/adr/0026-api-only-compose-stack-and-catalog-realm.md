@@ -153,7 +153,7 @@ section 8.7's "scopes are parsed from the space-delimited `scope` claim". The pl
 ## Revisit when
 
 - Keycloak releases a version that gates a requested scope by role, which would let the `scope` claim carry the decision.
-- The maintainer decides the plan section 8.5 correction, which changes the Valkey patterns.
+- The maintainer decides the plan section 8.5 correction, which changes the Valkey patterns. (Decided on 2026-12-13: plan amendment 2.1.1, pull request 91, corrected sections 8.5 and 8.7.)
 - WP1.9 fixes the cache key scheme.
 - A Compose release lets an inline config reach a read-only service.
 
