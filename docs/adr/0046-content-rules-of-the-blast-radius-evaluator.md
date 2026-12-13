@@ -109,3 +109,11 @@ The design:
 
 - [EF Core: migrations](https://learn.microsoft.com/en-us/ef/core/managing-schemas/migrations/) (checked 2026-12-01)
 - [oasdiff: breaking changes](https://github.com/oasdiff/oasdiff/blob/main/docs/BREAKING-CHANGES.md): the authority that this rule approximates (checked 2026-12-01)
+
+## Update of 2026-12-12 (the filter of the Dev Container workflow, pull request 83)
+
+The decision above is unchanged. The check of the workflow path filters read one direction only, and retrospective item 15 of Phase 1 was the other direction: the map required the job `devcontainer` for four paths that the filter of `devcontainer.yml` did not list, so a pull request that changed only one of them did not start the job.
+
+- **Both directions are checked.** A second test, `Every_path_that_the_map_requires_the_dev_container_job_for_is_in_its_path_filter_and_every_path_of_the_filter_is_named_by_the_map`, reads the rules of the map that name a job of the workflow. Each path of such a rule must be matched by the filter of the `pull_request` event and of the `push` event, and each path of the filter must be matched by a rule that names a job of the workflow. A second test proves that the check fails for a filter that omits a path, adds a path that no rule names, or lacks the file of the workflow. It runs for every workflow that has a path filter, as the first test does.
+- **The filter followed the map.** The map is the policy and the workflow is the implementation, so the fix adds `tools/ci/**`, `observability/**`, `Dockerfile`, and `.dockerignore` to both filters and leaves the map alone. The last two are files that do not exist yet, and the map already names them for the container build of WP2.1.
+- **Two exemptions are on purpose.** The workflow file itself is in the filter and needs no rule that names it, because the rule for `.github/workflows/**` says `all`. And a rule that says `all`, with the fallback, is not a requirement for any one path: the fallback covers every unmapped path, which a filter cannot list, and a change to `ci.yml` or `docs.yml` does not change what the Dev Container onboarding builds or runs, so the filter does not list `.github/workflows/**`. If the maintainer wants the job to run for every change to a workflow, one entry in both filters does it, and the check still passes.
