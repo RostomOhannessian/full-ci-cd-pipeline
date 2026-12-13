@@ -1,7 +1,21 @@
 version: 2
 
 # Dependabot keeps pinned versions current. Pins are full commit SHAs (actions) and tag-plus-digest pairs (images),
-# so every update arrives as a reviewable pull request. Security updates ignore the cooldown.
+# so every update arrives as a reviewable pull request. Security updates ignore the cooldown, and they do not follow the schedule either.
+#
+# Cadence (ADR-0020, update of 2026-12-13): the documentation auditor fails the bump of an image, a Dev Container feature, or a tool of the
+# manifest until its inventory entry changes in the same change (tool-version-drift), and Dependabot cannot edit the inventory. A maintainer
+# lands those bumps in one batch (docs/runbooks/dependabot-updates.md), so every ecosystem that holds such a pin runs monthly, on the first day
+# of the month, and a group of each entry that holds several pins carries their minor and patch updates in one pull request. A bump of a
+# GitHub-owned action is a SHA change that no drift check reads (the inventory records no version for them), so github-actions stays weekly.
+# The one third-party action, devcontainers/ci, has its version in the inventory, so its bump needs the same hand change as an image, and the
+# action group leaves it out, so that it cannot hold the other bumps back.
+#
+# Group names: the check "Conventional Commit title" allows 72 characters, and Dependabot titles a group pull request
+# "chore(deps): bump the <group> group in <directory> with <N> updates". Each name keeps that title within 72 characters for up to 99 updates,
+# and the name of the action group keeps it there when Dependabot writes "across 1 directory" in place of the directory, as it did for the
+# group of pull request 77. A group that holds a single update is titled with the name of the dependency and both versions, which no name can
+# shorten, so the entry of the Dev Container base image, which has one image, has no group.
 updates:
   - package-ecosystem: github-actions
     directory: /
@@ -19,7 +33,9 @@ updates:
       - dependencies
       - github-actions
     groups:
-      actions-minor-and-patch:
+      actions:
+        exclude-patterns:
+          - "devcontainers/ci"
         update-types:
           - minor
           - patch
@@ -27,8 +43,7 @@ updates:
   - package-ecosystem: docker-compose
     directory: /tools/lint
     schedule:
-      interval: weekly
-      day: monday
+      interval: monthly
       time: "06:00"
       timezone: America/New_York
     cooldown:
@@ -43,15 +58,20 @@ updates:
     ignore:
       - dependency-name: "dotnet/sdk"
         update-types: ["version-update:semver-major"]
+    groups:
+      lint:
+        update-types:
+          - minor
+          - patch
 
   # NuGet packages. Versions live in Directory.Packages.props. Dependabot may leave a downstream packages.lock.json stale when
   # a package flows through a project reference (dependabot-core issue 13950), so a failed locked restore on a Dependabot pull
-  # request means: run "dotnet restore --force-evaluate" and commit the lock files (ADR-0020).
+  # request means: run "dotnet restore --force-evaluate" and commit the lock files (ADR-0020). The entry also reads the local tools of
+  # .config/dotnet-tools.json, whose pins the inventory records, so its bumps need the batch of the runbook as well.
   - package-ecosystem: nuget
     directory: /
     schedule:
-      interval: weekly
-      day: monday
+      interval: monthly
       time: "06:00"
       timezone: America/New_York
     cooldown:
@@ -88,8 +108,7 @@ updates:
   - package-ecosystem: docker
     directory: /.devcontainer
     schedule:
-      interval: weekly
-      day: monday
+      interval: monthly
       time: "06:00"
       timezone: America/New_York
     cooldown:
@@ -105,12 +124,11 @@ updates:
       - dependency-name: "devcontainers/dotnet"
         update-types: ["version-update:semver-major"]
 
-  # The Dockerfile for the product image arrives in Phase 2. Until it exists, Dependabot reports that it found no manifest for this entry.
+  # The Dockerfile for the API image arrives in Phase 2 (WP2.1). Until it exists, Dependabot reports that it found no manifest for this entry.
   - package-ecosystem: docker
     directory: /
     schedule:
-      interval: weekly
-      day: monday
+      interval: monthly
       time: "06:00"
       timezone: America/New_York
     cooldown:
@@ -121,12 +139,16 @@ updates:
     labels:
       - dependencies
       - docker
+    groups:
+      api-image:
+        update-types:
+          - minor
+          - patch
 
   - package-ecosystem: devcontainers
     directory: /
     schedule:
-      interval: weekly
-      day: monday
+      interval: monthly
       time: "06:00"
       timezone: America/New_York
     cooldown:
@@ -137,12 +159,16 @@ updates:
     labels:
       - dependencies
       - devcontainers
+    groups:
+      features:
+        update-types:
+          - minor
+          - patch
 
   - package-ecosystem: docker-compose
     directory: /
     schedule:
-      interval: weekly
-      day: monday
+      interval: monthly
       time: "06:00"
       timezone: America/New_York
     cooldown:
@@ -153,3 +179,8 @@ updates:
     labels:
       - dependencies
       - docker
+    groups:
+      stack:
+        update-types:
+          - minor
+          - patch

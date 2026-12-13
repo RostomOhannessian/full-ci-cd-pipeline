@@ -1,6 +1,6 @@
 ---
 title: "Runbook: Land a Dependabot pull request"
-description: "Check, repair, and merge the version bumps that Dependabot proposes: the drift check of the inventory, the 72-character title rule, the locked restore for NuGet, and one batch pull request on a fix branch."
+description: "Check, repair, and merge the version bumps that Dependabot proposes each month: the drift check of the inventory, the 72-character title rule, the locked restore for NuGet, the groups, and one batch pull request on a fix branch."
 audience: [maintainers, contributors]
 tools: [dependabot, nuget-license, docker-compose, conventional-commits, github-cli]
 introduced: "phase-1"
@@ -14,12 +14,14 @@ owner: "@RostomOhannessian"
 
 Use it when Dependabot has opened pull requests and some of them fail checks that you did not break, or when several are open and you want to land the safe ones together. [The Dependabot page](../reference/tools/dependabot.md) says what the service updates, and [ADR-0020](../adr/0020-dependency-intake-controls.md) records why the intake is strict.
 
+The cadence is part of the routine (ADR-0020, update of 2026-12-13, checked 2026-12-13). Dependabot checks the images, the Compose files, the Dev Container, the local tools, and the NuGet packages on the first day of each month, and it opens one pull request for each group of minor and patch updates, so run this runbook once a month, in the first days of it. It checks the GitHub Actions every Monday, and a pull request of the group `actions` has no drift to repair (the one exception is `devcontainers/ci`, which has its own pull request and needs the inventory). Dependabot does not wait for the first of the month for a security update, so read the title of a pull request that opens in between: a bump of a pin still needs the batch, and a vulnerable package makes the NuGet audit fail every restore until a version moves, so land that one at once.
+
 Most Dependabot pull requests cannot merge as they are, and each of the three causes below is by design:
 
 | Cause | What you see | Why |
 | --- | --- | --- |
 | Drift between a pin and the tool inventory | `error [tool-version-drift] ...: this file pins version X, and the inventory records Y` in the `Documentation auditor` job, and failures in `Build and test` and `Dev Container onboarding`, which run the same check as a test | The auditor requires the entry of [inventory.yaml](../reference/tools/inventory.yaml), with its sources, to change in the same change as the pin. A tool with a page, or a section of the [dependency catalog](../reference/tools/dependency-catalog.md), changes with it. Dependabot cannot edit those files |
-| A title that is too long | `Conventional Commit title` fails with the length of the title | The title may have 72 characters at most, and Dependabot titles for a path or a group are often longer |
+| A title that is too long | `Conventional Commit title` fails with the length of the title | The title may have 72 characters at most. The group names in `.github/dependabot.yml` keep the title of a group pull request within it, and a pull request for one update has the name of the dependency and both versions in its title, which can be longer |
 | A stale lock file | `NU1004` in the locked restore of a NuGet pull request | Dependabot can leave a downstream `packages.lock.json` behind ([ADR-0020](../adr/0020-dependency-intake-controls.md)) |
 
 ## Impact and risk
@@ -43,7 +45,7 @@ Most Dependabot pull requests cannot merge as they are, and each of the three ca
    gh pr diff <number>
    ```
 
-2. Decide for each one: land it now, leave it out, or give it its own spike. Leave one out when its check fails for a reason that is not the inventory, when it needs a policy change (a new license, a new lint rule that fails existing pages, new spelling words, a changed behavior of a tool), when the image tag does not match an upstream release, or when it moves the .NET major version that `global.json` pins. Say why in the pull request.
+2. Decide for each one: land it now, leave it out, or give it its own spike. Leave one out when its check fails for a reason that is not the inventory, when it needs a policy change (a new license, a new lint rule that fails existing pages, new spelling words, a changed behavior of a tool), when the image tag does not match an upstream release, or when it moves the .NET major version that `global.json` pins. Say why in the pull request. A group pull request is one unit, so to leave one of its bumps out, take the other bumps of its diff into the batch and name the one that you left out.
 
 3. Create one branch for the batch from `master`, named `fix/<slug>` ([ADR-0003](../adr/0003-branch-and-work-package-protocol.md)).
 
@@ -94,3 +96,5 @@ Revert the squash commit with a pull request. The inventory, the pages, and the 
 | Date | Who | Environment | Result | Changes made to this runbook |
 | --- | --- | --- | --- | --- |
 | 2026-12-13 | The maintainer's AI-paired session | Windows x86-64 host with Docker, and the Linux SDK image for the .NET commands | First use, on the batch of the pull request that lists its bumps | Written from that batch |
+
+The monthly cadence and the groups of `.github/dependabot.yml` (ADR-0020, update of 2026-12-13) have not run yet. The first monthly batch is due on 2027-01-01, and its session adds a row here with what the groups did, and with any change that the runbook needs.
