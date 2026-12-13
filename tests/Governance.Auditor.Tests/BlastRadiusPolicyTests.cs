@@ -46,6 +46,109 @@ public sealed partial class BlastRadiusPolicyTests
         return missing;
     }
 
+    /// <summary>
+    /// Where the path filter of a workflow and the map disagree, in both directions. A path that a rule requires a job of the workflow for must be in the filter of each event, or the job does not start
+    /// for it. A path of the filter must be named by a rule that requires a job of the workflow, or the filter starts the job for a change that the map does not ask it for. Two things are exempt on purpose.
+    /// The workflow file itself needs no rule that names it, because the rule for workflows says <c>all</c>, but the filter must list it so that a change to the workflow runs its jobs. And a rule or the
+    /// fallback that says <c>all</c> is no requirement for any one path: a filter cannot list every path that the fallback covers, and a change to another workflow does not change what this one runs.
+    /// </summary>
+    private static List<string> FilterDisagreements(BlastRadiusMap map, string workflowFile, string workflow)
+    {
+        var own = $".github/workflows/{workflowFile}";
+        var jobs = map.Jobs.Where(job => job.Value.Workflow == workflowFile).Select(job => job.Key).ToList();
+        var named = map.Rules.Where(rule => rule.Jobs.Intersect(jobs, StringComparer.Ordinal).Any()).ToList();
+        List<string> problems = [];
+
+        foreach (var (name, globs) in Filters(workflow))
+        {
+            foreach (var rule in named)
+            {
+                foreach (var path in rule.Paths)
+                {
+                    var sample = Sample(path);
+                    Assert.True(Glob.IsMatch(path, sample), $"The sample '{sample}' does not match the rule path '{path}'.");
+
+                    if (!globs.Any(glob => Glob.IsMatch(glob, sample)))
+                    {
+                        problems.AddRange(rule.Jobs.Intersect(jobs, StringComparer.Ordinal).Select(job => $"{rule.Id}: {path} requires {job} and is not in the {name} filter"));
+                    }
+                }
+            }
+
+            if (!globs.Contains(own, StringComparer.Ordinal))
+            {
+                problems.Add($"{own} is not in the {name} filter");
+            }
+
+            problems.AddRange(globs
+                .Where(glob => glob != own && !named.Any(rule => rule.Paths.Any(path => Glob.IsMatch(path, Sample(glob)))))
+                .Select(glob => $"{glob} is in the {name} filter and no rule of the map requires {string.Join(" or ", jobs)} for it"));
+        }
+
+        return problems;
+    }
+
+    [Fact]
+    [Trait("Requirement", "REQ-CI-004")]
+    [Trait("Requirement", "REQ-CI-005")]
+    public void Every_path_that_the_map_requires_the_dev_container_job_for_is_in_its_path_filter_and_every_path_of_the_filter_is_named_by_the_map()
+    {
+        var map = BlastRadiusMap.Load(RealRepository.Files);
+        var workflows = Directory.EnumerateFiles(Path.Combine(RealRepository.Root, ".github", "workflows"), "*.yml").Order(StringComparer.Ordinal).ToList();
+        List<string> filtered = [];
+        List<string> problems = [];
+
+        foreach (var file in workflows)
+        {
+            var text = File.ReadAllText(file).ReplaceLineEndings("\n");
+
+            if (Filters(text).Count > 0)
+            {
+                filtered.Add(Path.GetFileName(file));
+                problems.AddRange(FilterDisagreements(map, Path.GetFileName(file), text).Select(problem => $"{Path.GetFileName(file)}: {problem}"));
+            }
+        }
+
+        Assert.Contains("devcontainer.yml", filtered);
+
+        if (problems.Count > 0)
+        {
+            Assert.Fail($"The path filters and the map disagree:\n{string.Join('\n', problems)}");
+        }
+    }
+
+    [Fact]
+    [Trait("Requirement", "REQ-CI-004")]
+    public void A_filter_that_leaves_out_a_path_of_the_map_or_adds_one_that_the_map_does_not_name_is_found_so_the_check_can_fail()
+    {
+        var map = BlastRadiusMap.Load(RealRepository.Files);
+        var workflow = ContainerSamples.Text("""
+            name: devcontainer
+            on:
+              pull_request:
+                paths:
+                  - ".devcontainer/**"
+                  - "scripts/**"
+                  - "newtool/**"
+              push:
+                paths:
+                  - ".devcontainer/**"
+                  - ".github/workflows/devcontainer.yml"
+                  - "tools/**"
+            """);
+
+        var found = FilterDisagreements(map, "devcontainer.yml", workflow);
+
+        Assert.Contains("scripts: tools/ci/** requires devcontainer and is not in the pull_request filter", found);
+        Assert.Contains("observability: observability/** requires devcontainer and is not in the push filter", found);
+        Assert.Contains(".github/workflows/devcontainer.yml is not in the pull_request filter", found);
+        Assert.Contains("newtool/** is in the pull_request filter and no rule of the map requires devcontainer for it", found);
+        Assert.Contains("tools/** is in the push filter and no rule of the map requires devcontainer for it", found);
+        Assert.DoesNotContain(found, problem => problem.Contains(".devcontainer/**", StringComparison.Ordinal));
+        Assert.DoesNotContain("scripts: scripts/** requires devcontainer and is not in the pull_request filter", found);
+        Assert.DoesNotContain(".github/workflows/devcontainer.yml is not in the push filter", found);
+    }
+
     [Fact]
     [Trait("Requirement", "REQ-CI-004")]
     [Trait("Requirement", "REQ-CI-005")]
