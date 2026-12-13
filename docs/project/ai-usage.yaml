@@ -1251,3 +1251,135 @@ records:
         reasoning-tokens: 16041
         peak-context-tokens: 578535
         model-seconds: 272
+  - session: "dcf73ed7-8ac6-4e88-b532-aebe5b9b7df8"
+    phase: 1
+    activity: coordination
+    confidence: windowed
+    window:
+      from: "2026-10-12T22:47:20.844Z"
+      to: "2026-12-02T05:52:17.357Z"
+    user-turns: 4
+    compactions: 0
+    note: "The same session after its last October record: isolated calls about every ten minutes inside four user turns, from the first call after that record to the first merge of WP1.13 (pull request 59, 2026-12-02). The session held no work package of its own here, so the calls are coordination. Windowed."
+    usage:
+      - model: claude-sonnet-5.5
+        reasoning-effort: xhigh
+        agent: main
+        request-multiplier: 1.0
+        calls: 63
+        aiu: 2228.593
+        fresh-input-tokens: 134
+        cache-read-tokens: 17052929
+        cache-write-tokens: 8048407
+        output-tokens: 45935
+        reasoning-tokens: 8849
+        peak-context-tokens: 660142
+        model-seconds: 371
+  - session: "dcf73ed7-8ac6-4e88-b532-aebe5b9b7df8"
+    phase: 1
+    activity: coordination
+    confidence: windowed
+    window:
+      from: "2026-12-12T07:02:45.929Z"
+      to: "2026-12-12T08:20:42.575Z"
+    user-turns: 2
+    compactions: 0
+    note: "Pull requests 60 and 62 merged in this window, then the session for the stacked branches of the second part of WP1.13 started at 07:17, and its three local branches were checked afterward. Coordination. Windowed."
+    usage:
+      - model: claude-sonnet-5.5
+        reasoning-effort: xhigh
+        agent: main
+        request-multiplier: 1.0
+        calls: 41
+        aiu: 520.514
+        fresh-input-tokens: 88
+        cache-read-tokens: 16259464
+        cache-write-tokens: 1289264
+        output-tokens: 35586
+        reasoning-tokens: 8142
+        peak-context-tokens: 465829
+        model-seconds: 262
+  - session: "dcf73ed7-8ac6-4e88-b532-aebe5b9b7df8"
+    phase: 1
+    activity: coordination
+    confidence: windowed
+    window:
+      from: "2026-12-12T19:09:29.391Z"
+      to: "2026-12-12T23:47:29.709Z"
+    user-turns: 2
+    compactions: 1
+    note: "Pull requests 63 to 66, 68, 69, and 80 merged in this window, and the phase pull request 67 merged with a merge commit. It also holds the settings that the maintainer approved and applied (the rulesets, Pages, one label, and the closing of the Issues), the tag, and the draft release. One compaction. Coordination. Windowed."
+    usage:
+      - model: claude-sonnet-5.5
+        reasoning-effort: unspecified
+        agent: main
+        calls: 1
+        aiu: 13.864
+        fresh-input-tokens: 4
+        cache-read-tokens: 749932
+        cache-write-tokens: 1671
+        output-tokens: 5946
+        reasoning-tokens: 0
+        peak-context-tokens: 751607
+        model-seconds: 39
+      - model: claude-sonnet-5.5
+        reasoning-effort: xhigh
+        agent: main
+        request-multiplier: 1.0
+        calls: 224
+        aiu: 2754.162
+        fresh-input-tokens: 450
+        cache-read-tokens: 122396242
+        cache-write-tokens: 5354470
+        output-tokens: 191492
+        reasoning-tokens: 56248
+        peak-context-tokens: 752702
+        model-seconds: 1418
+  - session: "dcf73ed7-8ac6-4e88-b532-aebe5b9b7df8"
+    phase: 1
+    activity: coordination
+    confidence: windowed
+    window:
+      from: "2026-12-13T01:33:53.463Z"
+      to: "2026-12-13T07:18:42.405Z"
+    user-turns: 8
+    compactions: 0
+    note: "The release was published at 01:36. Three sessions started in this window: the Dev Container filter fix (pull request 83 merged 05:39), the Dependabot batch (84 merged 06:37), and the housekeeping session at 07:05. It also holds the diagnosis of why the Dependabot pull requests could not merge. Coordination. Windowed."
+    usage:
+      - model: claude-sonnet-5.5
+        reasoning-effort: xhigh
+        agent: main
+        request-multiplier: 1.0
+        calls: 49
+        aiu: 452.077
+        fresh-input-tokens: 114
+        cache-read-tokens: 6904798
+        cache-write-tokens: 1338031
+        output-tokens: 48498
+        reasoning-tokens: 19349
+        peak-context-tokens: 210504
+        model-seconds: 366
+  - session: "dcf73ed7-8ac6-4e88-b532-aebe5b9b7df8"
+    phase: 1
+    activity: coordination
+    confidence: windowed
+    window:
+      from: "2026-12-13T18:23:57.248Z"
+      to: "2026-12-13T23:31:46.558Z"
+    user-turns: 12
+    compactions: 0
+    note: "Pull requests 88, 90, 91, and 100 merged in this window, with the eight Issues of Phase 2 (92 to 99), the prompt for the Phase 2 orchestrator, and this record. Coordination, with a small share of Phase 2 preparation. Windowed. The window ends at the last call before the record was written, so later calls are owed."
+    usage:
+      - model: claude-sonnet-5.5
+        reasoning-effort: xhigh
+        agent: main
+        request-multiplier: 1.0
+        calls: 50
+        aiu: 628.393
+        fresh-input-tokens: 122
+        cache-read-tokens: 10446939
+        cache-write-tokens: 1919540
+        output-tokens: 44014
+        reasoning-tokens: 23596
+        peak-context-tokens: 293382
+        model-seconds: 345

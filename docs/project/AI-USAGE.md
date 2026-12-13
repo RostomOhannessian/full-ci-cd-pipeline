@@ -18,14 +18,14 @@ The unit is the AI unit (AIU) that the Copilot session store reports for each mo
 | Measure | Value |
 | --- | --- |
 | Sessions | 22 |
-| Slices (records) | 36 |
-| Calls | 7,983 |
-| AIU | 55,031 |
-| Derived AIU | 14,312 (26.0%) |
-| Model time | 23.2 hours |
+| Slices (records) | 41 |
+| Calls | 8,411 |
+| AIU | 61,629 |
+| Derived AIU | 14,312 (23.2%) |
+| Model time | 24.0 hours |
 | Period | 2026-08-22 to 2026-12-13 |
 | Peak context | 760,572 tokens in one call (session 1667626f) |
-| Compactions | 12 |
+| Compactions | 13 |
 
 ## By phase
 
@@ -34,7 +34,7 @@ Delivery is the work of a work package. Planning is the work on the plan itself,
 | Phase | Name | Delivery AIU | Planning AIU | Coordination AIU | Fix AIU | Total AIU | Calls | Derived share |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | 0 | Foundation and early publication | 5,133 | 3,989 | 0 | 0 | 9,122 | 845 | 0.0% |
-| 1 | API core, data layer, and engineering foundation | 39,942 | 406 | 1,619 | 3,674 | 45,641 | 7,099 | 31.4% |
+| 1 | API core, data layer, and engineering foundation | 39,942 | 406 | 8,217 | 3,674 | 52,239 | 7,527 | 27.4% |
 | 2 | CI pipeline and shift-left security | 0 | 268 | 0 | 0 | 268 | 39 | 0.0% |
 
 - Phase 0 is recorded at phase level: Phase 0 was built in one session before work packages were tracked one by one, so its usage is recorded at phase level. WP0.1 to WP0.7 have no records of their own. Its pull requests changed 112 files, with 14,527 additions and 97 deletions.
@@ -78,18 +78,18 @@ Tokens are the sums over the calls. Fresh input is the input that was not served
 
 | Model | Effort | Agent | Calls | AIU | Share | Fresh input | Cache read | Cache write | Output | Reasoning |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `claude-sonnet-5.5` | xhigh | main | 3,951 | 26,794 | 48.7% | 398,639 | 1,443,491,554 | 26,122,179 | 5,354,900 | 2,103,188 |
-| `claude-sonnet-5.5` | unknown | main | 2,238 | 14,013 | 25.5% | 4,520 | 825,407,254 | 10,985,381 | 3,011,796 | unknown |
-| `claude-sonnet-5.5` | xhigh | sub-agent | 831 | 3,814 | 6.9% | 1,686 | 203,963,231 | 3,143,128 | 988,104 | 528,594 |
-| `claude-sonnet-5.5` | max | main | 267 | 3,286 | 6.0% | 540 | 109,560,772 | 1,694,395 | 670,943 | 359,068 |
-| `claude-sonnet-5` | max | sub-agent | 228 | 1,979 | 3.6% | 456 | 33,911,498 | 2,424,933 | 694,892 | 420,606 |
-| `claude-opus-5.5` | max | main | 47 | 1,920 | 3.5% | 100 | 13,431,481 | 2,055,935 | 311,617 | 178,379 |
-| `gpt-5.4` | medium | sub-agent | 261 | 1,463 | 2.7% | 1,336,349 | 25,492,480 | 0 | 327,463 | 127,820 |
-| `claude-sonnet-5.5` | medium | main | 30 | 999 | 1.8% | 84 | 10,239,327 | 3,544,771 | 10,569 | 214 |
+| `claude-sonnet-5.5` | xhigh | main | 4,378 | 33,377 | 54.2% | 399,547 | 1,616,551,926 | 44,071,891 | 5,720,425 | 2,219,372 |
+| `claude-sonnet-5.5` | unknown | main | 2,238 | 14,013 | 22.7% | 4,520 | 825,407,254 | 10,985,381 | 3,011,796 | unknown |
+| `claude-sonnet-5.5` | xhigh | sub-agent | 831 | 3,814 | 6.2% | 1,686 | 203,963,231 | 3,143,128 | 988,104 | 528,594 |
+| `claude-sonnet-5.5` | max | main | 267 | 3,286 | 5.3% | 540 | 109,560,772 | 1,694,395 | 670,943 | 359,068 |
+| `claude-sonnet-5` | max | sub-agent | 228 | 1,979 | 3.2% | 456 | 33,911,498 | 2,424,933 | 694,892 | 420,606 |
+| `claude-opus-5.5` | max | main | 47 | 1,920 | 3.1% | 100 | 13,431,481 | 2,055,935 | 311,617 | 178,379 |
+| `gpt-5.4` | medium | sub-agent | 261 | 1,463 | 2.4% | 1,336,349 | 25,492,480 | 0 | 327,463 | 127,820 |
+| `claude-sonnet-5.5` | medium | main | 30 | 999 | 1.6% | 84 | 10,239,327 | 3,544,771 | 10,569 | 214 |
 | `claude-sonnet-5.5` | unknown | sub-agent | 83 | 299 | 0.5% | 168 | 15,523,555 | 260,364 | 78,275 | unknown |
-| `claude-opus-5.5` | high | main | 1 | 249 | 0.5% | 4 | 0 | 483,866 | 3,568 | 69 |
-| `claude-sonnet-5.5` | unspecified | main | 7 | 126 | 0.2% | 28 | 4,921,057 | 38,108 | 61,500 | 0 |
-| `gpt-5.6-sol` | max | main | 39 | 90 | 0.2% | 117 | 1,895,008 | 178,240 | 45,586 | 20,939 |
+| `claude-opus-5.5` | high | main | 1 | 249 | 0.4% | 4 | 0 | 483,866 | 3,568 | 69 |
+| `claude-sonnet-5.5` | unspecified | main | 8 | 140 | 0.2% | 32 | 5,670,989 | 39,779 | 67,446 | 0 |
+| `gpt-5.6-sol` | max | main | 39 | 90 | 0.1% | 117 | 1,895,008 | 178,240 | 45,586 | 20,939 |
 
 ## By session
 
@@ -101,7 +101,7 @@ A session is an opaque ID, shown by its first eight characters. A session that s
 | `c88a7f9b` | 3 | 348 | 2,731 | 755,467 | 1 | 2026-10-07 | 2026-10-09 |
 | `5c881a32` | 1 | 282 | 1,889 | 758,942 | 1 | 2026-10-09 | 2026-10-09 |
 | `1667626f` | 1 | 295 | 1,934 | 760,572 | 1 | 2026-10-09 | 2026-10-10 |
-| `dcf73ed7` | 6 | 1,254 | 8,192 | 721,597 | 2 | 2026-10-10 | 2026-10-12 |
+| `dcf73ed7` | 11 | 1,682 | 14,790 | 752,702 | 3 | 2026-10-10 | 2026-12-13 |
 | `2072a7ae` | 1 | 196 | 1,474 | 525,136 | 0 | 2026-10-12 | 2026-10-12 |
 | `e16afa95` | 2 | 177 | 1,236 | 520,070 | 0 | 2026-10-12 | 2026-10-12 |
 | `74a18e87` | 1 | 61 | 178 | 200,489 | 0 | 2026-10-12 | 2026-10-12 |
