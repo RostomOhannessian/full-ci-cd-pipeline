@@ -17,13 +17,13 @@ The unit is the AI unit (AIU) that the Copilot session store reports for each mo
 
 | Measure | Value |
 | --- | --- |
-| Sessions | 19 |
-| Slices (records) | 32 |
-| Calls | 7,503 |
-| AIU | 52,658 |
-| Derived AIU | 14,312 (27.2%) |
-| Model time | 22.4 hours |
-| Period | 2026-08-22 to 2026-12-12 |
+| Sessions | 20 |
+| Slices (records) | 33 |
+| Calls | 7,564 |
+| AIU | 52,882 |
+| Derived AIU | 14,312 (27.1%) |
+| Model time | 22.5 hours |
+| Period | 2026-08-22 to 2026-12-13 |
 | Peak context | 760,572 tokens in one call (session 1667626f) |
 | Compactions | 12 |
 
@@ -34,7 +34,7 @@ Delivery is the work of a work package. Planning is the work on the plan itself,
 | Phase | Name | Delivery AIU | Planning AIU | Coordination AIU | Fix AIU | Total AIU | Calls | Derived share |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | 0 | Foundation and early publication | 5,133 | 3,989 | 0 | 0 | 9,122 | 845 | 0.0% |
-| 1 | API core, data layer, and engineering foundation | 39,942 | 406 | 1,619 | 1,569 | 43,536 | 6,658 | 32.9% |
+| 1 | API core, data layer, and engineering foundation | 39,942 | 406 | 1,619 | 1,793 | 43,760 | 6,719 | 32.7% |
 
 - Phase 0 is recorded at phase level: Phase 0 was built in one session before work packages were tracked one by one, so its usage is recorded at phase level. WP0.1 to WP0.7 have no records of their own. Its pull requests changed 112 files, with 14,527 additions and 97 deletions.
 
@@ -77,11 +77,11 @@ Tokens are the sums over the calls. Fresh input is the input that was not served
 
 | Model | Effort | Agent | Calls | AIU | Share | Fresh input | Cache read | Cache write | Output | Reasoning |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `claude-sonnet-5.5` | xhigh | main | 3,471 | 24,420 | 46.4% | 397,667 | 1,294,582,478 | 24,243,365 | 4,940,519 | 1,919,947 |
-| `claude-sonnet-5.5` | unknown | main | 2,238 | 14,013 | 26.6% | 4,520 | 825,407,254 | 10,985,381 | 3,011,796 | unknown |
+| `claude-sonnet-5.5` | xhigh | main | 3,532 | 24,644 | 46.6% | 397,793 | 1,305,805,335 | 24,435,820 | 5,004,204 | 1,955,040 |
+| `claude-sonnet-5.5` | unknown | main | 2,238 | 14,013 | 26.5% | 4,520 | 825,407,254 | 10,985,381 | 3,011,796 | unknown |
 | `claude-sonnet-5.5` | xhigh | sub-agent | 831 | 3,814 | 7.2% | 1,686 | 203,963,231 | 3,143,128 | 988,104 | 528,594 |
 | `claude-sonnet-5.5` | max | main | 267 | 3,286 | 6.2% | 540 | 109,560,772 | 1,694,395 | 670,943 | 359,068 |
-| `claude-sonnet-5` | max | sub-agent | 228 | 1,979 | 3.8% | 456 | 33,911,498 | 2,424,933 | 694,892 | 420,606 |
+| `claude-sonnet-5` | max | sub-agent | 228 | 1,979 | 3.7% | 456 | 33,911,498 | 2,424,933 | 694,892 | 420,606 |
 | `claude-opus-5.5` | max | main | 47 | 1,920 | 3.6% | 100 | 13,431,481 | 2,055,935 | 311,617 | 178,379 |
 | `gpt-5.4` | medium | sub-agent | 261 | 1,463 | 2.8% | 1,336,349 | 25,492,480 | 0 | 327,463 | 127,820 |
 | `claude-sonnet-5.5` | medium | main | 30 | 999 | 1.9% | 84 | 10,239,327 | 3,544,771 | 10,569 | 214 |
@@ -115,3 +115,4 @@ A session is an opaque ID, shown by its first eight characters. A session that s
 | `fc0ed436` | 1 | 711 | 4,282 | 526,115 | 0 | 2026-12-02 | 2026-12-12 |
 | `74fba764` | 1 | 267 | 1,395 | 569,564 | 0 | 2026-12-12 | 2026-12-12 |
 | `0a9f71fb` | 1 | 155 | 898 | 410,912 | 0 | 2026-12-12 | 2026-12-12 |
+| `35a3e104` | 1 | 61 | 224 | 248,857 | 0 | 2026-12-13 | 2026-12-13 |

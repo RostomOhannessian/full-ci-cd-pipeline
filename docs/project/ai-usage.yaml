@@ -1152,3 +1152,28 @@ records:
         reasoning-tokens: 53278
         peak-context-tokens: 410912
         model-seconds: 996
+  - session: "35a3e104-597a-487e-bb41-8296a31c95a7"
+    phase: 1
+    work-package: "WP1.12"
+    activity: fix
+    confidence: exact
+    window:
+      from: "2026-12-13T01:37:05.807Z"
+      to: "2026-12-13T01:49:48.443Z"
+    user-turns: 1
+    compactions: 0
+    note: "A session that the coordinating session started for one fix to the merged work of WP1.12, the path filter of the Dev Container workflow (retrospective item 15), and that holds that fix alone, with no sub-agent. The window ends before the documentation lint, the push, the pull request, and the merge, so those calls are owed as a later slice. From the local store."
+    usage:
+      - model: claude-sonnet-5.5
+        reasoning-effort: xhigh
+        agent: main
+        request-multiplier: 1.0
+        calls: 61
+        aiu: 224.053
+        fresh-input-tokens: 126
+        cache-read-tokens: 11222857
+        cache-write-tokens: 192455
+        output-tokens: 63685
+        reasoning-tokens: 35093
+        peak-context-tokens: 248857
+        model-seconds: 448
