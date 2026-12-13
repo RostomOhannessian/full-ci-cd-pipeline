@@ -7,8 +7,8 @@ tools: [markdownlint-cli2]
 introduced: "phase-0"
 prerequisites: ["Docker"]
 estimated-time: "10 minutes"
-last-verified: 2026-10-08
-verified-against: { markdownlint-cli2: "0.23.3" }
+last-verified: 2026-12-13
+verified-against: { markdownlint-cli2: "0.24.2" }
 owner: "@RostomOhannessian"
 ---
 
@@ -33,7 +33,7 @@ The `Markdown style` job in [docs.yml](../../../.github/workflows/docs.yml) runs
 
 - It is the command-line wrapper that the markdownlint author maintains, so the rule IDs and the documentation are the ones the community uses.
 - It runs from a container image pinned by digest in [tools/lint/compose.yaml](../../../tools/lint/compose.yaml).
-- Its license is MIT (checked 2026-10-08 on the [repository license](https://github.com/DavidAnson/markdownlint-cli2/blob/main/LICENSE)).
+- Its license is MIT (checked 2026-12-13 on the [repository license](https://github.com/DavidAnson/markdownlint-cli2/blob/main/LICENSE)).
 - The trade-off is a rule set that is stricter than most people write by hand, which is the reason for the gate. Fix the content. Do not loosen
   the configuration to make a page pass.
 

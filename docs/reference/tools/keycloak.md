@@ -7,8 +7,8 @@ tools: [keycloak]
 introduced: "phase-1"
 prerequisites: ["Docker with at least 4 GB of memory for the stack", "The .NET SDK that global.json pins, because the dev command needs it", "Basic familiarity with OAuth 2.0 access tokens and JSON Web Tokens"]
 estimated-time: "45 minutes"
-last-verified: 2026-11-04
-verified-against: { keycloak: "26.8.0" }
+last-verified: 2026-12-13
+verified-against: { keycloak: "26.8.2" }
 owner: "@RostomOhannessian"
 ---
 
@@ -46,7 +46,7 @@ flowchart LR
 prove that the user holds the matching role. On the running stack, a user with only the `catalog-reader` role asked for all three catalog scopes
 and received all three in the `scope` claim, while the `realm_access.roles` claim held only `catalog-reader` (verified 2026-10-10,
 [ADR-0026](../../adr/0026-api-only-compose-stack-and-catalog-realm.md)). The API must therefore check the role claim as well as the scope. That
-check is delivered by WP1.7 and WP1.10. The plan is unchanged, and the maintainer decides whether plan section 8.7 needs a correction.
+check is delivered by WP1.7 and WP1.10. The realm contract tests and `./dev compose check` pass on 26.8.2-4: each demo user gets only their own roles in the role claim, and the tokens carry the issuer, the audience, the scopes, and the roles that the API needs (checked 2026-12-13). The plan is unchanged, and the maintainer decides whether plan section 8.7 needs a correction.
 
 ## Decision rationale
 
@@ -67,7 +67,7 @@ realm files that Compose and the tests import now and `keycloak-config-cli` reco
 | Criterion | What was found |
 | --- | --- |
 | License | Apache-2.0 (checked 2026-10-10 on the [repository](https://github.com/keycloak/keycloak)). Keycloak runs as a service and is not linked into the code, and its license is permissive under [ADR-0004](../../adr/0004-licensing-and-dependency-license-policy.md) anyway |
-| Maintenance | 26.8.0 is the latest release, published 2026-10-01 (checked 2026-10-10 on the [release page](https://github.com/keycloak/keycloak/releases/tag/26.8.0)), and the repository received a push on 2026-10-10 |
+| Maintenance | 26.8.2, the release of the pinned image, was published on 2026-11-05 and fixes many security issues that the release page lists (checked 2026-12-13 on the [release page](https://github.com/keycloak/keycloak/releases/tag/26.8.2)). The first pin was 26.8.0, published 2026-10-01 |
 | Cost | No license fee. The container used about 0.96 GiB at idle, from one sample on 2026-10-10 ([ADR-0026](../../adr/0026-api-only-compose-stack-and-catalog-realm.md)) |
 | Trade-off | Keycloak is the second-largest container of the idle stack, after SQL Server (one sample each, [ADR-0026](../../adr/0026-api-only-compose-stack-and-catalog-realm.md)). Its development mode loses all data on restart, which the stack turns into a feature. A realm import is skipped when the realm already exists, so a persistent database needs a reconciler. Keycloak 26.8.0 also does not gate a requested scope by role, so the API carries a second check |
 
@@ -163,7 +163,7 @@ Five files make up the Keycloak part of the stack:
 
 ### How the service starts
 
-The service runs the image `quay.io/keycloak/keycloak:26.8.0`, pinned by digest, with these arguments:
+The service runs the image `quay.io/keycloak/keycloak:26.8.2-4`, pinned by digest, with these arguments. The suffix `-4` is the build number of the release: the tags `26.8.2` and `26.8.2-4` point to the same digest, and the label `org.opencontainers.image.version` of the image reads 26.8.2 (checked 2026-12-13):
 
 | Argument | Effect |
 | --- | --- |
@@ -324,8 +324,8 @@ each demo user gets different roles for the same scope request. The calls to the
 
 ## Further research
 
-- [Server Administration Guide: managing OpenID Connect clients](https://www.keycloak.org/docs/26.8.0/server_admin/index.html#_oidc_clients): client types, flows, and settings, for version 26.8.0 (checked 2026-10-10)
-- [Server Administration Guide: client scopes](https://www.keycloak.org/docs/26.8.0/server_admin/index.html#_client_scopes) and [role scope mappings](https://www.keycloak.org/docs/26.8.0/server_admin/index.html#_role_scope_mappings): how scopes, mappers, and roles combine in a token (checked 2026-10-10)
+- [Server Administration Guide: managing OpenID Connect clients](https://www.keycloak.org/docs/26.8.2/server_admin/index.html#_oidc_clients): client types, flows, and settings, for version 26.8.2 (checked 2026-12-13)
+- [Server Administration Guide: client scopes](https://www.keycloak.org/docs/26.8.2/server_admin/index.html#_client_scopes) and [role scope mappings](https://www.keycloak.org/docs/26.8.2/server_admin/index.html#_role_scope_mappings): how scopes, mappers, and roles combine in a token (checked 2026-12-13)
 - [Importing and exporting realms](https://www.keycloak.org/server/importExport): the import at start, the file naming rule, and placeholders (checked 2026-10-10)
 - [RFC 6749, the OAuth 2.0 Authorization Framework](https://www.rfc-editor.org/rfc/rfc6749.html#section-3.3): section 3.3 on the scope parameter, and the client credentials grant (checked 2026-10-10)
 - [RFC 7636, Proof Key for Code Exchange](https://www.rfc-editor.org/rfc/rfc7636.html): why a public client sends a code challenge (checked 2026-10-10)

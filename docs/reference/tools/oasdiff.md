@@ -7,8 +7,8 @@ tools: [oasdiff]
 introduced: "phase-1"
 prerequisites: ["Docker", "PowerShell 7 (pwsh), or dotnet pwsh after dotnet tool restore"]
 estimated-time: "20 minutes"
-last-verified: 2026-11-04
-verified-against: { oasdiff: "v1.33.0" }
+last-verified: 2026-12-13
+verified-against: { oasdiff: "v1.42.0" }
 owner: "@RostomOhannessian"
 ---
 
@@ -58,24 +58,24 @@ A run that fails never reads as equality.
 ## Decision rationale
 
 The plan names oasdiff for both gates, the conformance check and the breaking-change check (plan section 8.6, steps 6 and 7), and [ADR-0017](../../adr/0017-contract-first-api-design.md) adopts it.
-[ADR-0027](../../adr/0027-contract-linter-and-conformance-tooling.md) pins version 1.33.0 and the elements to ignore. No ADR compares oasdiff with another comparison tool.
+[ADR-0027](../../adr/0027-contract-linter-and-conformance-tooling.md) chose version 1.33.0 and the elements to ignore, and the pin has moved to v1.42.0 since (checked 2026-12-13). No ADR compares oasdiff with another comparison tool.
 
 | Criterion | What was found |
 | --- | --- |
-| License | Apache-2.0, which GitHub reports for the [repository](https://github.com/oasdiff/oasdiff) (checked 2026-10-11). It is on the allow-list of [ADR-0004](../../adr/0004-licensing-and-dependency-license-policy.md), and the repository runs the image as a tool and never links or redistributes it |
-| OpenAPI 3.1 | The project documents support for 3.1 documents in every command, generally available since v1.15.0, and it reads 3.2 documents too (checked 2026-10-11 in [OpenAPI 3.1 support](https://github.com/oasdiff/oasdiff/blob/v1.33.0/docs/OPENAPI-31.md)). The contract is OpenAPI 3.1.0 |
-| Maintenance | v1.33.0, the version pinned here, is the latest stable release, published 2026-10-01 (checked 2026-10-11). It followed v1.32.0 (2026-09-13) and v1.32.1 (2026-09-15), and the pre-releases v1.33.1-rc.1 and v1.33.1-rc.2 appeared on 2026-10-07 and 2026-10-08. The project moves fast, and Dependabot proposes updates to the image tag and digest |
+| License | Apache-2.0, which GitHub reports for the [repository](https://github.com/oasdiff/oasdiff) (checked 2026-12-13). It is on the allow-list of [ADR-0004](../../adr/0004-licensing-and-dependency-license-policy.md), and the repository runs the image as a tool and never links or redistributes it |
+| OpenAPI 3.1 | The project documents support for 3.1 documents in every command, generally available since v1.15.0, and it reads 3.2 documents too (checked 2026-12-13 in [OpenAPI 3.1 support](https://github.com/oasdiff/oasdiff/blob/v1.42.0/docs/OPENAPI-31.md)). The contract is OpenAPI 3.1.0 |
+| Maintenance | v1.42.0, the version pinned here, was published on 2026-12-04, and v1.43.0 followed on 2026-12-10 (checked 2026-12-13). The repository took v1.33.0 (2026-10-01) first, and the project releases about every week. Dependabot proposes updates to the image tag and digest after its 7-day cooldown, and a new version needs the check of [Runbook: Land a Dependabot pull request](../../runbooks/dependabot-updates.md), because the output and the comparison can change, as the header names did between v1.33.0 and v1.42.0 |
 | Delivery | The official image `tufin/oasdiff`, pinned by tag and digest in the `contract-conformance` service. Nothing is installed on the host, and the repository is mounted read-only |
-| Why `diff` | The conformance check wants every structural difference, including ones that would not break a client, such as a new endpoint or an added optional header. `diff` reports every difference and accepts `--exclude-elements`. `breaking` and `changelog` report only changes that can affect a client (checked 2026-10-11 in the [diff guide](https://github.com/oasdiff/oasdiff/blob/v1.33.0/docs/DIFF.md) and the [breaking changes guide](https://github.com/oasdiff/oasdiff/blob/v1.33.0/docs/BREAKING-CHANGES.md)) |
-| Strict by default | The script ignores only `description`, `examples`, and `summary`, so a different `info.version`, `info.title`, or `servers` entry fails the check. `--exclude-elements` has no value for `servers` or `info.version` in v1.33.0 (checked 2026-10-11 in the output of `diff --help`), and `-IgnoredElements` of the script can add `title` and `extensions`. [ADR-0027](../../adr/0027-contract-linter-and-conformance-tooling.md) says that ignoring anything else that the plan does not list needs an ADR, and [ADR-0042](../../adr/0042-served-contract-conformance-and-snapshots.md) ignores nothing else |
+| Why `diff` | The conformance check wants every structural difference, including ones that would not break a client, such as a new endpoint or an added optional header. `diff` reports every difference and accepts `--exclude-elements`. `breaking` and `changelog` report only changes that can affect a client (checked 2026-12-13 in the [diff guide](https://github.com/oasdiff/oasdiff/blob/v1.42.0/docs/DIFF.md) and the [breaking changes guide](https://github.com/oasdiff/oasdiff/blob/v1.42.0/docs/BREAKING-CHANGES.md)) |
+| Strict by default | The script ignores only `description`, `examples`, and `summary`, so a different `info.version`, `info.title`, or `servers` entry fails the check. In v1.42.0, `--exclude-elements` accepts `description`, `endpoints`, `examples`, `extensions`, `servers`, `summary`, `tags`, and `title`, and it has no value for `info.version` (checked 2026-12-13 in the output of `diff --help`). The script does not pass `servers` or `tags`, and `-IgnoredElements` of the script can add `title` and `extensions`. [ADR-0027](../../adr/0027-contract-linter-and-conformance-tooling.md) says that ignoring anything else that the plan does not list needs an ADR, and [ADR-0042](../../adr/0042-served-contract-conformance-and-snapshots.md) ignores nothing else |
 | Quiet text output | With `--format text`, a difference outside the endpoints may print only "No endpoint changes, but there are some other changes". Run `diff` in the default YAML format to see it (step 5) |
-| Hosted service | The project also offers a hosted review at oasdiff.com, and `breaking` and `changelog` accept an `--open` flag that uploads the comparison there, encrypted (checked 2026-10-11 in the [breaking changes guide](https://github.com/oasdiff/oasdiff/blob/v1.33.0/docs/BREAKING-CHANGES.md)). This repository runs only the command-line tool and does not use that flag |
+| Hosted service | The project also offers a hosted review at oasdiff.com, and `breaking` and `changelog` accept an `--open` flag that uploads the comparison there, encrypted (checked 2026-12-13 in the [side-by-side review guide](https://github.com/oasdiff/oasdiff/blob/v1.42.0/docs/SIDE-BY-SIDE-REVIEW.md)). This repository runs only the command-line tool and does not use that flag |
 
 A change to a schema that several operations share is reported once for each operation that uses it, so one edit can fill the report (observed on 2026-10-11 with a changed `maxLength` of the product name, which appeared under five operations).
 
 ## Setup tutorial
 
-**Prerequisites:** Docker, and PowerShell 7 (`pwsh`). On a host without a native PowerShell, run `dotnet tool restore` and use `dotnet pwsh` in place of `pwsh` ([PowerShell](powershell.md)). The pinned version is v1.33.0, and the image is pinned by tag and digest in `tools/lint/compose.yaml`. The tutorial uses a copy of the contract as the
+**Prerequisites:** Docker, and PowerShell 7 (`pwsh`). On a host without a native PowerShell, run `dotnet tool restore` and use `dotnet pwsh` in place of `pwsh` ([PowerShell](powershell.md)). The pinned version is v1.42.0, and the image is pinned by tag and digest in `tools/lint/compose.yaml`. The tutorial uses a copy of the contract as the
 "served" document, so that you can try the check without running the tests. The `.dev` folder is ignored by Git. Compose prints its own lines about the container before the output of the command.
 
 1. Check the version that the image holds. The `contract-conformance` service has no fixed command, because the script passes the files and the elements to ignore.
@@ -87,7 +87,7 @@ A change to a schema that several operations share is reported once for each ope
    Expected output:
 
    ```text
-   oasdiff version v1.33.0
+   oasdiff version v1.42.0
    ```
 
 2. Compare the contract with a copy of itself. The script copies both files to a temporary folder, runs
@@ -122,19 +122,18 @@ A change to a schema that several operations share is reported once for each ope
    ### Modified Endpoints: 2
    -------------------------
    POST /api/v1/categories
-   - New header param: idempotency-id
-   - Deleted header param: idempotency-key
+   - New header param: Idempotency-Id
+   - Deleted header param: Idempotency-Key
 
    POST /api/v1/products
-   - New header param: idempotency-id
-   - Deleted header param: idempotency-key
-
+   - New header param: Idempotency-Id
+   - Deleted header param: Idempotency-Key
 
 
    The served document differs from the authored contract. Change the code to match the contract, or change the contract first (ADR-0017).
    ```
 
-   oasdiff lists both create operations, because they share the parameter. It prints the header names in lower case, because it compares header names without regard to case by default (checked 2026-10-11 in `diff --help`).
+   oasdiff lists both create operations, because they share the parameter. It prints and compares the header names in their own case. v1.33.0 lower-cased them first, so a rename that changed only the case, such as `Idempotency-Key` to `idempotency-key`, compared equal. v1.42.0 reports that rename too, and its `--case-insensitive-headers` flag brings the old comparison back. The script does not pass the flag, so the check is a little stricter than it was (checked 2026-12-13 by running both versions).
 
 5. See a difference that the text format only counts. Copy the contract over the served file to undo your edits, change `version: 1.0.0` under `info` to `version: 1.0.1`, and run the script.
 
@@ -168,10 +167,10 @@ A change to a schema that several operations share is reported once for each ope
 
    [tools/ci/ContractConformance.Tests.ps1](../../../tools/ci/ContractConformance.Tests.ps1) proves that wording changes pass, and that a changed constraint, a dropped required property, a missing response, a renamed header parameter, a changed security scope, a renamed
    endpoint, and a changed `info.version` all fail. It also proves that a JSON document compares with the YAML contract, which matters because the served document is JSON, and that the script exits with 2 for a missing file, a file that is not YAML or
-   JSON, and a document that oasdiff cannot read. The summary of the whole run ends with a line like the one below, where the count of passed tests changes as tests are added (337 on 2026-10-11).
+   JSON, and a document that oasdiff cannot read. The summary of the whole run ends with a line like the one below, where the count of passed tests changes as tests are added (378 on 2026-12-13).
 
    ```text
-   Tests Passed: 337, Failed: 0, Skipped: 1, Inconclusive: 0, NotRun: 0
+   Tests Passed: 378, Failed: 0, Skipped: 1, Inconclusive: 0, NotRun: 0
    ```
 
 **Cleanup:** remove the copy with the command below. `--rm` removes each container, and the repository is mounted read-only.
@@ -183,8 +182,8 @@ Remove-Item -Recurse -Force .dev/served
 ## Further research
 
 - [The oasdiff repository](https://github.com/oasdiff/oasdiff): the README lists the commands, the install options, and the releases, and the repository holds the license (checked 2026-10-11)
-- [The diff guide](https://github.com/oasdiff/oasdiff/blob/v1.33.0/docs/DIFF.md): the output formats, `--exclude-elements`, and `--fail-on-diff` (checked 2026-10-11)
-- [Breaking changes and changelog](https://github.com/oasdiff/oasdiff/blob/v1.33.0/docs/BREAKING-CHANGES.md): the `breaking` command that WP4.1 plans to use, with `--fail-on` and the severity levels (checked 2026-10-11)
+- [The diff guide](https://github.com/oasdiff/oasdiff/blob/v1.42.0/docs/DIFF.md): the output formats, `--exclude-elements`, and `--fail-on-diff` (checked 2026-12-13)
+- [Breaking changes and changelog](https://github.com/oasdiff/oasdiff/blob/v1.42.0/docs/BREAKING-CHANGES.md): the `breaking` command that WP4.1 plans to use, with `--fail-on` and the severity levels (checked 2026-12-13)
 - [How oasdiff decides what is breaking](https://www.oasdiff.com/docs/breaking-changes): the rule behind every verdict (checked 2026-10-11)
-- [OpenAPI 3.1 support](https://github.com/oasdiff/oasdiff/blob/v1.33.0/docs/OPENAPI-31.md): what the commands read and detect in 3.1 and 3.2 documents (checked 2026-10-11)
+- [OpenAPI 3.1 support](https://github.com/oasdiff/oasdiff/blob/v1.42.0/docs/OPENAPI-31.md): what the commands read and detect in 3.1 and 3.2 documents (checked 2026-12-13)
 - [oasdiff.com](https://www.oasdiff.com/): the project site and its hosted review service (checked 2026-10-11)

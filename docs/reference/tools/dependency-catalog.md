@@ -64,7 +64,7 @@ and aliases, because the library resolves an alias to the node it names, so a ne
 
 **Rationale.** A container that mounts the host's socket controls every container on the host, and a daemon of its own keeps the stack, its images, and its volumes inside the
 container. The cost is that the feature runs the container privileged, and [ADR-0025](../../adr/0025-dev-command-and-dev-container.md) and
-[the threat model](../../security/threat-model.md) record it. The feature is MIT licensed. Version 4.1.3 is locked (checked 2026-10-10).
+[the threat model](../../security/threat-model.md) record it. The feature is MIT licensed. Version 4.1.4 is locked (checked 2026-12-13).
 
 **Setup.** The configuration names the feature with its major version, and the lock file pins the exact version and digest.
 

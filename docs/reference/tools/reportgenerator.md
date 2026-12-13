@@ -7,8 +7,8 @@ tools: [reportgenerator, ms-code-coverage, dotnet-sdk]
 introduced: "phase-1"
 prerequisites: [".NET SDK 10.0.401, which global.json pins", "A clone of the repository"]
 estimated-time: "10 minutes"
-last-verified: 2026-12-01
-verified-against: { reportgenerator: "5.5.11" }
+last-verified: 2026-12-13
+verified-against: { reportgenerator: "5.6.3" }
 owner: "@RostomOhannessian"
 ---
 
@@ -34,7 +34,7 @@ ReportGenerator reports coverage and never gates on it. [Test-CoverageThresholds
 | Criterion | What was found |
 | --- | --- |
 | License | Apache-2.0 (checked 2026-12-01 in the [README](https://github.com/danielpalme/ReportGenerator)) |
-| Maintenance | A local tool, pinned at 5.5.11 in [.config/dotnet-tools.json](../../../.config/dotnet-tools.json), with the command `reportgenerator`. A new version is a reviewed change to that file |
+| Maintenance | A local tool, pinned at 5.6.3 in [.config/dotnet-tools.json](../../../.config/dotnet-tools.json), with the command `reportgenerator`. A new version is a reviewed change to that file |
 | Cost | A tool restore and a fraction of a second in the job |
 | Trade-off | The project sells a PRO license and gives sponsors extra features (checked 2026-12-01 in the README). The free tool leaves some fields out: the summary shows "Feature is only available for sponsors" for method coverage |
 
@@ -48,10 +48,10 @@ ReportGenerator reports coverage and never gates on it. [Test-CoverageThresholds
    dotnet tool restore
    ```
 
-   Expected output includes this line (checked 2026-12-01):
+   Expected output includes this line (checked 2026-12-13):
 
    ```text
-   Tool 'dotnet-reportgenerator-globaltool' (version '5.5.11') was restored. Available commands: reportgenerator
+   Tool 'dotnet-reportgenerator-globaltool' (version '5.6.3') was restored. Available commands: reportgenerator
    ```
 
 2. Produce a coverage file. Run the test command of [Microsoft Code Coverage](ms-code-coverage.md), so that `TestResults` holds a `*.cobertura.xml` file.

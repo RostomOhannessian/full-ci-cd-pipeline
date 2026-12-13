@@ -3,7 +3,7 @@ title: "Runbooks"
 description: "What an operational runbook must contain in this repository and which runbooks the phase plans expect to add."
 audience: [maintainers, operators, contributors]
 type: reference
-last-verified: 2026-12-12
+last-verified: 2026-12-13
 owner: "@RostomOhannessian"
 ---
 
@@ -23,6 +23,7 @@ From the template, every runbook must name the trigger, state the blast radius, 
 | 1 | Apply a database migration | WP1.8, automated by the job of WP3.8 and WP4.4 | Review the idempotent script, apply the migrations with the bundle under the migrator identity, and know the way back. | [first version](database-migration.md) |
 | 1 | Change a dashboard or an alert rule | WP1.11 | Change the files of the Grafana of the Compose stack, prove that they read only what the code exports, make Grafana load them, and roll back. | [first version](change-a-dashboard-or-alert.md) |
 | 1 | Write the release notes | WP1.13 | Generate the notes of a release with git-cliff from a range of the history, read them against the history, correct a message by a preprocessor, and roll back. | [first version](release-notes.md) |
+| 1 | Land a Dependabot pull request | none (the batch of 2026-12-13) | Check and repair the version bumps that Dependabot proposes, meet the drift check, the title rule, and the locked restore, and land the safe ones in one batch. | [first version](dependabot-updates.md) |
 | 2 | Compromised action or dependency response | WP2.7 | Contain and supersede a bad workflow dependency or build tool. | planned |
 | 2 | Vulnerable released image response | WP2.7 | Triage a released image issue, document the decision, and ship the correction. | planned |
 | 3 | Vault unseal and operator break-glass | WP3.3 | Recover access to the secrets tier and record trust-anchor handling. | planned |
@@ -42,4 +43,4 @@ From the template, every runbook must name the trigger, state the blast radius, 
 | 4 | Vault sealed drill | WP4.6 | Restore the secrets broker during an outage scenario. | planned |
 | 4 | Valkey outage drill | WP4.6 | Run through cache failure, degradation, and recovery. | planned |
 
-Some of these topics are named directly in the plans, while others are stated as required runbook coverage for drills or incident response. Four runbook pages exist, the first versions of machine migration, of applying a database migration, of changing a dashboard or an alert rule, and of writing the release notes, and every other entry above remains plain text until its owning work package writes it.
+Some of these topics are named directly in the plans, while others are stated as required runbook coverage for drills or incident response. Five runbook pages exist, the first versions of machine migration, of applying a database migration, of changing a dashboard or an alert rule, of writing the release notes, and of landing a Dependabot pull request, and every other entry above remains plain text until its owning work package writes it.

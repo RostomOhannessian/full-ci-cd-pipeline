@@ -7,7 +7,7 @@ tools: [dependabot, nuget-license, docker-compose, github-cli]
 introduced: "phase-1"
 prerequisites: ["A clone of the repository", "The GitHub CLI, signed in, for step 2", "The .NET SDK 10.0.401 for step 3"]
 estimated-time: "15 minutes"
-last-verified: 2026-12-01
+last-verified: 2026-12-13
 verified-against: { dependabot: "n/a" }
 owner: "@RostomOhannessian"
 ---
@@ -31,6 +31,8 @@ This repository pins every version: actions by commit SHA, images by tag and dig
 Every entry runs weekly on Monday at 06:00 in `America/New_York`, waits seven days after a release (the cooldown, which a security update ignores), allows five open pull requests, and prefixes the title with `chore(deps)`. Dependabot pull requests target `master`, and `master` is merged into the active phase branch at least weekly ([AGENTS.md](../../../AGENTS.md)).
 Dependabot reads its configuration from the default branch, so an entry that a phase adds takes effect when the phase merges.
 
+Three entries carry an `ignore` rule for major updates: the image `dotnet/sdk` of `/tools/lint`, the image `devcontainers/dotnet` of `/.devcontainer`, and the tool `dotnet-ef` of the `nuget` entry. `global.json` pins SDK 10.0.401, so a move to .NET 11 is a later decision of the maintainer ([ADR-0020](../../adr/0020-dependency-intake-controls.md), update of 2026-12-13). For a Docker image, `dependency-name` is the name of the repository without the registry (checked 2026-12-13 in the [Dependabot options reference](https://docs.github.com/en/code-security/reference/supply-chain-security/dependabot-options-reference)).
+
 ## Decision rationale
 
 [Plan section 3](../../plans/implementation-plan.md) chooses Dependabot for every supported ecosystem and defers Renovate, to avoid granting a third-party app write access. [ADR-0020](../../adr/0020-dependency-intake-controls.md) adds the NuGet controls that make an update reviewable.
@@ -42,7 +44,7 @@ Dependabot reads its configuration from the default branch, so an entry that a p
 | Cost | No installation. A pull request is a review task for the maintainer |
 | Trade-off | The `nuget` ecosystem can leave a downstream `packages.lock.json` stale when Central Package Management and project references combine. That fails the locked restore with `NU1004`. The upstream issue [dependabot-core#13950](https://github.com/dependabot/dependabot-core/issues/13950) was still open on 2026-12-01 |
 
-Dependabot also cannot update the pins in [tools/versions.yaml](../../../tools/versions.yaml), so a maintainer updates those by hand ([ADR-0024](../../adr/0024-verified-tool-installer.md)).
+Dependabot also cannot update the pins in [tools/versions.yaml](../../../tools/versions.yaml), so a maintainer updates those by hand ([ADR-0024](../../adr/0024-verified-tool-installer.md)). It cannot edit the tool inventory or the tool pages either, and the documentation auditor fails a pull request that moves a pin and leaves the inventory behind. [Runbook: Land a Dependabot pull request](../../runbooks/dependabot-updates.md) says how to land one.
 
 ## Setup tutorial
 

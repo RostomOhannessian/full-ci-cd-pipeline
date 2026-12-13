@@ -120,6 +120,16 @@ may be a transitive package of any project, but only at the approved version, an
 The architecture tests and the `license-policy` rule read the same files, and each rule has a violating fixture. The decision of this
 ADR does not change.
 
+Execution record (Dependabot batch and the .NET 11 ignore rule, 2026-12-13): after the tag `v0.1.0`, Dependabot opened 13 pull requests, and none could merge as it was (checked 2026-12-13). The documentation auditor requires the
+inventory entry of a tool to change in the same change as its pin (`tool-version-drift`), and Dependabot cannot edit the inventory, so every pin of an image, a feature, or a tool failed that job and the
+tests that run the same check. The titles of six pull requests were longer than the 72 characters that the `Conventional Commit title` job allows. The group of NuGet updates also tried to move the local tool PowerShell to 7.7.0,
+whose package uses a layout of its own for tools, and `dotnet tool restore` with SDK 10.0.401 fails on it with "Settings file 'DotnetToolSettings.xml' was not found in the package", which fails every job that restores the tools. The maintainer chose to land the safe
+bumps in one pull request on a `fix/` branch, with the inventory, the tool pages, and the catalog updated beside each pin, and to document the way in [the runbook](../runbooks/dependabot-updates.md). The decision of this ADR does not change, and the gates are not relaxed.
+
+The same change adds an `ignore` rule to `.github/dependabot.yml` for the major updates of three .NET 11 dependencies: the image `dotnet/sdk` of `tools/lint`, the image `devcontainers/dotnet` of the Dev Container, and the local tool `dotnet-ef`.
+`global.json` pins SDK 10.0.401, and every one of the three must stay on the SDK that it pins. A move to .NET 11 is a decision of the maintainer for later and gets its own change. The rule ignores major updates only, so minor and patch updates still arrive.
+Dependabot proposed `dotnet/sdk` 11.0.101, `devcontainers/dotnet` 11.0, and `dotnet-ef` 11.0.0 (checked 2026-12-13), and these pull requests should close after the merge.
+
 ## Pros and cons of the options
 
 ### Central Package Management with lock files, required signatures, and CI gates

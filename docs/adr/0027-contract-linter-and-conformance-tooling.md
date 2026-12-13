@@ -102,6 +102,8 @@ Spectral needed one adjustment: its filter syntax has no `=~` operator, so a rul
 - `tests/Catalog.Contract.Tests` passes, and the documentation auditor passes with the new tool pages.
 - **WP1.10** runs the served document through the conformance script, and adds the breaking-change comparison with the last release in **WP4.1**.
 
+Update of 2026-12-13: the conformance check runs oasdiff v1.42.0 now, after the Dependabot batch of [ADR-0020](0020-dependency-intake-controls.md), and the decision does not change. Between v1.33.0 and v1.42.0, oasdiff stopped lower-casing header names before the comparison, so a rename that changes only the case is a difference too, and the option `--case-insensitive-headers` brings the old comparison back. The script does not pass it, so the check is a little stricter than before. The script tests pass (378 passed and 1 skipped), and the document that the API tests serve is structurally equal to the contract (checked 2026-12-13).
+
 ## Pros and cons of the options
 
 ### Redocly CLI

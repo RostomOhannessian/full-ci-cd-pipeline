@@ -121,14 +121,14 @@ entries:
     purpose: Enforces API conformance and later blocks breaking contract changes between releases.
     license: Apache-2.0
     license-source: https://github.com/oasdiff/oasdiff
-    version: "v1.33.0"
+    version: "v1.42.0"
     repo: https://github.com/oasdiff/oasdiff
     sources:
       - https://github.com/oasdiff/oasdiff
-      - https://github.com/oasdiff/oasdiff/releases/tag/v1.33.0
+      - https://github.com/oasdiff/oasdiff/releases/tag/v1.42.0
       - https://www.oasdiff.com/
     adrs: ["0017", "0027", "0042"]
-    notes: WP1.5 runs it as the digest-pinned tufin/oasdiff:v1.33.0 container of the contract-conformance service in tools/lint/compose.yaml. tools/ci/Test-ContractConformance.ps1 compares a served document with the authored contract and ignores descriptions, examples, and summaries, and its tests show that a changed constraint, a missing response, a renamed header, and a renamed endpoint all fail (checked 2026-10-11). WP1.10 generates the served document from the endpoints of the running host, and the ci job Build and test runs the script on it and blocks (2026-11-04, ADR-0042). WP4.1 adds the breaking-change comparison with the last released contract.
+    notes: WP1.5 runs it as the digest-pinned tufin/oasdiff:v1.42.0 container of the contract-conformance service in tools/lint/compose.yaml (v1.33.0 until 2026-12-13). tools/ci/Test-ContractConformance.ps1 compares a served document with the authored contract and ignores descriptions, examples, and summaries, and its tests show that a changed constraint, a missing response, a renamed header, and a renamed endpoint all fail (checked 2026-10-11). WP1.10 generates the served document from the endpoints of the running host, and the ci job Build and test runs the script on it and blocks (2026-11-04, ADR-0042). Since v1.42.0, oasdiff compares header names in their own case, so a rename that changes only the case is a difference too (checked 2026-12-13, see the oasdiff page). WP4.1 adds the breaking-change comparison with the last released contract.
     detect: ["image:tufin/oasdiff"]
   - id: spectral
     name: Spectral
@@ -418,13 +418,13 @@ entries:
     purpose: Runs a Docker daemon inside the Dev Container, so Compose, kind, and Testcontainers work without sharing the host's Docker socket.
     license: MIT
     license-source: https://github.com/devcontainers/features/blob/main/LICENSE
-    version: "4.1.3"
+    version: "4.1.4"
     repo: https://github.com/devcontainers/features
     sources:
       - https://github.com/devcontainers/features/tree/main/src/docker-in-docker
       - https://containers.dev/features
     adrs: ["0025"]
-    notes: Major version 4 is pinned in .devcontainer/devcontainer.json, and the lock file pins 4.1.3 by digest (checked 2026-10-10). The feature runs the container privileged, which is the cost of an isolated daemon, and ADR-0025 and the threat model record it.
+    notes: Major version 4 is pinned in .devcontainer/devcontainer.json, and the lock file pins 4.1.4 by digest (4.1.3 until 2026-12-13; the digest is the one that the registry serves for the tags 4 and 4.1.4, checked 2026-12-13). The feature runs the container privileged, which is the cost of an isolated daemon, and ADR-0025 and the threat model record it.
     detect: ["feature:ghcr.io/devcontainers/features/docker-in-docker"]
   - id: devcontainer-feature-github-cli
     name: GitHub CLI Dev Container feature
@@ -529,11 +529,11 @@ entries:
     purpose: Catches spelling drift in docs, prompts, and configuration files before publication.
     license: MIT
     license-source: https://github.com/streetsidesoftware/cspell
-    version: "v10.3.6"
+    version: "v10.7.0"
     repo: https://github.com/streetsidesoftware/cspell
     sources:
       - https://github.com/streetsidesoftware/cspell
-      - https://github.com/streetsidesoftware/cspell/releases/tag/v10.3.6
+      - https://github.com/streetsidesoftware/cspell/releases/tag/v10.7.0
       - https://cspell.org/
     adrs: ["0005"]
     notes: Runs from the digest-pinned ghcr.io/streetsidesoftware/cspell image in tools/lint/compose.yaml (WP1.3). The configuration is cspell.json, and the project dictionary is .cspell/project-words.txt.
@@ -548,11 +548,11 @@ entries:
     purpose: Builds the public documentation site and API reference for the teaching repository.
     license: MIT
     license-source: https://github.com/dotnet/docfx
-    version: "v2.81.0"
+    version: "v2.82.0"
     repo: https://github.com/dotnet/docfx
     sources:
       - https://github.com/dotnet/docfx
-      - https://github.com/dotnet/docfx/releases/tag/v2.81.0
+      - https://github.com/dotnet/docfx/releases/tag/v2.82.0
       - https://dotnet.github.io/docfx/
     adrs: ["0005"]
     notes: Installed as a local tool from .config/dotnet-tools.json (WP1.3). docfx.json builds the site with the modern template and treats warnings as errors, and the API reference comes from the XML documentation of the projects under src. The pages workflow publishes the same build from master under a work-in-progress banner that a template layer adds (WP1.13, ADR-0051), once the maintainer enables Pages.
@@ -622,7 +622,7 @@ entries:
     purpose: Enforces the repository's Markdown house style and heading structure.
     license: MIT
     license-source: https://github.com/DavidAnson/markdownlint-cli2
-    version: "0.23.3"
+    version: "0.24.2"
     repo: https://github.com/DavidAnson/markdownlint-cli2
     sources:
       - https://github.com/DavidAnson/markdownlint-cli2
@@ -1355,14 +1355,14 @@ entries:
     purpose: Issues OAuth 2.0 and OIDC tokens for the API and platform sign-in flows.
     license: Apache-2.0
     license-source: https://github.com/keycloak/keycloak
-    version: "26.8.0"
+    version: "26.8.2"
     repo: https://github.com/keycloak/keycloak
     sources:
       - https://github.com/keycloak/keycloak
-      - https://github.com/keycloak/keycloak/releases/tag/26.8.0
+      - https://github.com/keycloak/keycloak/releases/tag/26.8.2
       - https://www.keycloak.org/server/db
     adrs: ["0008", "0009", "0026"]
-    notes: compose.yaml (WP1.4) runs quay.io/keycloak/keycloak 26.8.0 at digest sha256:27b3230fbabb8c9ff3c66c864cf09dcd8a41aca82e5100679d109ef0eeb05741 in development mode with an in-memory database, and imports identity/keycloak/realms/catalog-realm.json on every start. On 2026-10-10 the stack showed that Keycloak 26.8.0 does not withhold a requested client scope from a user who lacks the role that the scope maps to (a reader that asked for catalog.admin received it in the scope claim), while the realm_access.roles claim holds only the roles that the user has and the requested scopes cover. ADR-0026 records the finding, and the API must authorize on the role claim as well as the scope. WP1.10 (2026-11-04) starts the same image from the digest of compose.yaml in the API tests, with the generic Testcontainers builder and the realm file, and proves with real tokens of the two service-account clients that the audience, the scopes, and the roles are what the API needs and that a client cannot ask for a scope that it was not given (ADR-0042).
+    notes: compose.yaml (WP1.4) runs quay.io/keycloak/keycloak 26.8.2-4 at digest sha256:b12c63c23040beff917078db3d32acfefae21383dc96362cd4b47dd7a9e3ec43 in development mode with an in-memory database (26.8.0 until 2026-12-13, and 26.8.2 fixes many security issues), and imports identity/keycloak/realms/catalog-realm.json on every start. On 2026-10-10 the stack showed that Keycloak 26.8.0 does not withhold a requested client scope from a user who lacks the role that the scope maps to (a reader that asked for catalog.admin received it in the scope claim), while the realm_access.roles claim holds only the roles that the user has and the requested scopes cover. ADR-0026 records the finding, and the API must authorize on the role claim as well as the scope. WP1.10 (2026-11-04) starts the same image from the digest of compose.yaml in the API tests, with the generic Testcontainers builder and the realm file, and proves with real tokens of the two service-account clients that the audience, the scopes, and the roles are what the API needs and that a client cannot ask for a scope that it was not given (ADR-0042). On 26.8.2-4 the realm contract tests (16 tests, in the Linux image) and `dev compose check` pass (checked 2026-12-13).
     detect: ["image:quay.io/keycloak/keycloak"]
   - id: keycloak-config-cli
     name: keycloak-config-cli
@@ -2206,13 +2206,13 @@ entries:
     purpose: Enforces the repository's linked-dependency license allowlist in CI.
     license: Apache-2.0
     license-source: https://github.com/sensslen/nuget-license
-    version: "4.0.18"
+    version: "4.0.19"
     repo: https://github.com/sensslen/nuget-license
     sources:
       - https://github.com/sensslen/nuget-license
       - https://www.nuget.org/packages/nuget-license
     adrs: ["0004", "0020"]
-    notes: Installed as a local tool from .config/dotnet-tools.json. It reads the restore output, so it runs after the restore, and it has no forbidden-package option, so the forbidden list in governance/policies/forbidden-packages.json is checked by the architecture tests from the lock files. The allow-list is governance/policies/license-policy.json, and each exception is an exact-version override in governance/policies/license-overrides.json that states its kind (ADR-0004). The tool-only exception is Microsoft.Testing.Extensions.CodeCoverage 18.11.2, and the Windows native runtime exception is Microsoft.Data.SqlClient.SNI.runtime 7.1.0 (amended 2026-11-03). Checked 2026-10-08, the gate covered 28 direct and transitive packages and needed exactly the first override. The extra properties of an override (Kind, Scope, and Reason) are ignored by the tool and read by the architecture tests and the security auditor (checked 2026-11-03 with 4.0.18).
+    notes: Installed as a local tool from .config/dotnet-tools.json. It reads the restore output, so it runs after the restore, and it has no forbidden-package option, so the forbidden list in governance/policies/forbidden-packages.json is checked by the architecture tests from the lock files. The allow-list is governance/policies/license-policy.json, and each exception is an exact-version override in governance/policies/license-overrides.json that states its kind (ADR-0004). The tool-only exception is Microsoft.Testing.Extensions.CodeCoverage 18.11.2, and the Windows native runtime exception is Microsoft.Data.SqlClient.SNI.runtime 7.1.0 (amended 2026-11-03). Checked 2026-10-08, the gate covered 28 direct and transitive packages and needed exactly the first override. The extra properties of an override (Kind, Scope, and Reason) are ignored by the tool and read by the architecture tests and the security auditor (checked 2026-12-13 with 4.0.19).
     detect: ["dotnet-tool:nuget-license"]
   - id: renovate
     name: Renovate
@@ -2630,8 +2630,8 @@ entries:
     introduced: phase-1
     purpose: Renders coverage reports from the native test artifacts into readable CI and docs outputs.
     license: Apache-2.0
-    license-source: https://www.nuget.org/packages/dotnet-reportgenerator-globaltool/5.5.11/license
-    version: "5.5.11"
+    license-source: https://www.nuget.org/packages/dotnet-reportgenerator-globaltool/5.6.3/license
+    version: "5.6.3"
     repo: https://github.com/danielpalme/ReportGenerator
     sources:
       - https://www.nuget.org/packages/dotnet-reportgenerator-globaltool
@@ -2665,15 +2665,15 @@ entries:
     introduced: phase-1
     purpose: Measures mutation resistance for the core domain and application logic.
     license: Apache-2.0
-    license-source: https://www.nuget.org/packages/dotnet-stryker/5.0.0/license
-    version: "5.0.0"
+    license-source: https://www.nuget.org/packages/dotnet-stryker/5.2.0/license
+    version: "5.2.0"
     repo: https://github.com/stryker-mutator/stryker-net
     sources:
       - https://www.nuget.org/packages/dotnet-stryker
       - https://github.com/stryker-mutator/stryker-net
       - https://stryker-mutator.io/docs/stryker-net/introduction/
     adrs: ["0018", "0029"]
-    notes: Trial because the Microsoft.Testing.Platform runner is still preview, so the plan reports mutation score but does not gate merges on it yet. The license was corrected from MIT to Apache-2.0 after reading the package LICENSE file on 2026-10-06. Spike 1.c ran the MTP runner successfully in a Linux container, but the tool cannot start on a Windows host that enforces Smart App Control because many of its DLLs are unsigned. WP1.6 pinned it in the tool manifest and runs it through the mutation service of tools/lint/compose.yaml, which scored the domain model at 94.62 percent (checked 2026-10-12). Run restore first, and use the JSON report for numbers.
+    notes: Trial because the Microsoft.Testing.Platform runner is still preview, so the plan reports mutation score but does not gate merges on it yet. The license was corrected from MIT to Apache-2.0 after reading the package LICENSE file on 2026-10-06. Spike 1.c ran the MTP runner successfully in a Linux container, but the tool cannot start on a Windows host that enforces Smart App Control because many of its DLLs are unsigned. WP1.6 pinned it in the tool manifest and runs it through the mutation service of tools/lint/compose.yaml, which scored the domain model at 94.62 percent (checked 2026-10-12), and 94.64 percent with 5.2.0 (checked 2026-12-13). Run restore first, and use the JSON report for numbers.
     detect: ["dotnet-tool:dotnet-stryker"]
   - id: testcontainers-dotnet
     name: Testcontainers for .NET

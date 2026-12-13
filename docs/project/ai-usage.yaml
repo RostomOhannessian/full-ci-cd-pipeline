@@ -10,7 +10,7 @@
 # - An older record is never edited. A new session adds its own records.
 # - The ledger holds opaque session IDs and numbers only: no prompt text, no file paths, and no account names.
 schema-version: 1
-updated: 2026-12-12
+updated: 2026-12-13
 waivers:
   - phase: 0
     reason: "Phase 0 was built in one session before work packages were tracked one by one, so its usage is recorded at phase level. WP0.1 to WP0.7 have no records of their own."
@@ -1177,3 +1177,28 @@ records:
         reasoning-tokens: 35093
         peak-context-tokens: 248857
         model-seconds: 448
+  - session: "8a690c25-5df0-4259-982b-fbe08cece145"
+    phase: 1
+    work-package: "WP1.1"
+    activity: fix
+    confidence: exact
+    window:
+      from: "2026-12-13T05:49:37.377Z"
+      to: "2026-12-13T06:24:28.310Z"
+    user-turns: 1
+    compactions: 0
+    note: "A session that the coordinating session started for one batch of Dependabot bumps to the merged dependency intake of WP1.1, and that holds that batch alone, with no sub-agent. The window ends before the push and the pull request, so the calls after this record are not in it."
+    usage:
+      - model: claude-sonnet-5.5
+        reasoning-effort: xhigh
+        agent: main
+        request-multiplier: 1.0
+        calls: 168
+        aiu: 713.923
+        fresh-input-tokens: 338
+        cache-read-tokens: 47978349
+        cache-write-tokens: 378292
+        output-tokens: 139499
+        reasoning-tokens: 57385
+        peak-context-tokens: 436599
+        model-seconds: 996
