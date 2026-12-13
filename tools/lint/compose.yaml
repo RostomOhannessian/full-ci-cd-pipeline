@@ -69,7 +69,7 @@ services:
   # Renders every Mermaid diagram, so a syntax error fails the check. The script is in this folder, and the container's own entry point
   # is replaced to run it. The image runs as an unprivileged user and the mount is read-only, so the output goes to a temporary directory.
   diagrams:
-    image: ghcr.io/mermaid-js/mermaid-cli/mermaid-cli:12.0.0@sha256:fa995339034aae7e5cd4f61482248b7f5c51be355b1a6f6eda11a2bbf8401f5f
+    image: ghcr.io/mermaid-js/mermaid-cli/mermaid-cli:12.0.1@sha256:18938e53497376d524e04b1fc0bf7b6d61a491ce9ff7032bb2855d57155acb10
     working_dir: /data
     volumes:
       - ../..:/data:ro
@@ -80,7 +80,7 @@ services:
   # Lints the authored OpenAPI contracts with Spectral and the ruleset in contracts/openapi/spectral.yaml (ADR-0027). A warning fails the
   # check, so a contract stays free of both. The image runs as an unprivileged user, and the mount is read-only.
   contract-lint:
-    image: stoplight/spectral:6.17.0@sha256:c8ffae6ee561b70e80402f1ea669e8b37c74fee48a3dbe2147b71359ed987239
+    image: stoplight/spectral:6.17.1@sha256:3b05e6cd9d43375c454cc0c022e91b3285851043b05c3e738342ea3f84cde76d
     working_dir: /workdir
     volumes:
       - ../..:/workdir:ro
@@ -107,7 +107,7 @@ services:
   # source files, so the repository mount stays read-only, and it leaves the reports in TestResults/mutation/<layer>. It restores packages, so it needs the network.
   # The image is the one of spike 1.c, and the score is reported and not a gate (ADR-0018). Run it from the repository root. It takes a few minutes.
   mutation:
-    image: mcr.microsoft.com/dotnet/sdk:10.0.401@sha256:e70cdb7f80b0348f5cb85f19a8f670fca061f033d57eed12fa003d58b0e06317
+    image: mcr.microsoft.com/dotnet/sdk:10.0.405@sha256:aff8e56307cc2389d1b07d60a2d9512402361d445be6e24630e1edf89ae50bcd
     working_dir: /repo
     volumes:
       - ../..:/repo:ro
@@ -128,7 +128,7 @@ services:
   # It is for a developer machine only. Never add it to a CI job or to the Compose stack, never mount the socket in another service, and never run it on a host that you do not own. The hosted CI job
   # does not need it, because the runner has Docker and runs the tests directly. The repository mount stays read-only, and the container gets no other host path.
   linux-tests:
-    image: mcr.microsoft.com/dotnet/sdk:10.0.401@sha256:e70cdb7f80b0348f5cb85f19a8f670fca061f033d57eed12fa003d58b0e06317
+    image: mcr.microsoft.com/dotnet/sdk:10.0.405@sha256:aff8e56307cc2389d1b07d60a2d9512402361d445be6e24630e1edf89ae50bcd
     working_dir: /repo
     volumes:
       - ../..:/repo:ro
