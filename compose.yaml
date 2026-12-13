@@ -15,7 +15,7 @@ services:
   # SQL Server 2022, Developer edition. Starting it accepts Microsoft's license terms for that edition (ACCEPT_EULA), which allow development and test use
   # and not production use. The image runs on x86-64 only (ADR-0019). MSSQL_MEMORY_LIMIT_MB keeps the idle footprint near 1 GB (spike 1.d).
   sqlserver:
-    image: mcr.microsoft.com/mssql/server:2022-latest@sha256:4402d880dd4c34bfa7d8705e56a86cd6c88da80a1f6bbbe741f999e76264a090
+    image: mcr.microsoft.com/mssql/server:2025-latest@sha256:8b39805405ae65bd6342cc9e848ee8fe33f7af819b85899654610c368ebfb901
     environment:
       ACCEPT_EULA: "Y"
       MSSQL_PID: Developer
