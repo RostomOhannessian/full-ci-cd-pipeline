@@ -130,6 +130,39 @@ The same change adds an `ignore` rule to `.github/dependabot.yml` for the major 
 `global.json` pins SDK 10.0.401, and every one of the three must stay on the SDK that it pins. A move to .NET 11 is a decision of the maintainer for later and gets its own change. The rule ignores major updates only, so minor and patch updates still arrive.
 Dependabot proposed `dotnet/sdk` 11.0.101, `devcontainers/dotnet` 11.0, and `dotnet-ef` 11.0.0 (checked 2026-12-13), and these pull requests should close after the merge.
 
+Execution record (Dependabot cadence and groups, 2026-12-13): the batch above cost a session, and a weekly cadence would bring the same cost back every Monday, because the cause stays. The documentation auditor fails the bump of an image, a Dev Container
+feature, or a tool of the manifest until the inventory entry changes in the same change (`tool-version-drift`), and Dependabot cannot make that change. The maintainer chose one batch a month and not one a week. `.github/dependabot.yml` changes in four ways:
+
+- **Monthly.** The `docker-compose` entries (`/tools/lint` and `/`), the `nuget` entry (which also reads the tool manifest `.config/dotnet-tools.json`), the `docker` entries (`/.devcontainer` and `/`), and the `devcontainers` entry run `monthly`, on the
+  first day of the month at 06:00 in `America/New_York`. The `day` key applies to the weekly interval only, so these entries have none (checked 2026-12-13 in the [Dependabot options reference](https://docs.github.com/en/code-security/reference/supply-chain-security/dependabot-options-reference)).
+  The cooldown of seven days and the limit of five open pull requests stay.
+- **Actions stay weekly.** A bump of a GitHub-owned action changes a SHA and a version comment, and the inventory records no version for those actions, so no drift check reads it. The one third-party action, `devcontainers/ci`, is the exception, because its version is
+  in the inventory. The `actions` group leaves it out, so its bump opens its own pull request and cannot hold the other actions back.
+- **Groups.** Every entry that holds several pins has a group of its minor and patch updates: `actions`, `lint` (`/tools/lint`), `stack` (the Compose stack), `features` (the Dev Container features), `api-image` (the Dockerfile that WP2.1 adds), and the three NuGet
+  groups that already existed. A major update keeps its own pull request, so a move that needs a decision never waits inside a batch, and the ignore rules for the .NET 11 majors stay as they are. The entry of the Dev Container base image has one image and no group, because a group of one update gets a longer title and not a shorter one.
+  The group `actions-minor-and-patch` is now `actions`, because its name made a title of 85 characters for several updates (pull request 77 shows 114 for one).
+- **Short names.** Dependabot titles a group pull request `chore(deps): bump the <group> group in <directory> with <N> updates` (checked 2026-12-13 in `message_builder.rb` of dependabot-core, and pull request 81 is an example), and the job `Conventional Commit title` allows 72 characters at most.
+  Editing a title does not run that check again, so the group names carry the limit. The table gives the longest title of each group for up to 99 updates.
+
+| Group | Entry | Longest title (characters) |
+| --- | --- | --- |
+| `actions` | `github-actions` in `/` | 70, with `across 1 directory` in place of the directory, as in pull request 77 (51 without it) |
+| `lint` | `docker-compose` in `/tools/lint` | 63 |
+| `stack` | `docker-compose` in `/` | 49 |
+| `features` | `devcontainers` in `/` | 52 |
+| `api-image` | `docker` in `/` | 53 |
+| `test-stack`, `opentelemetry`, `nuget-minor-and-patch` | `nuget` in `/` | 54, 57, and 65 |
+
+A group that holds a single update is titled with the name of the dependency and both versions (`bump <dependency> from <old> to <new> in the <group> group`), which can exceed 72 characters whatever the group is called. That costs nothing,
+because the maintainer lands every bump of an image or a tool by hand, and the batch pull request supersedes the Dependabot one ([the runbook](../runbooks/dependabot-updates.md)).
+
+Security updates are separate from the schedule. The interval sets how often Dependabot checks for version updates, a security update opens when an advisory is published, and it ignores the cooldown (checked 2026-12-13 in
+[About the dependabot.yml file](https://docs.github.com/en/code-security/concepts/supply-chain-security/about-the-dependabot-yml-file)). The NuGet audit also fails the restore of every build on the day an advisory for a linked package is published, which is how
+the advisory of 2026-12-10 surfaced, so the monthly cadence delays no security fix. A security pull request fails the drift check like any other bump of a pin, so the maintainer lands it by hand at once, as the runbook says.
+
+The pull requests that were open when this change was written (74, 75, 79, 81, 85, 86, and 87) stay as they are and wait for the first monthly batch, which is the first of January 2027 (the first day of the next month, counted from 2026-12-13). Dependabot reads the new file from `master`,
+and it may check again and regroup or close some of them after the merge. Nobody closes a Dependabot pull request without asking the maintainer, and the first batch shows how the groups behave. The decision of this ADR does not change, and no gate is relaxed.
+
 ## Pros and cons of the options
 
 ### Central Package Management with lock files, required signatures, and CI gates
@@ -158,6 +191,7 @@ Dependabot proposed `dotnet/sdk` 11.0.101, `devcontainers/dotnet` 11.0, and `dot
 ## Revisit when
 
 - Dependabot closes dependabot-core#13950, or its behavior makes lock-file regeneration routine to automate.
+- The documentation auditor stops failing the bump of a pin, or Dependabot can edit the inventory and the tool pages, which would let the weekly cadence return (update of 2026-12-13).
 - `nuget-license` gains a forbidden-package option, which would let the forbidden list move out of the tests.
 - nuget.org publishes a new repository certificate, or NuGet changes how trusted signers are configured.
 - A second package source is needed, which turns the single `*` mapping into explicit patterns.

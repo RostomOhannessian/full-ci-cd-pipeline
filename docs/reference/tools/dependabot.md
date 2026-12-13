@@ -1,6 +1,6 @@
 ---
 title: "Dependabot"
-description: "GitHub's update service, configured in one file to open weekly pull requests that bump the pinned actions, NuGet packages, container images, and Dev Container features."
+description: "GitHub's update service, configured in one file to open pull requests that bump the pinned actions every week and the NuGet packages, container images, and Dev Container features once a month, in groups."
 audience: [learners, contributors]
 tier: B
 tools: [dependabot, nuget-license, docker-compose, github-cli]
@@ -19,17 +19,21 @@ owner: "@RostomOhannessian"
 This repository pins every version: actions by commit SHA, images by tag and digest, and packages in a lock file. A pin never moves by itself, so something must propose the next version. Dependabot reads [.github/dependabot.yml](../../../.github/dependabot.yml) and opens one pull request for each update, or for each group of updates, so a person reviews every change
 (checked 2026-12-01 in [Configuring Dependabot version updates](https://docs.github.com/en/code-security/how-tos/secure-your-supply-chain/secure-your-dependencies/configure-version-updates)). Each `updates` entry names an ecosystem, a directory that holds the manifests, and a schedule.
 
-| Ecosystem | Directory | What it updates |
-| --- | --- | --- |
-| `github-actions` | `/` | The SHA-pinned actions of the workflows, in one group for minor and patch updates |
-| `docker-compose` | `/tools/lint` and `/` | The images of the lint services and of the API stack |
-| `nuget` | `/` | The versions in `Directory.Packages.props`, in the groups `test-stack`, `opentelemetry`, and `nuget-minor-and-patch` |
-| `docker` | `/.devcontainer` | The base image of the Dev Container |
-| `docker` | `/` | The Dockerfile of the product image, which WP2.1 adds. Until then Dependabot reports that it found no manifest |
-| `devcontainers` | `/` | The Dev Container features and their lock file |
+| Ecosystem | Directory | Schedule | What it updates |
+| --- | --- | --- | --- |
+| `github-actions` | `/` | Weekly | The SHA-pinned actions of the workflows, in the group `actions` for minor and patch updates. The group leaves out `devcontainers/ci`, whose version the inventory records |
+| `docker-compose` | `/tools/lint` | Monthly | The images of the lint services, in the group `lint` |
+| `docker-compose` | `/` | Monthly | The images of the API stack, in the group `stack` |
+| `nuget` | `/` | Monthly | The versions in `Directory.Packages.props` and the local tools in `.config/dotnet-tools.json`, in the groups `test-stack`, `opentelemetry`, and `nuget-minor-and-patch` |
+| `docker` | `/.devcontainer` | Monthly | The base image of the Dev Container, with no group, because it is one image |
+| `docker` | `/` | Monthly | The Dockerfile of the API image, which WP2.1 adds, in the group `api-image`. Until then Dependabot reports that it found no manifest |
+| `devcontainers` | `/` | Monthly | The Dev Container features and their lock file, in the group `features` |
 
-Every entry runs weekly on Monday at 06:00 in `America/New_York`, waits seven days after a release (the cooldown, which a security update ignores), allows five open pull requests, and prefixes the title with `chore(deps)`. Dependabot pull requests target `master`, and `master` is merged into the active phase branch at least weekly ([AGENTS.md](../../../AGENTS.md)).
+The weekly entry runs on Monday at 06:00 in `America/New_York`, and each monthly entry runs on the first day of the month at the same time (the `day` key applies to the weekly interval only, checked 2026-12-13 in the [Dependabot options reference](https://docs.github.com/en/code-security/reference/supply-chain-security/dependabot-options-reference)).
+Every entry waits seven days after a release (the cooldown, which a security update ignores), allows five open pull requests, and prefixes the title with `chore(deps)`. The groups carry minor and patch updates, so a major update keeps its own pull request. Dependabot pull requests target `master`, and `master` is merged into the active phase branch at least weekly ([AGENTS.md](../../../AGENTS.md)).
 Dependabot reads its configuration from the default branch, so an entry that a phase adds takes effect when the phase merges.
+
+The cadence follows the drift check: the documentation auditor fails the bump of an image, a Dev Container feature, or a local tool until the inventory changes with it, and Dependabot cannot change the inventory, so a maintainer lands those bumps in one batch a month ([ADR-0020](../../adr/0020-dependency-intake-controls.md), update of 2026-12-13). The group names are short on purpose, so that a group title stays within the 72 characters of the title check, and the ADR gives the longest title of each group. A security update follows advisories and not the schedule.
 
 Three entries carry an `ignore` rule for major updates: the image `dotnet/sdk` of `/tools/lint`, the image `devcontainers/dotnet` of `/.devcontainer`, and the tool `dotnet-ef` of the `nuget` entry. `global.json` pins SDK 10.0.401, so a move to .NET 11 is a later decision of the maintainer ([ADR-0020](../../adr/0020-dependency-intake-controls.md), update of 2026-12-13). For a Docker image, `dependency-name` is the name of the repository without the registry (checked 2026-12-13 in the [Dependabot options reference](https://docs.github.com/en/code-security/reference/supply-chain-security/dependabot-options-reference)).
 

@@ -2179,7 +2179,7 @@ entries:
       - https://docs.github.com/en/code-security/how-tos/secure-your-supply-chain/secure-your-dependencies/configure-version-updates
       - https://docs.github.com/en/code-security/dependabot
     adrs: ["0020"]
-    notes: WP1.1 adds the nuget ecosystem and the docker, devcontainers, and docker-compose ecosystems for manifests that arrive in WP1.4 and Phase 2. Dependabot reads its configuration from the default branch, so the new entries take effect when Phase 1 merges. Open upstream issue dependabot-core 13950 (read 2026-10-08) says Dependabot can leave a downstream packages.lock.json stale when Central Package Management and project references combine, which fails locked restore with NU1004 until "dotnet restore --force-evaluate" regenerates the lock files.
+    notes: WP1.1 adds the nuget ecosystem and the docker, devcontainers, and docker-compose ecosystems for manifests that arrive in WP1.4 and Phase 2. Dependabot reads its configuration from the default branch, so the new entries take effect when Phase 1 merges. Open upstream issue dependabot-core 13950 (read 2026-10-08) says Dependabot can leave a downstream packages.lock.json stale when Central Package Management and project references combine, which fails locked restore with NU1004 until "dotnet restore --force-evaluate" regenerates the lock files. Since 2026-12-13 the ecosystems whose pins the auditor compares with the inventory run monthly with one group of minor and patch updates for each entry that holds several pins, and github-actions stays weekly (ADR-0020).
     detect: ["file:.github/dependabot.yml"]
   - id: dependency-review
     name: Dependency review
