@@ -10,14 +10,14 @@
       "rollForward": false
     },
     "nuget-license": {
-      "version": "4.0.19",
+      "version": "4.0.21",
       "commands": [
         "nuget-license"
       ],
       "rollForward": false
     },
     "dotnet-reportgenerator-globaltool": {
-      "version": "5.6.3",
+      "version": "5.6.4",
       "commands": [
         "reportgenerator"
       ],
@@ -31,14 +31,14 @@
       "rollForward": false
     },
     "dotnet-ef": {
-      "version": "10.0.14",
+      "version": "10.0.16",
       "commands": [
         "dotnet-ef"
       ],
       "rollForward": false
     },
     "powershell": {
-      "version": "7.6.6",
+      "version": "7.7.1",
       "commands": [
         "pwsh"
       ],
