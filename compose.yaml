@@ -65,7 +65,7 @@ services:
   # is always what Git says (REQ-IDN-005). It advertises one fixed issuer, http://localhost:<KEYCLOAK_PORT>/realms/catalog (plan section 8.7). The
   # secrets and demo passwords in the realm file are ${NAME} placeholders that Keycloak fills from the environment below.
   keycloak:
-    image: quay.io/keycloak/keycloak:26.8.2-4@sha256:b12c63c23040beff917078db3d32acfefae21383dc96362cd4b47dd7a9e3ec43
+    image: quay.io/keycloak/keycloak:26.8.4-2@sha256:d6fa62cdbf02f731d58ecc23d26dc90d3696a7bd839d6452189ad19b454bb165
     command:
       - start-dev
       - --import-realm
@@ -101,7 +101,7 @@ services:
   # on the host, and from a container it needs OTEL_EXPORTER_OTLP_ENDPOINT=http://otel-lgtm:4317 (ADR-0043). The three read-only mounts provision the dashboards
   # and the alert rules of the catalog from observability/grafana (WP1.11, ADR-0044), so nothing is configured by hand in Grafana.
   otel-lgtm:
-    image: grafana/otel-lgtm:0.35.0@sha256:2de1094c593c671cbfca878a28ffcd7e46ff5e32f2ce966c0cf33003f6cf4266
+    image: grafana/otel-lgtm:0.44.0@sha256:9fe7517699e00adb1573b52f5c6217813b1360090629e1f115e2d9f5721a53a2
     environment:
       GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:?Run "dev bootstrap" to create .env}
     mem_limit: 1g
