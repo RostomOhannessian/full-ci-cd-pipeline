@@ -40,7 +40,7 @@ services:
   # stay out of the repository. FusionCache writes L2 keys as "v2:<prefix>:<key>" and its backplane channel as "<prefix>.Backplane:v2" (spike 1.b), which is
   # what the patterns below name. Plan section 8.5 describes "catalog:<env>:*" and awaits the maintainer's decision on a correction.
   valkey:
-    image: valkey/valkey:8.1@sha256:640c5e62cea04b6d6f2084232651d0cc70362d31f4f805e7be94dbed6855e8f2
+    image: valkey/valkey:9.2@sha256:4f4df4329a2987d49cc51196136f523cbba2f8bd331cca23a7d85ca058e2d28d
     command: ["valkey-server", "--aclfile", "/etc/valkey/users.acl", "--maxmemory", "128mb", "--maxmemory-policy", "allkeys-lru", "--save", "", "--appendonly", "no"]
     environment:
       VALKEY_ADMIN_PASSWORD: ${VALKEY_ADMIN_PASSWORD:?Run "dev bootstrap" to create .env}
